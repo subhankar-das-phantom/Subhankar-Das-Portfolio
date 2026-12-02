@@ -6,104 +6,119 @@ function generateResumePdf() {
   const contentStream = `
 BT
 /F1 18 Tf
-50 755 Td
+50 760 Td
 (SUBHANKAR DAS) Tj
 0 -18 Td
 /F1 10.5 Tf
-(Full-Stack / MERN Developer | BCA \\(Hons.\\) Student) Tj
+(Full-Stack Developer | BCA Honours Student) Tj
 0 -14 Td
 /F2 8.5 Tf
 (Andal, West Bengal, India | subhankar.das.dev@gmail.com) Tj
 0 -11 Td
 (GitHub: https://github.com/subhankar-das-phantom | LinkedIn: https://www.linkedin.com/in/subhankar-das-610883317/) Tj
 
-0 -24 Td
+0 -22 Td
 /F1 11 Tf
-(ENGINEERING PROFILE) Tj
+(SUMMARY) Tj
 0 -13 Td
 /F2 8.5 Tf
-(Product-minded Full-Stack Developer with real-world experience building operational SaaS platforms, financial ledgers,) Tj
+(Full-stack developer building real-world software across frontend, backend, databases, and business workflows.) Tj
 0 -11 Td
-(and event systems. Focus on double-entry accounting, FIFO batch management, and atomic data integrity.) Tj
+(Focused on data correctness, transactional workflows, query performance, and maintainable product engineering.) Tj
 
 0 -22 Td
 /F1 11 Tf
-(PRODUCTION WORK & FEATURED SYSTEMS) Tj
+(FEATURED PRODUCT & PROJECTS) Tj
 
 0 -15 Td
 /F1 10 Tf
 (Bharat Enterprise - Billing & Business Operations SaaS \\(Dec 2025 - Present | Real-World Product\\)) Tj
 0 -12 Td
 /F2 8 Tf
-(Role: Independent Full-Stack Developer | Live: https://billing-software-sigma.vercel.app/ | GitHub: subhankar-das-phantom/Billing-Software) Tj
+(Live: https://billing-software-sigma.vercel.app/ | GitHub: subhankar-das-phantom/Billing-Software) Tj
 0 -11 Td
-(- Independently designed and shipped full-stack SaaS originating from active pharmaceutical distributor workflow.) Tj
+(- Built for a pharmaceutical distributor: GST invoicing, customer ledgers, collections, inventory, and supplier purchasing.) Tj
 0 -11 Td
-(- Dual-entry chronological customer ledger, eliminating balance drift across multi-year transactions.) Tj
+(- Implemented batch tracking, automated FIFO allocation, employee management, backend RBAC, and multi-tenant isolation.) Tj
 0 -11 Td
-(- Automated FIFO lot-tracking ledger sorting batches by expiry date, preventing near-expiry fulfillment errors.) Tj
+(- Enforced MongoDB transactions, atomic delta-based stock adjustments, and idempotent invoice creation.) Tj
 0 -11 Td
-(- Engineered aggregation pipelines reducing ledger report transmission payload from 2.3 MB down to ~5 KB.) Tj
+(- Reduced ageing report payload from ~2.3 MB to ~5 KB \\(~99.8%\\) via MongoDB aggregation pipelines and pagination.) Tj
 0 -11 Td
-(- Compound indexing slashed cold-start reconciliation queries from 128.38 ms to 34.64 ms \\(~73% faster\\).) Tj
+(- Cut customer ledger cold-start query from 128.38 ms to 34.64 ms \\(~73%\\) and paginated query from 56.01 ms to 23.02 ms \\(~59%\\).) Tj
 
-0 -16 Td
+0 -15 Td
 /F1 10 Tf
-(Accountly - Financial Transparency for Shared Contributions \\(2024 | Independent Project\\)) Tj
+(VCA - Voice Controlled Actions \\(Nov 2026 - Dec 2026 | Native Systems & AI Agent\\)) Tj
 0 -12 Td
 /F2 8 Tf
-(Role: Lead Full-Stack Developer | Live: https://accountly-phi.vercel.app/ | GitHub: subhankar-das-phantom/Accountly) Tj
+(GitHub: github.com/subhankar-das-phantom/VCA) Tj
 0 -11 Td
-(- Multi-member pooled contribution management with public-facing read-only audit portals.) Tj
+(- Built a local-first Windows 11 agent in Rust integrating Silero VAD v4, Moonshine/Parakeet ONNX STT \\(144.17 ms 3s p50\\).) Tj
 0 -11 Td
-(- Immutable append-only transaction ledger with cryptographic checksums and receipt verification.) Tj
+(- Resolved deterministic commands in 0.0075 ms warm intent parse before optional Ollama iGPU / llama-server CPU fallback.) Tj
+0 -11 Td
+(- Built COM STA UIA, Chrome MV3 Named Pipe bridge, SafetyPolicy, Win32 GUI & vca_setup \\(414 tests passed; 0 Clippy warnings\\).) Tj
 
-0 -16 Td
+0 -15 Td
 /F1 10 Tf
-(Personal Finance Tracker \\(Sep 2025 - Nov 2025 \\(Ongoing Updates\\) | Personal Project\\)) Tj
+(Accountly - Financial Transparency & Contribution Platform \\(Aug 2026 - Sep 2026 | Independent\\)) Tj
 0 -12 Td
 /F2 8 Tf
-(Role: Full-Stack Developer | Live: https://personal-finance-tracker-black-pi.vercel.app/ | GitHub: subhankar-das-phantom/personal-finance-tracker) Tj
+(Live: https://accountly-phi.vercel.app/#/login | GitHub: subhankar-das-phantom/Accountly) Tj
 0 -11 Td
-(- Built out of daily necessity: expense categorization, monthly budget constraints, and bidirectional Excel data sync.) Tj
+(- Originated from a real college event use case for collecting and tracking shared contributions and expenses.) Tj
+0 -11 Td
+(- Built organization workspaces, owner/member roles, contributor records, funding targets, privacy controls, and audit logs.) Tj
+0 -11 Td
+(- Added public transparency dashboards with server caching \\(node-cache\\), PDFKit reports, and virtual scrolling.) Tj
 
-0 -16 Td
+0 -15 Td
 /F1 10 Tf
-(EVORA - Event Discovery & Reservation Platform \\(May 2026 - Aug 2026 | Academic Project\\)) Tj
+(Personal Finance Tracker \\(Sep 2025 - Nov 2025 | Personal Project\\)) Tj
 0 -12 Td
 /F2 8 Tf
-(Role: Full-Stack Engineer & Team Lead | Live: https://evora-drab.vercel.app/ | GitHub: subhankar-das-phantom/Evora) Tj
+(Live: https://personal-finance-tracker-black-pi.vercel.app/#/login | GitHub: subhankar-das-phantom/personal-finance-tracker) Tj
 0 -11 Td
-(- Academic capstone implementing optimistic locking for atomic seat reservations and QR ticket verification.) Tj
+(- Built financial dashboards, category/monthly analytics, budget tracking, PDF reporting, and Excel import/export.) Tj
+0 -11 Td
+(- Implemented JWT authentication, protected APIs, node-cache caching, and virtual scrolling for large ledgers.) Tj
 
-0 -22 Td
+0 -15 Td
+/F1 10 Tf
+(EVORA - Academic MERN Event Management Platform \\(May 2026 - Aug 2026 | Academic Project\\)) Tj
+0 -12 Td
+/F2 8 Tf
+(Live: https://evora-drab.vercel.app/ | GitHub: subhankar-das-phantom/Evora) Tj
+0 -11 Td
+(- Built event discovery, reservations, ticket tracking, admin dashboards, RBAC, atomic seat allocation, and QR tickets.) Tj
+
+0 -20 Td
 /F1 11 Tf
-(EDUCATION & ACADEMICS) Tj
-0 -14 Td
+(EDUCATION) Tj
+0 -13 Td
 /F1 9.5 Tf
-(RICIS Institutions - Bachelor of Computer Applications \\(BCA Hons.\\) | 2024 - 2027 Planned Path) Tj
+(Kazi Nazrul University \\(RICIS Institutions\\) - BCA Honours \\(2024 - 2027 Planned Path\\)) Tj
 0 -12 Td
 /F2 8 Tf
-(Simple average of completed SGPAs: 8.79 \\(not university-issued CGPA\\) | Sem I: 8.50, Sem II: 9.10, Sem III: 8.77) Tj
+(Semester I: 8.50 | Semester II: 9.10 | Semester III: 8.77 | Semester IV: 9.09 \\(Simple mean: 8.87; not official CGPA\\)) Tj
 0 -11 Td
-(Coursework: Data Structures, DBMS, Operating Systems, Networks, C/C++, Core Java, Web Architecture) Tj
+(Coursework: Data Structures & Algorithms, DBMS, Operating Systems, Computer Networks, Core Java, C/C++) Tj
 
-0 -22 Td
+0 -20 Td
 /F1 11 Tf
 (TECHNICAL SKILLS) Tj
 0 -13 Td
 /F2 8 Tf
-(Languages: TypeScript, JavaScript, Java, C++, SQL, HTML5, CSS3) Tj
+(Languages: JavaScript, TypeScript, Rust, Java, Python, C, C++, HTML, CSS) Tj
 0 -11 Td
-(Frontend: React, Next.js, TypeScript, Tailwind CSS, Material UI, Vite) Tj
+(Frontend: React, Next.js, Tailwind CSS, Material UI, EJS, Recharts) Tj
 0 -11 Td
-(Backend: Node.js, Express, REST APIs, JWT, Server-Sent Events \\(SSE\\)) Tj
+(Backend & Data: Node.js, Express.js, REST APIs, WebSockets, Win32/COM UIA, JWT, SSE, MongoDB, Mongoose, MySQL) Tj
 0 -11 Td
-(Databases: MongoDB, Mongoose, Aggregation Pipelines, Transactions, MySQL) Tj
+(Engineering: MongoDB Transactions, Aggregation Pipelines, RBAC, Multi-tenancy, Rate Limiting, Caching, Idempotency) Tj
 0 -11 Td
-(Infrastructure & Tools: Docker, Git, GitHub, Postman, Vercel, Render) Tj
-0 -11 Td
-(Architecture & Systems: Double-Entry Ledgers, FIFO Lot Tracking, Multi-Tenancy, RBAC, Idempotency) Tj
+(Infrastructure & Tools: Docker, Git, GitHub, Vercel, Render, ONNX Runtime, Chrome MV3/CDP, Razorpay, PDFKit, Excel/XLSX) Tj
 ET
 `.trim();
 
