@@ -2,183 +2,344 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { Download, Menu, X } from "lucide-react";
 import { siteConfig } from "@/data/site";
-import { ArrowUpRight, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
-import { MotionTap } from "@/components/motion/MotionReveal";
 import { SocialIcon } from "@/components/ui/SocialIcon";
+import { useReducedMotion, useIsMobile } from "@/hooks/useOptimizedAnimation";
 
 export function Navbar() {
   const pathname = usePathname();
+  const isReduced = useReducedMotion();
+  const isMobile = useIsMobile();
+  const [openForPath, setOpenForPath] = useState<string | null>(null);
+  const [drawerMounted, setDrawerMounted] = useState(false);
+  const [drawerShown, setDrawerShown] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const isOpen = openForPath === pathname;
+
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleNavClick = () => {
-    setIsMobileMenuOpen(false);
-  };
+  useEffect(() => {
+    if (isOpen) {
+      const mountFrame = requestAnimationFrame(() => {
+        setDrawerMounted(true);
+        if (isReduced) {
+          setDrawerShown(true);
+        } else {
+          requestAnimationFrame(() => setDrawerShown(true));
+        }
+      });
+      return () => cancelAnimationFrame(mountFrame);
+    } else {
+      const hideFrame = requestAnimationFrame(() => setDrawerShown(false));
+      const delay = isReduced ? 0 : 220;
+      const timer = window.setTimeout(() => setDrawerMounted(false), delay);
+      return () => {
+        cancelAnimationFrame(hideFrame);
+        window.clearTimeout(timer);
+      };
+    }
+  }, [isOpen, isReduced]);
 
-  const navItems = [
-    { label: "HOME", href: "/" },
-    { label: "WORK", href: "/work" },
-    { label: "ABOUT", href: "/about" },
-    { label: "ENGINEERING", href: "/#engineering" },
-    { label: "CONTACT", href: "/contact" },
-  ];
+  const closeMenu = useCallback((returnFocus = false) => {
+    setOpenForPath(null);
+    if (returnFocus) {
+      requestAnimationFrame(() => toggleButtonRef.current?.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const timer = window.setTimeout(() => {
+      firstLinkRef.current?.focus();
+    }, 60);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMenu(true);
+        return;
+      }
+
+      if (e.key === "Tab" && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const headerEl = toggleButtonRef.current;
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          headerEl?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          headerEl?.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, closeMenu]);
+
+  const activeRouteLabel =
+    pathname === "/"
+      ? "Overview"
+      : pathname.startsWith("/work")
+      ? "Work"
+      : pathname.startsWith("/about")
+      ? "About"
+      : pathname.startsWith("/resume")
+      ? "Resume"
+      : pathname.startsWith("/contact")
+      ? "Contact"
+      : "Index";
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-colors duration-200 ${
-        isScrolled
-          ? "bg-[#FBFAF7]/95 dark:bg-[#000000]/95 backdrop-blur-md border-b border-[#D9D9D4] dark:border-[#1C1F26]"
-          : "bg-transparent border-b border-transparent"
-      }`}
-    >
-      <ScrollProgress />
-      <div className="max-w-7xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
-        {/* Left: Identity */}
-        <Link
-          href="/"
-          className="group flex items-center gap-2 text-sm font-semibold tracking-tight text-[#17191C] dark:text-[#F5F5F3] hover:text-[#174A7E] dark:hover:text-[#60A5FA] transition-colors"
+    <>
+      <header className="sticky top-0 z-50 px-3 sm:px-6 pt-3 pb-2 pointer-events-none">
+        {/* Minimal Top Morphing Frosted-Glass Pill Bar */}
+        <div
+          className={`pointer-events-auto relative mx-auto transition-[max-width,border-radius,background-color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] border ${
+            isOpen
+              ? "max-w-[1360px] rounded-[6px] border-rule-strong bg-surface shadow-plate"
+              : isScrolled
+              ? "max-w-[780px] rounded-[6px] border-rule-strong bg-[var(--nav-glass)] backdrop-blur-md shadow-paper"
+              : "max-w-[820px] rounded-[6px] border-rule bg-[var(--nav-glass)] backdrop-blur-md"
+          }`}
         >
-          <span className="font-mono text-xs text-[#7C8288] group-hover:text-[#174A7E] dark:group-hover:text-[#60A5FA] transition-colors">
-            SD //
-          </span>
-          <span className="tracking-wider">{siteConfig.name}</span>
-        </Link>
+          <ScrollProgress />
 
-        {/* Center / Right: Desktop Links */}
-        <nav className="hidden md:flex items-center gap-8 text-xs font-mono tracking-wider">
-          {navItems.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : item.href.startsWith("/#")
-                ? false
-                : pathname.startsWith(item.href);
-
-            return (
+          <div className="h-14 px-4 sm:px-5 flex items-center justify-between gap-4">
+            {/* Left: Bare Identity + Current Location (Zero Decorative Dots) */}
+            <div className="flex items-center gap-2.5 min-w-0">
               <Link
-                key={item.label}
-                href={item.href}
-                className={`relative py-1 transition-colors hover:text-[#17191C] dark:hover:text-[#F5F5F3] ${
-                  isActive
-                    ? "text-[#17191C] dark:text-[#F5F5F3] font-medium"
-                    : "text-[#565B61] dark:text-[#9BA1A6]"
+                href="/"
+                onClick={() => setOpenForPath(null)}
+                className="text-sm font-semibold tracking-[-0.025em] text-ink hover:text-brand transition-colors whitespace-nowrap"
+              >
+                {siteConfig.displayName}
+              </Link>
+              <span className="hidden sm:inline font-mono text-xs text-rule-strong select-none">
+                /
+              </span>
+              <span className="hidden sm:inline font-mono text-xs text-ink-subtle truncate">
+                {activeRouteLabel}
+              </span>
+            </div>
+
+            {/* Right: Focused Links + Theme + Morph Menu Trigger */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <Link
+                href="/work"
+                className={`hidden md:inline-flex items-center px-3 py-2 min-h-[40px] font-mono text-xs transition-colors whitespace-nowrap link-underline ${
+                  pathname.startsWith("/work")
+                    ? "text-ink font-semibold"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
-                {item.label}
-                {isActive && (
-                  <motion.span
-                    layoutId="navbar-indicator"
-                    className="absolute -bottom-1 left-0 right-0 h-[1.5px] bg-[#174A7E] dark:bg-[#F5F5F3]"
-                    aria-hidden="true"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
+                Work
               </Link>
-            );
-          })}
-        </nav>
-
-        {/* Far Right: Socials, Theme Toggle & Resume Button */}
-        <div className="hidden md:flex items-center gap-3">
-          <a
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub Profile"
-            className="p-1.5 text-[#7C8288] hover:text-[#17191C] dark:hover:text-[#F5F5F3] transition-colors"
-          >
-            <span className="sr-only">GitHub</span>
-            <SocialIcon brand="github" size={16} />
-          </a>
-          <a
-            href={siteConfig.links.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn Profile"
-            className="p-1.5 text-[#7C8288] hover:text-[#17191C] dark:hover:text-[#F5F5F3] transition-colors"
-          >
-            <span className="sr-only">LinkedIn</span>
-            <SocialIcon brand="linkedin" size={16} />
-          </a>
-          <div className="w-[1px] h-4 bg-[#D9D9D4] dark:bg-[#1C1F26] mx-1" />
-          <ThemeToggle />
-          <MotionTap>
-            <Link
-              href="/resume"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-medium text-[#17191C] dark:text-[#F5F5F3] bg-[#ECECE7] dark:bg-[#14161A] hover:bg-[#DCE8F3] dark:hover:bg-[#1E2126] hover:text-[#174A7E] dark:hover:text-[#60A5FA] border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] transition-colors"
-            >
-              <span>RESUME</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
-            </Link>
-          </MotionTap>
-        </div>
-
-        {/* Mobile controls */}
-        <div className="md:hidden flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="w-11 h-11 flex items-center justify-center rounded-[4px] text-[#17191C] dark:text-[#F5F5F3] hover:text-[#174A7E] dark:hover:text-[#60A5FA] hover:bg-[#ECECE7] dark:hover:bg-[#14161A] transition-colors"
-            aria-label="Toggle navigation menu"
-            aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Clean, Mobile Menu with Framer Motion AnimatePresence */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden overflow-hidden border-b border-[#D9D9D4] dark:border-[#1C1F26] bg-[#FBFAF7] dark:bg-[#0C0D0F] px-6 py-4 space-y-1"
-          >
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={handleNavClick}
-                className="flex items-center min-h-[44px] text-xs font-mono tracking-wider text-[#17191C] dark:text-[#F5F5F3] hover:text-[#174A7E] dark:hover:text-[#60A5FA] transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="pt-2 border-t border-[#D9D9D4] dark:border-[#1C1F26]">
               <Link
                 href="/resume"
-                onClick={handleNavClick}
-                className="flex items-center justify-between min-h-[44px] text-xs font-mono text-[#174A7E] dark:text-[#60A5FA] font-medium"
+                className={`hidden md:inline-flex items-center px-3 py-2 min-h-[40px] font-mono text-xs transition-colors whitespace-nowrap link-underline ${
+                  pathname.startsWith("/resume")
+                    ? "text-ink font-semibold"
+                    : "text-ink-muted hover:text-ink"
+                }`}
               >
-                <span>VIEW RESUME</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                Resume
               </Link>
+
+              <ThemeToggle className="hidden sm:inline-flex" />
+
+              {/* Morph Trigger */}
+              <button
+                ref={toggleButtonRef}
+                type="button"
+                onClick={() =>
+                  setOpenForPath((prev) => (prev === pathname ? null : pathname))
+                }
+                aria-expanded={isOpen}
+                aria-controls="site-nav-drawer"
+                aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+                className={`btn-tactile inline-flex items-center gap-2 h-10 px-3.5 rounded-[4px] border font-mono text-xs font-medium cursor-pointer whitespace-nowrap ${
+                  isOpen
+                    ? "bg-inverse text-inverse-fg border-inverse"
+                    : "bg-surface text-ink border-rule hover:border-rule-strong hover:bg-surface-muted"
+                }`}
+              >
+                <span>{isOpen ? "Close" : "Menu"}</span>
+                {isOpen ? (
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <Menu className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+          </div>
+
+          {/* Morphing Directory Drawer Expanding Seamlessly Inside the Dock Container */}
+          {drawerMounted && (
+            <div
+              id="site-nav-drawer"
+              ref={drawerRef}
+              role="region"
+              aria-label="Site navigation index"
+              style={{ transformOrigin: "top right" }}
+              className={`border-t border-rule max-h-[calc(100vh-5.5rem)] overflow-y-auto transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                drawerShown
+                  ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                  : "opacity-0 -translate-y-2 scale-[0.988] pointer-events-none"
+              }`}
+            >
+              <div className="px-5 sm:px-8 lg:px-10 py-7 lg:py-9">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                  {/* Directory Links */}
+                  <nav aria-label="Primary navigation" className="lg:col-span-8">
+                    <ul className="divide-y divide-rule border-b border-rule">
+                      {siteConfig.navigation.map((item, idx) => {
+                        const isActive =
+                          item.href === "/"
+                            ? pathname === "/"
+                            : item.href.startsWith("/#")
+                            ? false
+                            : pathname.startsWith(item.href);
+                        const staggerDelay =
+                          drawerShown && !isReduced && !isMobile ? `${idx * 24}ms` : "0ms";
+
+                        return (
+                          <li
+                            key={item.href}
+                            style={{ transitionDelay: staggerDelay }}
+                            className={`transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              drawerShown
+                                ? "opacity-100 translate-y-0"
+                                : "opacity-0 translate-y-1.5"
+                            }`}
+                          >
+                            <Link
+                              ref={idx === 0 ? firstLinkRef : undefined}
+                              href={item.href}
+                              onClick={() => closeMenu(false)}
+                              className="group flex items-baseline justify-between gap-4 py-3.5 transition-colors hover:text-brand min-h-[44px]"
+                            >
+                              <div className="flex items-baseline gap-4 min-w-0">
+                                <span
+                                  className={`text-xl sm:text-2xl font-medium tracking-[-0.02em] ${
+                                    isActive ? "text-brand" : "text-ink group-hover:text-brand"
+                                  }`}
+                                >
+                                  {item.label}
+                                </span>
+                                <span className="hidden md:inline text-xs text-ink-muted truncate">
+                                  {item.description}
+                                </span>
+                              </div>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </nav>
+
+                  {/* Coordinates & Quick Actions */}
+                  <div className="lg:col-span-4 space-y-5 lg:border-l lg:border-rule lg:pl-8">
+                    <div className="space-y-1.5">
+                      <p className="text-sm text-ink leading-relaxed">
+                        {siteConfig.status}
+                      </p>
+                      <p className="font-mono text-xs text-ink-muted">
+                        {siteConfig.location}, {siteConfig.country}
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 pt-4 border-t border-rule">
+                      <div className="flex flex-wrap gap-2.5">
+                        <a
+                          href={siteConfig.links.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-tactile inline-flex items-center gap-2 px-3 py-2 text-xs font-mono text-ink bg-canvas border border-rule rounded-[4px] hover:border-rule-strong min-h-[44px]"
+                        >
+                          <SocialIcon brand="github" size={15} />
+                          <span>GitHub</span>
+                        </a>
+                        <a
+                          href={siteConfig.links.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-tactile inline-flex items-center gap-2 px-3 py-2 text-xs font-mono text-ink bg-canvas border border-rule rounded-[4px] hover:border-rule-strong min-h-[44px]"
+                        >
+                          <SocialIcon brand="linkedin" size={15} />
+                          <span>LinkedIn</span>
+                        </a>
+                        <a
+                          href={siteConfig.links.resume}
+                          download="Subhankar-Das-Resume.pdf"
+                          className="btn-tactile inline-flex items-center gap-2 px-3 py-2 text-xs font-mono text-inverse-fg bg-brand hover:bg-brand-hover rounded-[4px] min-h-[44px]"
+                        >
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Resume PDF</span>
+                        </a>
+                      </div>
+
+                      <div className="pt-1">
+                        <a
+                          href={`mailto:${siteConfig.email}`}
+                          className="font-mono text-xs text-brand link-underline py-1"
+                        >
+                          {siteConfig.email}
+                        </a>
+                      </div>
+
+                      <div className="sm:hidden pt-3 border-t border-rule flex items-center justify-between">
+                        <span className="font-mono text-xs text-ink-subtle">
+                          Appearance
+                        </span>
+                        <ThemeToggle />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Scrim when morphed menu is expanded */}
+      {drawerMounted && (
+        <div
+          onClick={() => closeMenu(false)}
+          className={`fixed inset-0 z-40 bg-black/20 backdrop-blur-[1px] transition-opacity duration-[180ms] ${
+            drawerShown
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+          }`}
+          aria-hidden="true"
+        />
+      )}
+    </>
   );
 }

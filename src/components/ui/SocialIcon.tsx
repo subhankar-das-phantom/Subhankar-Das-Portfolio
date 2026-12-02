@@ -10,7 +10,7 @@ interface SocialIconProps {
 
 export function SocialIcon({
   brand,
-  size = 18,
+  size = 16,
   className = "",
 }: SocialIconProps) {
   const brandLogos: Record<SocialBrand, { src: string; label: string }> = {
@@ -26,18 +26,16 @@ export function SocialIcon({
     <span
       className={`inline-flex items-center justify-center shrink-0 ${className}`}
       style={{ width: size, height: size }}
-      title={item.label}
-      aria-label={item.label}
+      aria-hidden="true"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={item.src}
-        alt={`${item.label} logo`}
+        alt=""
         width={size}
         height={size}
         className={`icon-social ${isMonoDark ? "icon-dark-invert" : ""}`}
         style={{ width: size, height: size, objectFit: "contain" }}
-        loading="lazy"
       />
     </span>
   );

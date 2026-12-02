@@ -1,91 +1,263 @@
 "use client";
 
-import { whatBrokeSequence } from "@/data/engineering";
-import { ArrowDown } from "lucide-react";
-import { MotionReveal, MotionCard } from "@/components/motion/MotionReveal";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { engineeringChallenges } from "@/data/engineering";
+
+const FLOW_NODES = [
+  {
+    id: "boundary",
+    step: "01 / Boundary",
+    title: "Idempotency + Cookies",
+    summary:
+      "Verifies httpOnly JWT session, tenantId, RBAC permission, CSRF origin, and createRequestId before DB writes.",
+    relatedSlugs: ["duplicate-requests", "sensitive-employee-data"],
+  },
+  {
+    id: "inventory",
+    step: "02 / Inventory",
+    title: "FIFO + StockMovement",
+    summary:
+      "Allocates earliest-expiring lots or applies atomic $inc deltas with immutable pre/post StockMovement logs.",
+    relatedSlugs: ["complex-batch-inventory", "inventory-drift"],
+  },
+  {
+    id: "persistence",
+    step: "03 / Persistence",
+    title: "ACID Session Commit",
+    summary:
+      "Updates Invoice, Batch, StockMovement, and Customer balance together inside MongoDB session.withTransaction.",
+    relatedSlugs: ["ledger-fragmentation", "inventory-drift"],
+  },
+  {
+    id: "reporting",
+    step: "04 / Reporting",
+    title: "Indexed Aggregation",
+    summary:
+      "Streams bounded ~5 KB ageing summaries, 34.64 ms cold-start ledgers, and live StockChangeStream SSE updates.",
+    relatedSlugs: ["large-report-payloads", "slow-repeated-data-access"],
+  },
+];
 
 export function WhatBrokeSequence() {
+  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+  const [openSlugs, setOpenSlugs] = useState<string[]>([
+    engineeringChallenges[0].slug,
+  ]);
+  const [expandAll, setExpandAll] = useState(false);
+
+  const activeNode = FLOW_NODES.find((n) => n.id === activeNodeId) ?? null;
+
+  const toggleSlug = (slug: string) => {
+    setExpandAll(false);
+    setOpenSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  };
+
+  const handleSelectNode = (nodeId: string) => {
+    if (activeNodeId === nodeId) {
+      setActiveNodeId(null);
+      return;
+    }
+    setActiveNodeId(nodeId);
+    const node = FLOW_NODES.find((n) => n.id === nodeId);
+    if (node) {
+      setExpandAll(false);
+      setOpenSlugs(node.relatedSlugs);
+    }
+  };
+
+  const toggleExpandAll = () => {
+    if (expandAll) {
+      setExpandAll(false);
+      setOpenSlugs([engineeringChallenges[0].slug]);
+    } else {
+      setExpandAll(true);
+      setOpenSlugs(engineeringChallenges.map((c) => c.slug));
+    }
+  };
+
+  const nodeIndex = activeNode
+    ? FLOW_NODES.findIndex((n) => n.id === activeNode.id)
+    : -1;
+  const flowScale = nodeIndex >= 0 ? (nodeIndex + 1) / FLOW_NODES.length : 1;
+
   return (
     <section
-      id="what-broke"
-      className="py-20 md:py-28 border-b border-[#D9D9D4] dark:border-[#1C1F26] bg-[#F5F4F0] dark:bg-[#000000]"
+      id="engineering"
+      className="py-16 sm:py-20 lg:py-24 border-b border-rule bg-surface"
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 space-y-12">
-        {/* Section Header */}
-        <MotionReveal>
-          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#D9D9D4] dark:border-[#1C1F26] pb-6">
-            <div className="space-y-1">
-              <div className="flex items-center gap-3 font-mono text-xs text-[#C56A3A] dark:text-[#FB923C] tracking-widest">
-                <span>02</span>
-                <span className="text-[#7C8288]">/ ENGINEERING RESILIENCE</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[#17191C] dark:text-[#F5F5F3]">
-                What Broke. What Changed.
-              </h2>
-            </div>
-            <p className="text-sm text-[#565B61] dark:text-[#9BA1A6] max-w-md leading-relaxed">
-              Real production software breaks when edge cases intersect with daily user
-              habits. Here are six critical architectural pivots driven by operational
-              reality.
-            </p>
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        {/* Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end border-b border-rule pb-8">
+          <div className="lg:col-span-7">
+            <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.038em] leading-[1.03] text-ink">
+              Production bugs and architectural fixes
+            </h2>
           </div>
-        </MotionReveal>
+          <p className="lg:col-span-5 text-sm sm:text-base text-ink-muted leading-relaxed">
+            Running billing software inside a daily wholesale warehouse exposes failure modes CRUD tutorials skip. Select any stage below to filter related postmortems and fixes.
+          </p>
+        </div>
 
-        {/* Editorial Vertical Sequence */}
-        <div className="space-y-6">
-          {whatBrokeSequence.map((item, idx) => (
-            <MotionCard
-              key={item.number}
-              delay={idx * 0.04}
-              className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[7px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-6 md:p-8 hover:border-[#BFC2BE] dark:hover:border-[#383D45] transition-colors"
+        {/* Hairline Write & Read Flow Schematic (Zero Nested Cards) */}
+        <div className="border-y border-rule py-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span className="text-ink font-semibold tracking-wide">
+              Write &amp; Read Execution Path — Bharat Enterprise
+            </span>
+            <span className="text-ink-subtle">
+              {activeNode
+                ? `Filtering decisions linked to ${activeNode.title}`
+                : "Select a stage to inspect linked pivots"}
+            </span>
+          </div>
+
+          <div
+            className="hidden lg:block h-[2px] w-full bg-rule overflow-hidden rounded-full"
+            aria-hidden="true"
+          >
+            <div
+              className="h-full bg-brand origin-left transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `scaleX(${flowScale})` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-rule border-t border-rule font-mono text-xs">
+            {FLOW_NODES.map((node) => {
+              const isSelected = activeNodeId === node.id;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => handleSelectNode(node.id)}
+                  className={`btn-tactile text-left p-4 space-y-1.5 cursor-pointer transition-colors min-h-[44px] ${
+                    isSelected
+                      ? "bg-brand-soft/45 text-ink"
+                      : "bg-transparent hover:bg-canvas"
+                  }`}
+                >
+                  <div className="text-brand text-[0.68rem] font-medium">
+                    {node.step}
+                  </div>
+                  <div className="font-semibold text-ink">{node.title}</div>
+                  <p className="font-sans text-xs text-ink-muted leading-snug">
+                    {node.summary}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Progressive Disclosure Architectural Decision Records (7 Challenges) */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="font-mono text-xs text-ink-subtle">
+              Technical Decision Records ({engineeringChallenges.length} pivots)
+            </span>
+            <button
+              type="button"
+              onClick={toggleExpandAll}
+              className="btn-tactile font-mono text-xs text-brand hover:underline px-2 py-1.5 min-h-[36px] cursor-pointer"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Column 1: Number & Status */}
-                <div className="lg:col-span-2 font-mono text-xs space-y-1">
-                  <span className="text-[#C56A3A] dark:text-[#FB923C] font-semibold text-sm">
-                    {item.number}
-                  </span>
-                  <p className="text-[#7C8288] text-[0.70rem] uppercase tracking-wider">
-                    CASE STUDY
-                  </p>
-                </div>
+              {expandAll ? "Collapse records" : "Expand all 7 records"}
+            </button>
+          </div>
 
-                {/* Column 2: The Failure Mode */}
-                <div className="lg:col-span-4 space-y-2 border-l-2 border-[#A6473C]/60 dark:border-[#EF4444]/60 pl-4 py-0.5">
-                  <div className="font-mono text-[0.70rem] tracking-wider text-[#A6473C] dark:text-[#F87171] font-semibold uppercase">
-                    FAILURE MODE // WHAT BROKE
-                  </div>
-                  <h3 className="text-base font-semibold tracking-tight text-[#17191C] dark:text-[#F5F5F3]">
-                    {item.broken}
-                  </h3>
-                  <p className="text-xs text-[#565B61] dark:text-[#9BA1A6] leading-relaxed">
-                    {item.brokenContext}
-                  </p>
-                </div>
+          <div className="divide-y divide-rule border-y border-rule">
+            {engineeringChallenges.map((item) => {
+              const isOpen = expandAll || openSlugs.includes(item.slug);
+              const isHighlighted =
+                activeNode?.relatedSlugs.includes(item.slug) ?? false;
 
-                {/* Transition Indicator */}
-                <div className="hidden lg:flex lg:col-span-1 justify-center items-center pt-6 text-[#7C8288]">
-                  <ArrowDown className="w-5 h-5 opacity-60" />
-                </div>
+              return (
+                <div
+                  key={item.slug}
+                  className={`transition-colors ${
+                    isHighlighted ? "bg-brand-soft/20" : ""
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`decision-panel-${item.slug}`}
+                    onClick={() => toggleSlug(item.slug)}
+                    className="w-full py-5 px-1 sm:px-2 text-left flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 cursor-pointer hover:bg-surface-muted/40 transition-colors min-h-[60px]"
+                  >
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-8 items-baseline flex-1 min-w-0">
+                      <div className="lg:col-span-4 flex items-center gap-2 font-mono text-xs">
+                        <span className="text-accent font-semibold">
+                          {item.number}
+                        </span>
+                        <span className="text-rule-strong"> / </span>
+                        <span className="text-ink-subtle truncate">
+                          {item.title}
+                        </span>
+                      </div>
 
-                {/* Column 3: The Engineered Solution */}
-                <div className="lg:col-span-5 space-y-2 border-l-2 border-[#174A7E] dark:border-[#3B82F6] pl-4 py-0.5">
-                  <div className="font-mono text-[0.70rem] tracking-wider text-[#174A7E] dark:text-[#60A5FA] font-semibold uppercase">
-                    ENGINEERED PIVOT // WHAT CHANGED
-                  </div>
-                  <h4 className="text-base font-semibold tracking-tight text-[#17191C] dark:text-[#F5F5F3]">
-                    {item.changed}
-                  </h4>
-                  <p className="text-xs text-[#565B61] dark:text-[#9BA1A6] leading-relaxed">
-                    {item.changedSolution}
-                  </p>
-                  <div className="pt-2 text-[0.70rem] font-mono text-[#2D6A4F] dark:text-[#34D399] bg-[#DCE8F3]/50 dark:bg-[#1E3A2F]/40 p-2 rounded-[3px] border border-[#2D6A4F]/20 dark:border-[#34D399]/20">
-                    TAKEAWAY: {item.keyTakeaway}
+                      <h3 className="lg:col-span-8 text-base sm:text-lg font-semibold tracking-[-0.02em] text-ink">
+                        {item.pivotTitle}
+                      </h3>
+                    </div>
+
+                    <ChevronDown
+                      className={`w-4 h-4 text-ink-subtle shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? "rotate-180 text-brand" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  <div
+                    id={`decision-panel-${item.slug}`}
+                    data-open={isOpen}
+                    className="accordion-content"
+                  >
+                    <div className="accordion-inner">
+                      <div className="pb-6 pt-1 px-1 sm:px-2 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
+                        <div className="lg:col-span-4 font-mono text-xs text-ink-subtle hidden lg:block">
+                          Pivot {item.number} Detail
+                        </div>
+
+                        <div className="lg:col-span-4 space-y-2">
+                          <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+                            <span className="font-mono text-[0.68rem] uppercase tracking-wider text-danger font-semibold mr-2">
+                              Problem:
+                            </span>
+                            {item.problem}
+                          </p>
+                          <p className="text-xs sm:text-sm text-ink leading-relaxed">
+                            <span className="font-mono text-[0.68rem] uppercase tracking-wider text-ink-subtle font-semibold mr-2">
+                              Decision:
+                            </span>
+                            {item.decision}
+                          </p>
+                        </div>
+
+                        <div className="lg:col-span-4 space-y-2">
+                          <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+                            <span className="font-mono text-[0.68rem] uppercase tracking-wider text-brand font-semibold mr-2">
+                              Implementation:
+                            </span>
+                            {item.implementation}
+                          </p>
+                          <p className="text-xs sm:text-sm text-ink leading-relaxed">
+                            <span className="font-mono text-[0.68rem] uppercase tracking-wider text-success font-semibold mr-2">
+                              Outcome:
+                            </span>
+                            {item.outcome}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </MotionCard>
-          ))}
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

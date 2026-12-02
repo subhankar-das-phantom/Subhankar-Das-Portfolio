@@ -6,87 +6,75 @@ import {
   useOptimizedAnimation,
   useReducedMotion,
   useIsMobile,
-  transitions,
 } from "@/hooks/useOptimizedAnimation";
 
-interface MotionRevealProps {
+/**
+ * Hero entrance choreography — animates immediately on mount (never trapped by IntersectionObserver)
+ */
+export function MotionHeroItem({
+  children,
+  delay = 0.08,
+  className = "",
+  yOffset = 12,
+  as = "div",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+  yOffset?: number;
+  as?: "div" | "span";
+}) {
+  const isReduced = useReducedMotion();
+  const isMobile = useIsMobile();
+  const StaticTag = as;
+  const MotionTag = as === "span" ? motion.span : motion.div;
+
+  if (isReduced) {
+    return <StaticTag className={className}>{children}</StaticTag>;
+  }
+
+  return (
+    <MotionTag
+      initial={{ opacity: 0.001, y: isMobile ? Math.min(8, yOffset) : yOffset }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: isMobile ? 0.28 : 0.48,
+        delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      className={className}
+    >
+      {children}
+    </MotionTag>
+  );
+}
+
+/**
+ * Safe layout block that keeps content visible at opacity 1 at all times.
+ */
+export function MotionReveal({
+  children,
+  className = "",
+}: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
   yOffset?: number;
   threshold?: number;
-}
-
-export function MotionReveal({
-  children,
-  delay = 0,
-  className = "",
-  yOffset,
-  threshold = 0.1,
-}: MotionRevealProps) {
-  const isReduced = useReducedMotion();
-  const isMobile = useIsMobile();
-
-  if (isReduced) {
-    return <div className={className}>{children}</div>;
-  }
-
-  const offset = yOffset ?? (isMobile ? 8 : 14);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: offset }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-30px", amount: threshold }}
-      transition={{
-        duration: isMobile ? transitions.mobileSmooth.duration : transitions.smooth.duration,
-        delay,
-        ease: transitions.smooth.ease,
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+}) {
+  return <div className={className}>{children}</div>;
 }
 
 export function MotionStaggerGroup({
   children,
   className = "",
-  staggerDelay = 0.05,
-  delayChildren = 0,
 }: {
   children: React.ReactNode;
   className?: string;
   staggerDelay?: number;
   delayChildren?: number;
 }) {
-  const isReduced = useReducedMotion();
-  const isMobile = useIsMobile();
-
-  if (isReduced) {
-    return <div className={className}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-30px" }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: isMobile ? staggerDelay * 0.75 : staggerDelay,
-            delayChildren,
-          },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function MotionStaggerItem({
@@ -96,33 +84,9 @@ export function MotionStaggerItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  const isReduced = useReducedMotion();
-  const isMobile = useIsMobile();
-
-  if (isReduced) {
-    return <div className={className}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: isMobile ? 6 : 10 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: isMobile ? transitions.mobileSmooth : transitions.smooth,
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
-/**
- * Interactive card component with subtle scroll reveal and desktop micro-elevation hover
- */
 interface MotionCardProps extends HTMLMotionProps<"div"> {
   children: React.ReactNode;
   className?: string;
@@ -132,12 +96,11 @@ interface MotionCardProps extends HTMLMotionProps<"div"> {
 export function MotionCard({
   children,
   className = "",
-  delay = 0,
   ...props
 }: MotionCardProps) {
   const { isReduced, isMobile } = useOptimizedAnimation();
 
-  if (isReduced) {
+  if (isReduced || isMobile) {
     return (
       <div className={className} {...(props as React.HTMLAttributes<HTMLDivElement>)}>
         {children}
@@ -147,21 +110,9 @@ export function MotionCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: isMobile ? 8 : 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-30px" }}
-      whileHover={
-        isMobile
-          ? undefined
-          : {
-              y: -2,
-              transition: { duration: 0.18, ease: transitions.snappy.ease },
-            }
-      }
-      transition={{
-        duration: isMobile ? transitions.mobileSmooth.duration : transitions.smooth.duration,
-        delay,
-        ease: transitions.smooth.ease,
+      whileHover={{
+        y: -2,
+        transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
       }}
       className={className}
       {...props}
@@ -171,13 +122,10 @@ export function MotionCard({
   );
 }
 
-/**
- * Tactile button wrapper with subtle press micro-interaction
- */
 export function MotionTap({
   children,
   className = "",
-  scale = 0.98,
+  scale = 0.985,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -186,13 +134,13 @@ export function MotionTap({
   const isReduced = useReducedMotion();
 
   if (isReduced) {
-    return <span className={className}>{children}</span>;
+    return <span className={`inline-block ${className}`}>{children}</span>;
   }
 
   return (
     <motion.span
       whileTap={{ scale }}
-      transition={{ duration: 0.12 }}
+      transition={{ duration: 0.1 }}
       className={`inline-block ${className}`}
     >
       {children}

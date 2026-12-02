@@ -1,8 +1,9 @@
 "use client";
 
-import { useSyncExternalStore, useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { Sun, Moon } from "lucide-react";
+import { useOptimizedAnimation } from "@/hooks/useOptimizedAnimation";
 
 function subscribe(callback: () => void) {
   const observer = new MutationObserver(callback);
@@ -23,11 +24,8 @@ function getServerSnapshot(): "light" | "dark" {
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const { isReduced, adaptiveSpring } = useOptimizedAnimation();
+  const isDark = theme === "dark";
 
   const toggleTheme = (newTheme: "light" | "dark") => {
     if (newTheme === "dark") {
@@ -39,60 +37,54 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     }
   };
 
-  const isDark = mounted ? theme === "dark" : false;
-
   return (
     <div
       role="radiogroup"
-      aria-label="Visual color theme"
-      className={`inline-flex items-center border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] bg-[#ECECE7] dark:bg-[#14161A] p-0.5 text-[0.70rem] font-mono tracking-wider transition-colors ${className}`}
+      aria-label="Color theme"
+      className={`inline-flex items-center border border-rule rounded-[4px] bg-surface-muted p-0.5 text-[0.70rem] font-mono tracking-wider ${className}`}
     >
-      {/* Light Option */}
       <button
         type="button"
         role="radio"
         aria-checked={!isDark}
+        aria-label="Light theme"
         onClick={() => toggleTheme("light")}
-        className={`relative flex items-center gap-1 px-2.5 py-1 rounded-[3px] transition-colors cursor-pointer min-h-[28px] ${
-          !isDark
-            ? "text-[#17191C] font-semibold"
-            : "text-[#7C8288] hover:text-[#17191C] dark:hover:text-[#F5F5F3]"
+        className={`relative flex items-center gap-1 px-2.5 py-1.5 rounded-[3px] transition-colors cursor-pointer min-h-[34px] ${
+          !isDark ? "text-ink font-semibold" : "text-ink-subtle hover:text-ink"
         }`}
       >
-        {mounted && !isDark && (
+        {!isDark && (
           <motion.span
             layoutId="theme-pill"
-            className="absolute inset-0 rounded-[3px] bg-[#FBFAF7] shadow-2xs"
-            transition={{ type: "spring", stiffness: 450, damping: 35 }}
+            className="absolute inset-0 rounded-[3px] bg-surface shadow-xs"
+            transition={isReduced ? { duration: 0.01 } : adaptiveSpring}
           />
         )}
         <span className="relative z-10 flex items-center gap-1">
-          <Sun className="w-3 h-3 text-[#C56A3A]" />
+          <Sun className="w-3 h-3 text-accent" />
           <span>LGT</span>
         </span>
       </button>
 
-      {/* Dark Option */}
       <button
         type="button"
         role="radio"
         aria-checked={isDark}
+        aria-label="Dark theme"
         onClick={() => toggleTheme("dark")}
-        className={`relative flex items-center gap-1 px-2.5 py-1 rounded-[3px] transition-colors cursor-pointer min-h-[28px] ${
-          isDark
-            ? "text-[#F5F5F3] font-semibold"
-            : "text-[#7C8288] hover:text-[#17191C] dark:hover:text-[#F5F5F3]"
+        className={`relative flex items-center gap-1 px-2.5 py-1.5 rounded-[3px] transition-colors cursor-pointer min-h-[34px] ${
+          isDark ? "text-ink font-semibold" : "text-ink-subtle hover:text-ink"
         }`}
       >
-        {mounted && isDark && (
+        {isDark && (
           <motion.span
             layoutId="theme-pill"
-            className="absolute inset-0 rounded-[3px] bg-[#1E2126] ring-1 ring-[#383D45] shadow-2xs"
-            transition={{ type: "spring", stiffness: 450, damping: 35 }}
+            className="absolute inset-0 rounded-[3px] bg-surface ring-1 ring-rule-strong shadow-xs"
+            transition={isReduced ? { duration: 0.01 } : adaptiveSpring}
           />
         )}
         <span className="relative z-10 flex items-center gap-1">
-          <Moon className="w-3 h-3 text-[#60A5FA]" />
+          <Moon className="w-3 h-3 text-brand" />
           <span>DRK</span>
         </span>
       </button>

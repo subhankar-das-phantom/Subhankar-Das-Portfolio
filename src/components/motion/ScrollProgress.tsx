@@ -17,7 +17,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX, transformOrigin: "0%" }}
-      className="absolute top-0 left-0 right-0 h-[2px] bg-[#174A7E] dark:bg-[#FFFFFF] dark:shadow-[0_0_8px_rgba(255,255,255,0.5)] z-50 pointer-events-none"
+      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-brand z-50 pointer-events-none"
       aria-hidden="true"
     />
   );

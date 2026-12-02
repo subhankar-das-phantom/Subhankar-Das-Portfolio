@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "./useReducedMotion";
+import { useReducedMotion, useIsMobile } from "@/hooks/useOptimizedAnimation";
 
 interface MaskedTextRevealProps {
   lines: string[];
@@ -20,37 +20,38 @@ export function MaskedTextReveal({
   staggerDelay = 0.08,
 }: MaskedTextRevealProps) {
   const isReduced = useReducedMotion();
+  const isMobile = useIsMobile();
 
   if (isReduced) {
     return (
-      <div className={className}>
+      <span className={className}>
         {lines.map((line, idx) => (
-          <div key={idx} className={lineClassName}>
+          <span key={idx} className={`block ${lineClassName}`}>
             {line}
-          </div>
+          </span>
         ))}
-      </div>
+      </span>
     );
   }
 
   return (
-    <div className={className}>
+    <span className={className}>
       {lines.map((line, idx) => (
-        <div key={idx} className="overflow-hidden">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+        <span key={idx} className="block overflow-hidden pb-[0.06em]">
+          <motion.span
+            initial={{ y: isMobile ? 10 : 18, opacity: 0.001 }}
+            animate={{ y: 0, opacity: 1 }}
             transition={{
-              duration: 0.44,
+              duration: isMobile ? 0.32 : 0.48,
               delay: delay + idx * staggerDelay,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className={lineClassName}
+            className={`block ${lineClassName}`}
           >
             {line}
-          </motion.div>
-        </div>
+          </motion.span>
+        </span>
       ))}
-    </div>
+    </span>
   );
 }

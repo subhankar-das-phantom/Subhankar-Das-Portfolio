@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import { Geist, Newsreader, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -8,6 +8,13 @@ import { defaultMetadata, generatePersonJsonLd, generateWebSiteJsonLd } from "@/
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+const newsreaderSerif = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -29,7 +36,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${geistSans.variable} ${newsreaderSerif.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
       <head>
         <script
@@ -38,8 +45,7 @@ export default function RootLayout({
               (function() {
                 try {
                   var saved = localStorage.getItem('theme');
-                  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  if (saved === 'dark' || (!saved && prefersDark)) {
+                  if (saved === 'dark') {
                     document.documentElement.classList.add('dark');
                   } else {
                     document.documentElement.classList.remove('dark');
@@ -58,11 +64,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-[#F5F4F0] text-[#17191C] font-sans antialiased selection:bg-[#DCE8F3] selection:text-[#174A7E]">
-        {/* Skip to main content for accessibility */}
+      <body className="paper-grain min-h-screen flex flex-col bg-canvas text-ink font-sans antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-[#174A7E] text-[#F5F4F0] font-mono text-xs rounded-[4px]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[60] px-4 py-2 bg-brand text-inverse-fg font-mono text-xs rounded-[4px]"
         >
           Skip to main content
         </a>

@@ -1,148 +1,266 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight, ExternalLink } from "lucide-react";
 import { accountly, personalFinanceTracker, evora } from "@/data/projects";
-import { Badge } from "@/components/ui/Badge";
-import { MotionReveal, MotionCard, MotionTap } from "@/components/motion/MotionReveal";
 import { ProjectTechStrip } from "@/components/projects/ProjectTechStrip";
 
 export function OtherProjects() {
-  const secondaryProjects = [accountly, personalFinanceTracker, evora];
-
   return (
-    <section className="py-20 md:py-28 border-b border-[#D9D9D4] dark:border-[#1C1F26] bg-[#FBFAF7] dark:bg-[#000000]">
-      <div className="max-w-7xl mx-auto px-6 md:px-10 space-y-12">
-        {/* Section Header */}
-        <MotionReveal>
-          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#D9D9D4] dark:border-[#1C1F26] pb-6">
-            <div className="space-y-1">
-              <div className="flex items-center gap-3 font-mono text-xs text-[#C56A3A] dark:text-[#FB923C] tracking-widest">
-                <span>03</span>
-                <span className="text-[#7C8288]">/ ADDITIONAL SYSTEMS &amp; STUDIES</span>
+    <section className="py-20 sm:py-28 border-b border-rule bg-canvas">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-14">
+        {/* Clean Header without Eyebrow Stamp */}
+        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-rule pb-6">
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.038em] leading-[1.04] text-ink max-w-2xl">
+            Web applications, ledgers, and academic engineering
+          </h2>
+          <Link
+            href="/work"
+            className="link-underline text-xs font-mono font-medium text-brand min-h-[40px]"
+          >
+            All case studies
+          </Link>
+        </div>
+
+        {/* Hairline Editorial Ledger (Zero Nested Cards) */}
+        <div className="divide-y divide-rule border-b border-rule">
+          {/* 1. Accountly — Wide Asymmetric Row */}
+          <article className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-subtle">
+                <span className="text-brand font-medium">{accountly.categoryLabel}</span>
+                <span>{accountly.timeline}</span>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[#17191C] dark:text-[#F5F5F3]">
-                Products Built Around Real Problems
-              </h2>
+
+              <div className="space-y-1.5">
+                <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-ink">
+                  {accountly.title}
+                </h3>
+                <p className="text-base font-medium text-brand">
+                  {accountly.headline}
+                </p>
+              </div>
+
+              <p className="text-sm text-ink-muted leading-relaxed">
+                {accountly.summary} {accountly.description}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-5 pt-2 font-mono text-xs">
+                {accountly.links.live && (
+                  <a
+                    href={accountly.links.live}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline text-brand font-medium min-h-[36px]"
+                  >
+                    Live App
+                  </a>
+                )}
+                <a
+                  href={accountly.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline text-ink-muted hover:text-ink min-h-[36px]"
+                >
+                  GitHub
+                </a>
+                <Link
+                  href="/work/accountly"
+                  className="link-underline text-ink font-medium hover:text-brand ml-auto min-h-[36px]"
+                >
+                  Case Study
+                </Link>
+              </div>
             </div>
-            <Link
-              href="/work"
-              className="inline-flex items-center gap-1 text-xs font-mono text-[#174A7E] dark:text-[#60A5FA] font-medium hover:underline"
-            >
-              <span>View all systems &amp; repositories</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </MotionReveal>
 
-        {/* Project Cards (Asymmetrical Editorial Grid) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {secondaryProjects.map((project, idx) => {
-            const isAcademic = project.category === "academic";
-
-            return (
-              <MotionCard
-                key={project.slug}
-                delay={idx * 0.08}
-                className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[7px] bg-[#F5F4F0] dark:bg-[#0C0D0F] p-6 md:p-8 flex flex-col justify-between space-y-6 hover:border-[#BFC2BE] dark:hover:border-[#383D45] transition-colors"
-              >
-                <div className="space-y-4">
-                  {/* Category Badge & Timeline */}
-                  <div className="flex items-center justify-between gap-2 border-b border-[#D9D9D4] dark:border-[#1C1F26] pb-3 text-xs font-mono">
-                    <Badge
-                      variant={
-                        project.category === "academic"
-                          ? "academic"
-                          : project.category === "personal"
-                          ? "personal"
-                          : "outline"
-                      }
-                    >
-                      {project.categoryLabel}
-                    </Badge>
-                    <span className="text-[#7C8288] text-[0.70rem]">
-                      {project.timeline}
-                    </span>
-                  </div>
-
-                  {/* Project Title & Headline */}
-                  <div className="space-y-1.5">
-                    <h3 className="text-xl font-semibold tracking-tight text-[#17191C] dark:text-[#F5F5F3]">
-                      {project.title}
-                    </h3>
-                    <p className="text-xs font-mono text-[#174A7E] dark:text-[#60A5FA] font-medium">
-                      {project.headline}
-                    </p>
-                  </div>
-
-                  {/* Description */}
-                  <p className="text-xs text-[#565B61] dark:text-[#9BA1A6] leading-relaxed">
-                    {project.description}
+            <div className="lg:col-span-7 lg:border-l lg:border-rule lg:pl-10 space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-b border-rule pb-6">
+                <div className="space-y-1.5">
+                  <div className="font-mono text-xs text-ink font-semibold">Problem</div>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    College event collections relied on informal chat updates and editable sheets where contributors could not independently verify balances.
                   </p>
-
-                  {/* Feature Tags */}
-                  <div className="space-y-2 pt-2">
-                    <p className="font-mono text-[0.65rem] text-[#7C8288] uppercase tracking-wider">
-                      CORE CAPABILITIES
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.features.slice(0, 4).map((f) => (
-                        <span
-                          key={f}
-                          className="px-2 py-0.5 text-[0.70rem] font-mono text-[#17191C] dark:text-[#F5F5F3] bg-[#ECECE7] dark:bg-[#14161A] border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[3px]"
-                        >
-                          {f}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Tech Strip */}
-                  <div className="pt-2 border-t border-[#D9D9D4] dark:border-[#1C1F26]">
-                    <ProjectTechStrip
-                      technologies={[
-                        ...project.stack.frontend.slice(0, 2),
-                        ...project.stack.backend.slice(0, 2),
-                      ]}
-                    />
-                  </div>
                 </div>
+                <div className="space-y-1.5">
+                  <div className="font-mono text-xs text-ink font-semibold">Product</div>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    Multi-organization workspaces with Owner/Member roles, funding targets, contributor privacy controls, and public read-only views.
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="font-mono text-xs text-ink font-semibold">Decisions</div>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    Explicit AuditLog trails, cached public summary routes via node-cache, virtualized tables, and PDF/Excel report exports.
+                  </p>
+                </div>
+              </div>
 
-                {/* Bottom Actions */}
-                <div className="pt-4 border-t border-[#D9D9D4] dark:border-[#1C1F26] space-y-2.5 text-xs font-mono">
-                  <div className="flex items-center justify-between gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-xs font-mono text-ink-muted">
+                {accountly.features.map((feat) => (
+                  <span key={feat} className="text-ink">
+                    {feat}
+                  </span>
+                ))}
+              </div>
+
+              <ProjectTechStrip
+                technologies={[
+                  "React",
+                  "JavaScript",
+                  "Tailwind CSS",
+                  "Recharts",
+                  "Node.js",
+                  "Express.js",
+                  "MongoDB",
+                  "JWT",
+                  "PDFKit",
+                  "Excel/XLSX",
+                ]}
+              />
+            </div>
+          </article>
+
+          {/* 2 & 3. Asymmetric Hairline Split: Personal Finance Tracker & EVORA */}
+          <div className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Personal Finance Tracker */}
+            <article className="lg:col-span-7 space-y-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-subtle">
+                <span className="text-ink-muted font-medium">
+                  {personalFinanceTracker.categoryLabel}
+                </span>
+                <span>{personalFinanceTracker.timeline}</span>
+              </div>
+
+              <div className="space-y-1">
+                <h3 className="text-2xl font-semibold tracking-[-0.025em] text-ink">
+                  {personalFinanceTracker.title}
+                </h3>
+                <p className="text-sm font-mono text-brand">
+                  {personalFinanceTracker.headline}
+                </p>
+              </div>
+
+              <p className="text-sm text-ink-muted leading-relaxed">
+                {personalFinanceTracker.description}
+              </p>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 py-3 border-y border-rule text-xs font-mono text-ink">
+                {personalFinanceTracker.features.map((feat) => (
+                  <span key={feat}>{feat}</span>
+                ))}
+              </div>
+
+              <ProjectTechStrip
+                technologies={[
+                  "React",
+                  "Material UI",
+                  "Tailwind CSS",
+                  "Recharts",
+                  "Node.js",
+                  "Express.js",
+                  "MongoDB",
+                  "PDFKit",
+                  "Excel/XLSX",
+                ]}
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1 font-mono text-xs">
+                <div className="flex items-center gap-5">
+                  {personalFinanceTracker.links.live && (
                     <a
-                      href={project.links.live}
+                      href={personalFinanceTracker.links.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#174A7E] dark:text-[#60A5FA] hover:underline font-medium"
+                      className="link-underline text-brand font-medium min-h-[36px]"
                     >
-                      <span>Live Deployment</span>
-                      <ExternalLink className="w-3 h-3" />
+                      Live App
                     </a>
+                  )}
+                  <a
+                    href={personalFinanceTracker.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline text-ink-muted hover:text-ink min-h-[36px]"
+                  >
+                    GitHub
+                  </a>
+                </div>
+                <Link
+                  href="/work/personal-finance-tracker"
+                  className="link-underline text-ink font-medium hover:text-brand min-h-[36px]"
+                >
+                  Architecture Notes
+                </Link>
+              </div>
+            </article>
+
+            {/* EVORA — Explicitly Scoped Academic Coursework Project */}
+            <article className="lg:col-span-5 lg:border-l lg:border-rule lg:pl-10 space-y-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-subtle">
+                <span className="text-accent font-medium">
+                  Academic MERN Coursework
+                </span>
+                <span>May – Aug 2026</span>
+              </div>
+
+              <div className="space-y-1">
+                <h3 className="text-2xl font-semibold tracking-[-0.025em] text-ink">
+                  {evora.title}
+                </h3>
+                <p className="text-sm font-mono text-ink-muted">
+                  {evora.headline}
+                </p>
+              </div>
+
+              <p className="text-sm text-ink-muted leading-relaxed">
+                Developed at RICIS Institutions—strictly an academic coursework build rather than a commercial deployment—focused on modular MERN service boundaries, Zod validation, and atomic conditional seat booking.
+              </p>
+
+              <div className="grid grid-cols-2 gap-y-1.5 gap-x-4 py-3 border-y border-rule text-xs font-mono text-ink">
+                {evora.features.map((feat) => (
+                  <span key={feat}>{feat}</span>
+                ))}
+              </div>
+
+              <ProjectTechStrip
+                technologies={[
+                  "React",
+                  "JavaScript",
+                  "Tailwind CSS",
+                  "Node.js",
+                  "Express.js",
+                  "MongoDB",
+                  "QR Code tooling",
+                ]}
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1 font-mono text-xs">
+                <div className="flex items-center gap-5">
+                  {evora.links.live && (
                     <a
-                      href={project.links.github}
+                      href={evora.links.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#565B61] dark:text-[#9BA1A6] hover:text-[#17191C] dark:hover:text-[#F5F5F3] transition-colors"
+                      className="link-underline text-brand font-medium min-h-[36px]"
                     >
-                      <span>Repository</span>
-                      <ArrowUpRight className="w-3 h-3" />
+                      Live Demo
                     </a>
-                  </div>
-
-                  <MotionTap className="w-full block">
-                    <Link
-                      href={`/work/${project.slug}`}
-                      className="block text-center py-2 text-[0.75rem] font-medium text-[#17191C] dark:text-[#F5F5F3] bg-[#FBFAF7] dark:bg-[#14161A] hover:bg-[#ECECE7] dark:hover:bg-[#1E2126] border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] transition-colors"
-                    >
-                      Read Architectural Notes →
-                    </Link>
-                  </MotionTap>
+                  )}
+                  <a
+                    href={evora.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline text-ink-muted hover:text-ink min-h-[36px]"
+                  >
+                    GitHub
+                  </a>
                 </div>
-              </MotionCard>
-            );
-          })}
+                <Link
+                  href="/work/evora"
+                  className="link-underline text-ink font-medium hover:text-brand min-h-[36px]"
+                >
+                  Project Notes
+                </Link>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
     </section>
