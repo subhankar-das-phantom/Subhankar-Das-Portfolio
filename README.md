@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Subhankar Das — Software & Systems Engineering Portfolio
 
-## Getting Started
+Personal portfolio built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Motion** (`motion/react`). Designed with an editorial technical aesthetic featuring light/dark theme persistence, key-lit product frames, de-cardified hairline grids, and accessible reduced-motion support.
 
-First, run the development server:
+## Architecture & Routes
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+All public routes prerender statically via Next.js App Router (`16/16` static build targets):
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Overview featuring the Hero product showcase, Bharat Enterprise interactive media gallery, VCA systems & `SafetyPolicy` explorer, project index, architectural troubleshooting sequence, technology stack, academic record, GitHub contribution graph, and contact CTA |
+| `/work` | Engineering index across all featured systems and web applications |
+| `/work/bharat-enterprise` | **Bharat Enterprise** — Multi-tenant pharmaceutical wholesale billing & business operations SaaS (GST invoicing, chronological customer ledgers, FIFO inventory, RBAC, and MongoDB query/payload optimizations) |
+| `/work/vca` | **VCA (Voice Controlled Actions)** — Native Rust Windows 11 desktop & Chrome MV3 browser automation agent (local ONNX STT, sub-millisecond deterministic parser, optional local LLM fallback, isolated COM STA UI Automation, and `SafetyPolicy`) |
+| `/work/accountly` | **Accountly** — Organizational financial transparency & contribution platform with Owner/Member roles and audit logs |
+| `/work/personal-finance-tracker` | **Personal Finance Tracker** — Multi-wallet budgeting, analytics, Excel export/import, and server-side caching |
+| `/work/evora` | **EVORA** — Academic MERN event discovery, atomic conditional seat reservation, and QR ticketing platform |
+| `/about` | Engineering progression timeline, Kazi Nazrul University BCA Honours grades (`Sem I–IV`, `8.87` average), and core coursework |
+| `/resume` | Printable curriculum vitae view and static PDF download (`/resume/Subhankar-Das-Resume.pdf`) |
+| `/contact` | Direct email (`subhankar.das.dev@gmail.com`) with one-click copy, Gmail compose link, GitHub, and LinkedIn |
+
+## Tech Stack
+
+- **Framework:** Next.js `16.3.5` (Turbopack) & React `19.2.8`
+- **Language:** TypeScript `^5`
+- **Styling:** Tailwind CSS `^4` (`@tailwindcss/postcss`) with custom CSS design tokens in `src/app/globals.css`
+- **Motion:** `motion` `^13.3.0` paired with `useOptimizedAnimation` and `prefers-reduced-motion` safeguards
+- **Typography:** `Geist`, `Newsreader`, and `JetBrains Mono` via `next/font/google`
+- **Icons & Assets:** `lucide-react` `^1.46.0` plus local SVG brand marks in `public/logos/`
+
+## Project Structure
+
+```text
+├── public/
+│   ├── images/          # Product captures (Bharat Enterprise, web projects, portrait)
+│   ├── logos/           # Local SVG technology icons
+│   └── resume/          # Generated static PDF resume
+├── scripts/
+│   ├── download-logos.js       # Downloads/regenerates local SVG logos in public/logos/
+│   └── generate-resume-pdf.mjs # Dependency-free PDF 1.4 generator for public/resume/
+└── src/
+    ├── app/             # App Router routes, layout, metadata, sitemap, globals.css
+    ├── components/      # UI, hero showcase, project galleries, engineering inspectors, motion primitives
+    ├── data/            # Canonical structured data (site, projects, engineering, technologies, education)
+    ├── hooks/           # Adaptive animation and viewport visibility hooks
+    └── lib/             # Metadata and JSON-LD generators
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Install dependencies and start the development server:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Open `http://localhost:3000` in your browser.
 
-To learn more about Next.js, take a look at the following resources:
+### Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run dev     # Start Next.js development server
+npm run lint    # Run ESLint across the repository
+npm run build   # Build production static bundle
+npm run start   # Serve the production build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Utility scripts:
 
-## Deploy on Vercel
+```bash
+node scripts/generate-resume-pdf.mjs  # Regenerate public/resume/Subhankar-Das-Resume.pdf
+node scripts/download-logos.js        # Refresh SVG icons in public/logos/
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Contact
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Email:** [subhankar.das.dev@gmail.com](mailto:subhankar.das.dev@gmail.com)
+- **GitHub:** [github.com/subhankar-das-phantom](https://github.com/subhankar-das-phantom)
+- **LinkedIn:** [linkedin.com/in/subhankar-das-610883317](https://www.linkedin.com/in/subhankar-das-610883317/)
