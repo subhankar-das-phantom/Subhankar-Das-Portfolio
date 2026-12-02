@@ -2,301 +2,269 @@ import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/data/site";
 import { educationInfo } from "@/data/education";
-import { Award, GraduationCap, MapPin } from "lucide-react";
-import { MotionReveal, MotionCard } from "@/components/motion/MotionReveal";
+import { MapPin, ArrowUpRight } from "lucide-react";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About — Engineering Background & Progression",
   description:
-    "How Subhankar Das evolved from personal necessity projects into building production operational SaaS systems for real business workflows.",
+    "How Subhankar Das progressed from building a Personal Finance Tracker to Accountly, Bharat Enterprise (billing SaaS), and VCA (native Rust desktop agent).",
 };
 
 export default function AboutPage() {
-  return (
-    <div className="py-12 md:py-20">
-      <div className="max-w-5xl mx-auto px-6 md:px-10 space-y-16">
-        {/* Editorial Top Header */}
-        <MotionReveal>
-          <div className="space-y-4 border-b border-[#D9D9D4] dark:border-[#1C1F26] pb-8">
-            <div className="flex items-center gap-3 font-mono text-xs text-[#C56A3A] dark:text-[#FB923C] tracking-widest">
-              <span>PROFILE</span>
-              <span className="text-[#7C8288]">/ BACKGROUND &amp; PROGRESSION</span>
-            </div>
-            <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-0.035em] text-[#17191C] dark:text-[#F5F5F3]">
-              About Subhankar
-            </h1>
-            <p className="text-base sm:text-lg text-[#565B61] dark:text-[#9BA1A6] max-w-3xl leading-relaxed">
-              Full-stack developer and BCA student based in Andal, West Bengal. Focused on
-              backend data integrity, operational predictability, and software that survives
-              daily warehouse use.
-            </p>
-          </div>
-        </MotionReveal>
+  const progression = [
+    {
+      index: "01",
+      label: "Personal Project",
+      timeline: "Sep 2025 – Nov 2025 · Ongoing updates",
+      title: "Personal Finance Tracker",
+      href: "/work/personal-finance-tracker",
+      body: "Built first to solve my own daily annoyance with notes and brittle spreadsheets. Designing transaction models, category analytics, PDF/Excel exports, server caching, and virtualized lists here laid the foundation for everything I built afterward.",
+    },
+    {
+      index: "02",
+      label: "Real-World Product",
+      timeline: "Dec 2025 – Present",
+      title: "Bharat Enterprise",
+      href: "/work/bharat-enterprise",
+      body: "Started directly from the operational friction of a regional pharmaceutical distributor. Over continuous iterations driven by live billing and warehouse dispatch, it expanded from GST invoicing into chronological customer ledgers, delta-safe inventory, FIFO batch tracking, supplier purchasing, backend RBAC, multi-tenancy, and subscription infrastructure.",
+      highlight: true,
+    },
+    {
+      index: "03",
+      label: "Academic Project",
+      timeline: "May 2026 – Aug 2026",
+      title: "EVORA",
+      href: "/work/evora",
+      body: "An academic MERN project at RICIS Institutions focused on modular service boundaries, Zod schema validation, role-based admin dashboards, atomic conditional seat reservation, and QR-code ticket passes.",
+    },
+    {
+      index: "04",
+      label: "Independent Product",
+      timeline: "Aug 2026 – Sep 2026",
+      title: "Accountly",
+      href: "/work/accountly",
+      body: "Adapted the single-user financial engine for a real college event use case where multiple organizers and contributors needed shared expense accountability—adding organization workspaces, Owner/Member roles, funding targets, privacy controls, audit logs, and cached public transparency dashboards.",
+    },
+    {
+      index: "05",
+      label: "Native Systems Engineering · AI Agents & Applied ML",
+      timeline: "Nov 2026 – Dec 2026",
+      title: "VCA — Voice Controlled Actions",
+      href: "/work/vca",
+      body: "Engineered an AI-powered autonomous desktop & browser agent in native Rust for Windows 11 x64—combining local ONNX neural speech recognition (Moonshine INT8 & NVIDIA Parakeet TDT), a 0.0075 ms warm deterministic intent parser, optional local LLM fallback (Ollama on Radeon iGPU / llama-server CPU GGUF), isolated COM STA UI Automation, a Chrome MV3 Named Pipe bridge, and a Fluent-dark Win32 GUI.",
+    },
+  ];
 
-        {/* Editorial Story Grid with Rectangular Portrait Crop */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Portrait Column (Rectangular, not circular) */}
-          <div className="lg:col-span-5 space-y-4">
-            <MotionCard className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[7px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-2 overflow-hidden shadow-xs">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[4px] bg-[#ECECE7] dark:bg-[#14161A]">
+  return (
+    <div className="py-12 sm:py-16 lg:py-20 bg-canvas">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 space-y-16">
+        {/* Header */}
+        <header className="space-y-4 border-b border-rule pb-8">
+          <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-0.04em] text-ink">
+            About Subhankar
+          </h1>
+          <p className="text-base sm:text-lg text-ink-muted max-w-3xl leading-relaxed">
+            Full-stack developer and BCA Honours student based in Andal, West Bengal. I focus on complete software products—from responsive UIs down to transactional database behavior, authorization boundaries, and query performance.
+          </p>
+        </header>
+
+        {/* Portrait & Story */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Portrait Column */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="border border-rule-strong rounded-[6px] bg-surface p-2 shadow-paper">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[4px] bg-surface-muted">
                 <Image
                   src="/images/profile/subhankar.png"
-                  alt="Subhankar Das — Full-Stack Developer"
+                  alt="Subhankar Das"
                   fill
                   priority
-                  className="object-cover transition-all duration-300"
-                  sizes="(max-width: 768px) 100vw, 400px"
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 340px"
                 />
               </div>
-              <div className="p-3 font-mono text-xs text-[#565B61] dark:text-[#9BA1A6] space-y-1">
-                <div className="flex items-center justify-between text-[#17191C] dark:text-[#F5F5F3] font-semibold">
-                  <span>{siteConfig.name}</span>
-                  <span className="text-[#174A7E] dark:text-[#60A5FA]">MERN / SYSTEMS</span>
+              <div className="p-3 font-mono text-xs space-y-1">
+                <div className="flex items-center justify-between text-ink font-semibold">
+                  <span>{siteConfig.displayName}</span>
+                  <span className="text-brand">Full-Stack</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[0.70rem] text-[#7C8288]">
-                  <MapPin className="w-3 h-3 text-[#C56A3A] dark:text-[#FB923C]" />
+                <div className="flex items-center gap-1.5 text-[0.70rem] text-ink-subtle">
+                  <MapPin className="w-3 h-3 text-accent" aria-hidden="true" />
                   <span>Andal, West Bengal, India</span>
                 </div>
               </div>
-            </MotionCard>
+            </div>
 
-            {/* Quick Metadata Box */}
-            <MotionCard delay={0.06} className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[7px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-5 space-y-3 font-mono text-xs">
-              <div className="text-[0.70rem] text-[#7C8288] uppercase tracking-wider border-b border-[#D9D9D4] dark:border-[#1C1F26] pb-2">
-                COORDINATES &amp; PRESENCE
+            <div className="border border-rule rounded-[6px] bg-surface p-5 space-y-3 font-mono text-xs">
+              <div className="text-[0.70rem] text-ink-subtle uppercase tracking-wider border-b border-rule pb-2">
+                Coordinates
               </div>
-              <ul className="space-y-2 text-[#565B61] dark:text-[#9BA1A6]">
-                <li className="flex items-center justify-between">
+              <ul className="space-y-2.5 text-ink-muted">
+                <li className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5">
                     <SocialIcon brand="github" size={14} />
-                    <span>GitHub:</span>
+                    <span>GitHub</span>
                   </span>
                   <a
                     href={siteConfig.links.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#174A7E] dark:text-[#60A5FA] hover:underline"
+                    className="text-brand hover:underline inline-flex items-center gap-1"
                   >
-                    subhankar-das-phantom
+                    <span>subhankar-das-phantom</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                   </a>
                 </li>
-                <li className="flex items-center justify-between">
+                <li className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5">
                     <SocialIcon brand="linkedin" size={14} />
-                    <span>LinkedIn:</span>
+                    <span>LinkedIn</span>
                   </span>
                   <a
                     href={siteConfig.links.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#174A7E] dark:text-[#60A5FA] hover:underline"
+                    className="text-brand hover:underline inline-flex items-center gap-1"
                   >
-                    subhankar-das
+                    <span>subhankar-das</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                   </a>
                 </li>
-                <li className="flex items-center justify-between">
+                <li className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5">
                     <SocialIcon brand="email" size={14} />
-                    <span>Email:</span>
+                    <span>Email</span>
                   </span>
                   <a
-                    href={siteConfig.links.gmailCompose}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#174A7E] dark:text-[#60A5FA] hover:underline"
-                    title="Compose in Gmail"
+                    href={`mailto:${siteConfig.email}`}
+                    className="text-brand hover:underline truncate"
                   >
                     {siteConfig.email}
                   </a>
                 </li>
-                <li className="flex items-center justify-between pt-1 border-t border-[#D9D9D4] dark:border-[#1C1F26]">
-                  <span>Resume:</span>
-                  <Link href="/resume" className="text-[#174A7E] dark:text-[#60A5FA] hover:underline">
+                <li className="flex items-center justify-between pt-2 border-t border-rule">
+                  <span>Resume</span>
+                  <Link href="/resume" className="text-brand font-medium hover:underline">
                     View / Download CV
                   </Link>
                 </li>
               </ul>
-            </MotionCard>
-          </div>
-
-          {/* Narrative Right Column */}
-          <div className="lg:col-span-7 space-y-8">
-            <MotionReveal delay={0.04}>
-              <div className="space-y-4">
-                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#17191C] dark:text-[#F5F5F3]">
-                  &ldquo;Most of my strongest projects started with a real problem.&rdquo;
-                </h2>
-                <div className="prose text-[#565B61] dark:text-[#9BA1A6] text-sm sm:text-base leading-relaxed space-y-4">
-                  <p>
-                    I have never enjoyed building software for the sake of empty portfolio demonstrations. Technology becomes compelling only when someone actually depends on it to balance their accounts, pick inventory, or verify where shared money went.
-                  </p>
-                  <p className="font-medium text-[#17191C] dark:text-[#F5F5F3] border-l-2 border-[#174A7E] dark:border-[#3B82F6] pl-3 py-0.5">
-                    Most of my work is built around React, Node.js, Express and MongoDB, with JavaScript and Java as core programming foundations. I also work with Docker, Git/GitHub, REST APIs, authentication, RBAC, transactions and performance optimization.
-                  </p>
-                  <p>
-                    My engineering journey is defined by a continuous progression of solving friction with escalating domain complexity:
-                  </p>
-                </div>
-              </div>
-            </MotionReveal>
-
-            {/* Progression Sequence */}
-            <div className="space-y-4 border-t border-[#D9D9D4] dark:border-[#1C1F26] pt-6 font-mono text-xs">
-              {/* Step 1 */}
-              <MotionCard delay={0.06} className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-4 space-y-1.5 hover:border-[#BFC2BE] dark:hover:border-[#383D45] transition-colors">
-                <div className="flex items-center justify-between text-[#7C8288] text-[0.70rem]">
-                  <span>01 // PERSONAL PROJECT</span>
-                  <span>SEP 2025 – NOV 2025</span>
-                </div>
-                <h3 className="text-sm font-semibold text-[#17191C] dark:text-[#F5F5F3] font-sans">
-                  Personal Finance Tracker
-                </h3>
-                <p className="text-[#565B61] dark:text-[#9BA1A6] font-sans leading-relaxed">
-                  Main development Sep–Nov 2025 · Continued maintenance &amp; updates. Built out of daily personal necessity: custom budget thresholds, visual category analytics, and bidirectional Excel ingestion to keep financial records sovereign.
-                </p>
-              </MotionCard>
-
-              {/* Step 2 */}
-              <MotionCard delay={0.1} className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-4 space-y-1.5 hover:border-[#BFC2BE] dark:hover:border-[#383D45] transition-colors">
-                <div className="flex items-center justify-between text-[#7C8288] text-[0.70rem]">
-                  <span>02 // INDEPENDENT PROJECT</span>
-                  <span>2024</span>
-                </div>
-                <h3 className="text-sm font-semibold text-[#17191C] dark:text-[#F5F5F3] font-sans">
-                  Accountly
-                </h3>
-                <p className="text-[#565B61] dark:text-[#9BA1A6] font-sans leading-relaxed">
-                  Evolved the personal ledger architecture into a multi-member organization platform. Solved the trust dilemma in pooled funds with immutable append-only logs and public read-only verification dashboards.
-                </p>
-              </MotionCard>
-
-              {/* Step 3 */}
-              <MotionCard delay={0.14} className="border border-[#174A7E] dark:border-[#3B82F6] rounded-[4px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-4 space-y-1.5 ring-1 ring-[#174A7E]/20 dark:ring-[#3B82F6]/20">
-                <div className="flex items-center justify-between text-[#7C8288] text-[0.70rem]">
-                  <span className="text-[#174A7E] dark:text-[#60A5FA] font-semibold">
-                    03 // REAL-WORLD PRODUCT
-                  </span>
-                  <span>DEC 2025 – PRESENT</span>
-                </div>
-                <h3 className="text-sm font-semibold text-[#17191C] dark:text-[#F5F5F3] font-sans">
-                  Bharat Enterprise
-                </h3>
-                <p className="text-[#565B61] dark:text-[#9BA1A6] font-sans leading-relaxed">
-                  Flagship operational SaaS built to solve real daily chaos for an active regional pharmaceutical distributor. Replaced paper billing and drifting balances with dual-entry ledgers, atomic delta adjustments, and automated FIFO batch allocation.
-                </p>
-              </MotionCard>
-
-              {/* Step 4 */}
-              <MotionCard delay={0.18} className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-4 space-y-1.5 hover:border-[#BFC2BE] dark:hover:border-[#383D45] transition-colors">
-                <div className="flex items-center justify-between text-[#7C8288] text-[0.70rem]">
-                  <span>04 // ACADEMIC PROJECT</span>
-                  <span>MAY 2026 – AUG 2026</span>
-                </div>
-                <h3 className="text-sm font-semibold text-[#17191C] dark:text-[#F5F5F3] font-sans">
-                  EVORA
-                </h3>
-                <p className="text-[#565B61] dark:text-[#9BA1A6] font-sans leading-relaxed">
-                  Academic engineering capstone exploring high-concurrency seat reservation algorithms, optimistic locking, and dynamic cryptographic QR ticketing for venue admissions.
-                </p>
-              </MotionCard>
             </div>
           </div>
-        </div>
 
-        {/* Academic Details */}
-        <section className="border-t border-[#D9D9D4] dark:border-[#1C1F26] pt-12 space-y-6">
-          <MotionReveal>
-            <div className="flex items-center gap-2 font-mono text-xs text-[#C56A3A] dark:text-[#FB923C] font-semibold">
-              <span>ACADEMICS //</span>
-              <span>UNIVERSITY EDUCATION</span>
-            </div>
-          </MotionReveal>
-
-          <MotionCard className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[7px] bg-[#FBFAF7] dark:bg-[#0C0D0F] p-6 space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D9D9D4] dark:border-[#1C1F26] pb-4">
-              <div>
-                <h3 className="text-xl font-semibold tracking-tight text-[#17191C] dark:text-[#F5F5F3]">
-                  {educationInfo.degree}
-                </h3>
-                <p className="text-xs font-mono text-[#565B61] dark:text-[#9BA1A6]">
-                  {educationInfo.institution} · {educationInfo.timeline}
+          {/* Narrative Column */}
+          <div className="lg:col-span-8 space-y-8">
+            <div className="space-y-4">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+                How real problems shaped what I build
+              </h2>
+              <div className="text-sm sm:text-base text-ink-muted leading-relaxed space-y-4">
+                <p>
+                  None of my core projects began as an exercise to fill a portfolio grid. Each one started because an existing workflow broke down—first my own expense notes, then a college event collection that lacked shared accountability, and then a pharmaceutical distributor struggling with billing drift, batch expiry dates, and manual customer ledgers.
+                </p>
+                <p>
+                  When real people use your software every day, your priorities shift quickly. You stop thinking about isolated screens and start thinking about what happens when an operator double-clicks on a shaky connection, edits a finalized bill, or loads three years of ledger entries on a modest laptop.
+                </p>
+                <p>
+                  Most of my work centers on React, Next.js, Node.js, Express, and MongoDB alongside TypeScript, Rust, JavaScript, Java, and SQL—with deep attention to transaction boundaries, backend RBAC, aggregation performance, native Windows systems programming, and maintainable interfaces.
                 </p>
               </div>
-              <div className="flex items-center gap-2 font-mono text-xs text-[#174A7E] dark:text-[#60A5FA]">
-                <GraduationCap className="w-4 h-4" />
-                <span>{educationInfo.location}</span>
-              </div>
             </div>
 
-            {/* Semester Progression Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {educationInfo.semesters.map((sem) => (
-                <div
-                  key={sem.semester}
-                  className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] bg-[#ECECE7] dark:bg-[#14161A] p-3 text-center space-y-1 hover:border-[#174A7E] dark:hover:border-[#60A5FA] transition-colors"
-                >
-                  <div className="font-mono text-[0.65rem] text-[#7C8288]">
-                    {sem.semester}
-                  </div>
+            {/* Chronological Progression */}
+            <div className="space-y-4 border-t border-rule pt-8">
+              <div className="font-mono text-[0.70rem] uppercase tracking-[0.14em] text-ink-subtle">
+                Project Progression
+              </div>
+              <div className="divide-y divide-rule border-y border-rule">
+                {progression.map((item) => (
                   <div
-                    className={`font-mono text-sm font-semibold ${
-                      sem.status === "completed"
-                        ? "text-[#17191C] dark:text-[#F5F5F3]"
-                        : "text-[#C56A3A] dark:text-[#FB923C] text-xs"
+                    key={item.title}
+                    className={`py-5 space-y-2 ${
+                      item.highlight ? "pl-4 border-l-2 border-brand" : ""
                     }`}
                   >
-                    {sem.sgpa}
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                      <span
+                        className={
+                          item.highlight
+                            ? "text-brand font-semibold"
+                            : "text-accent font-medium"
+                        }
+                      >
+                        {item.index} / {item.label}
+                      </span>
+                      <span className="text-ink-subtle">{item.timeline}</span>
+                    </div>
+                    <h3 className="text-lg font-semibold text-ink">
+                      <Link href={item.href} className="hover:text-brand transition-colors">
+                        {item.title}
+                      </Link>
+                    </h3>
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      {item.body}
+                    </p>
                   </div>
-                  <div className="text-[0.60rem] font-mono text-[#7C8288] uppercase">
-                    {sem.status === "completed" ? "Verified" : sem.status}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Average Note */}
-            <div className="border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[4px] bg-[#DCE8F3]/40 dark:bg-[#1E293B]/40 p-4 flex items-start gap-3 text-xs">
-              <Award className="w-4 h-4 text-[#174A7E] dark:text-[#60A5FA] shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <p className="font-medium text-[#17191C] dark:text-[#F5F5F3]">
-                  Academic SGPA Average: {educationInfo.calculatedAverage}
-                </p>
-                <p className="font-mono text-[0.70rem] text-[#565B61] dark:text-[#9BA1A6]">
-                  {educationInfo.averageNote}
-                </p>
-              </div>
-            </div>
-
-            {/* Coursework list */}
-            <div className="space-y-3 pt-2">
-              <p className="font-mono text-xs text-[#7C8288] uppercase tracking-wider">
-                COMPLETED COURSEWORK &amp; DISCIPLINES
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs font-mono">
-                {educationInfo.coursework.map((course) => (
-                  <span
-                    key={course}
-                    className="px-2.5 py-1 bg-[#ECECE7] dark:bg-[#14161A] border border-[#D9D9D4] dark:border-[#1C1F26] rounded-[3px] text-[#17191C] dark:text-[#F5F5F3]"
-                  >
-                    {course}
-                  </span>
                 ))}
               </div>
             </div>
-          </MotionCard>
+          </div>
+        </div>
+
+        {/* Academics */}
+        <section className="border-t border-rule pt-12 space-y-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="space-y-1">
+              <div className="font-mono text-[0.70rem] uppercase tracking-[0.14em] text-accent font-medium">
+                Academics
+              </div>
+              <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                {educationInfo.degree} — {educationInfo.university}
+              </h2>
+            </div>
+            <span className="font-mono text-xs text-ink-subtle">
+              {educationInfo.institution} · {educationInfo.timeline}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 border border-rule rounded-[6px] divide-y sm:divide-y-0 sm:divide-x divide-rule bg-surface">
+            {educationInfo.semesters.map((sem) => (
+              <div key={sem.semester} className="p-4 space-y-1">
+                <div className="font-mono text-[0.70rem] text-ink-subtle uppercase">
+                  {sem.semester}
+                </div>
+                <div className="font-mono text-2xl font-semibold text-ink">
+                  {sem.sgpa}
+                </div>
+                <div className="font-mono text-[0.68rem] text-ink-subtle">SGPA</div>
+              </div>
+            ))}
+          </div>
+
+          <p className="font-mono text-xs text-ink-muted">
+            {educationInfo.averageNote}
+          </p>
+
+          <div className="pt-2 space-y-2">
+            <div className="font-mono text-[0.70rem] uppercase tracking-wider text-ink-subtle">
+              Core Coursework
+            </div>
+            <p className="text-sm font-mono text-ink leading-relaxed">
+              {educationInfo.coursework.join(" · ")}
+            </p>
+          </div>
         </section>
 
-        {/* Footer CTAs */}
-        <div className="border-t border-[#D9D9D4] dark:border-[#1C1F26] pt-8 flex items-center justify-between text-xs font-mono">
-          <Link href="/work" className="text-[#565B61] dark:text-[#9BA1A6] hover:text-[#17191C] dark:hover:text-[#F5F5F3]">
-            ← View Selected Work
+        <footer className="border-t border-rule pt-8 flex items-center justify-between text-xs font-mono">
+          <Link href="/work" className="text-ink-muted hover:text-ink">
+            ← Selected Work
           </Link>
-          <Link href="/contact" className="text-[#174A7E] dark:text-[#60A5FA] hover:underline">
-            Get in Touch →
+          <Link href="/contact" className="text-brand font-medium hover:underline">
+            Contact &amp; Opportunities →
           </Link>
-        </div>
+        </footer>
       </div>
     </div>
   );
