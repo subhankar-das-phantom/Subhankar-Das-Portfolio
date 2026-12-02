@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/work",
     "/work/bharat-enterprise",
+    "/work/vca",
     "/work/accountly",
     "/work/personal-finance-tracker",
     "/work/evora",

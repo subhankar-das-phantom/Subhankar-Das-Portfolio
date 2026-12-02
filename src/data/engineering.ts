@@ -10,238 +10,156 @@ export interface EngineeringMetric {
   technicalContext: string;
 }
 
-export interface WhatBrokeItem {
+export interface EngineeringChallenge {
   number: string;
-  broken: string;
-  brokenContext: string;
-  changed: string;
-  changedSolution: string;
-  keyTakeaway: string;
-}
-
-export interface PhilosophyPillar {
-  number: string;
+  slug: string;
   title: string;
-  statement: string;
-  elaboration: string;
-}
-
-export interface TechStackCategory {
-  category: string;
-  items: {
-    name: string;
-    note?: string;
-  }[];
+  pivotTitle: string;
+  problem: string;
+  decision: string;
+  implementation: string;
+  outcome: string;
 }
 
 export const performanceMetrics: EngineeringMetric[] = [
   {
-    id: "payload-reduction",
-    metric: "LEDGER PAYLOAD SIZE",
-    before: "2.3 MB",
+    id: "ageing-report-payload",
+    metric: "Ageing Report Payload",
+    before: "~2.3 MB",
     after: "~5 KB",
-    change: "~99.8%",
+    change: "~99.8% smaller",
     changeLabel: "Payload reduction",
-    headline: "Offloading compute to MongoDB aggregation pipelines",
+    headline: "Server-side aggregation instead of shipping raw invoices",
     description:
-      "Previously, historical ledger queries serialized thousands of raw invoice documents across the wire for client-side balance aggregation. Replaced with server-side pipeline projection and bounded key-set pagination.",
+      "Ageing summaries used to transmit full invoice and settlement history over the wire and group buckets in the browser. Moving grouping and projection into MongoDB pipelines reduced the response to summary rows only.",
     technicalContext:
-      "$facet aggregation with strict projection bounds streaming only the requested 25-record slice plus calculated running totals.",
+      "MongoDB aggregation pipelines with $match, $project, and bounded pagination.",
   },
   {
     id: "cold-start-query",
-    metric: "COLD-START LEDGER QUERY",
+    metric: "Customer Ledger Cold-Start Query",
     before: "128.38 ms",
     after: "34.64 ms",
-    change: "~73%",
-    changeLabel: "Query latency reduction",
-    headline: "Compound indexing over customer tenancy and chronology",
+    change: "~73% faster",
+    changeLabel: "Cold-start latency improvement",
+    headline: "Compound index alignment across tenant, customer, and chronology",
     description:
-      "Customer ledger lookups were executing unindexed collection scans during fiscal reconciliations. Introduced compound index over { tenantId: 1, customerId: 1, transactionDate: -1 }.",
+      "Opening an active pharmacy's ledger triggered collection scans and in-memory sorting. Aligning compound indexes with the exact tenant-scoped query predicate eliminated full scans on initial load.",
     technicalContext:
-      "Index-covered queries eliminate in-memory sorting and disk document fetches for initial ledger views.",
+      "Compound index aligned with { tenantId, customerId, date } filter and sort order.",
   },
   {
-    id: "paginated-path",
-    metric: "PAGINATED PATH LATENCY",
+    id: "paginated-query",
+    metric: "Paginated Query",
     before: "56.01 ms",
     after: "23.02 ms",
-    change: "~59%",
-    changeLabel: "Latency reduction on scroll/next",
-    headline: "Eliminating offset cursor scanning with key-set pagination",
+    change: "~59% faster",
+    changeLabel: "Paginated read improvement",
+    headline: "Bounded pagination across dense transaction histories",
     description:
-      "Skipping large offsets (e.g. skip: 500) degraded latency on active wholesale customers with hundreds of annual invoices. Switched to deterministic cursor queries using transaction timestamp delimiters.",
+      "Paging through multi-year customer ledgers degraded as record depth grew. Tightening query filters, projections, and indexed pagination cut repeated page latency in half.",
     technicalContext:
-      "Cursor filter: { _id: { $lt: lastSeenId }, transactionDate: { $lte: lastSeenDate } } guarantees O(1) query time regardless of page depth.",
+      "Indexed range filtering with selective field projection on ledger pages.",
   },
 ];
 
-export const whatBrokeSequence: WhatBrokeItem[] = [
+export const engineeringChallenges: EngineeringChallenge[] = [
   {
     number: "01",
-    broken: "LEDGER FRAGMENTATION",
-    brokenContext:
-      "Invoices, counter receipts, return credit notes, and manual ledger adjustments were stored in separate database collections with independent balance state.",
-    changed: "UNIFIED CHRONOLOGICAL LEDGER",
-    changedSolution:
-      "Consolidated all financial balance modifications into an immutable chronological event ledger. Every financial action appends a signed entry, guaranteeing mathematically provable running balances.",
-    keyTakeaway:
-      "Derived balance caches will always drift eventually. Single-source event streams guarantee consistency across all documents.",
+    slug: "ledger-fragmentation",
+    title: "Ledger fragmentation",
+    pivotTitle: "Unified customer ledger",
+    problem:
+      "Invoices, payments, credit notes, and manual adjustments lived across separate collections, and in-memory read-modify-write updates risked lost-update balance drift.",
+    decision:
+      "Unify customer events into a chronological ledger stream and move balance mutations to atomic database operators.",
+    implementation:
+      "Aggregated Invoices, Payments, Credit Notes, and ManualEntries chronologically while enforcing atomic $inc balance deltas inside MongoDB sessions.",
+    outcome:
+      "Consistent running customer balances across sales, partial settlements, and credit returns with zero lost-update races.",
   },
   {
     number: "02",
-    broken: "INVENTORY DRIFT AFTER INVOICE EDITS",
-    brokenContext:
-      "When operators retroactively edited lines or quantities on a drafted bill, stock counts in physical warehouse bins diverged from system totals.",
-    changed: "ATOMIC DELTA-BASED STOCK MUTATIONS",
-    changedSolution:
-      "Implemented a two-phase diff calculation that evaluates the exact signed delta of each line item and applies atomic increment/decrement operations within a database transaction.",
-    keyTakeaway:
-      "Never recalculate state by wiping and re-adding. Calculate the exact delta and mutate atomically.",
+    slug: "inventory-drift",
+    title: "Inventory drift after invoice edits",
+    pivotTitle: "Atomic delta-based stock adjustments",
+    problem:
+      "Editing finalized invoices, cancelling bills, or issuing credit notes risked double-deducting stock or leaving product counts out of sync with warehouse bins.",
+    decision:
+      "Restore and compare exact line-item deltas inside multi-document ACID transactions alongside an immutable StockMovement audit log.",
+    implementation:
+      "Wrapped Invoice, Product, Batch, StockMovement, and Customer updates in MongoDB session.withTransaction, logging pre/post stock snapshots per movement.",
+    outcome:
+      "Warehouse stock stays synchronized across invoice edits, cancellations, inward purchases, and sales returns.",
   },
   {
     number: "03",
-    broken: "DUPLICATE FINANCIAL REQUESTS",
-    brokenContext:
-      "Warehouse operators on spotty connections frequently double-clicked 'Save & Print Invoice', occasionally generating duplicate invoice numbers and double charges.",
-    changed: "IDEMPOTENT REQUEST IDENTIFIERS",
-    changedSolution:
-      "Added client-generated UUID idempotency keys to mutation headers, guarded by in-memory lock keys and unique index constraints at the persistence layer.",
-    keyTakeaway:
-      "The network will fail, and users will click twice. Idempotency must be enforced at the API boundary.",
+    slug: "duplicate-requests",
+    title: "Duplicate requests",
+    pivotTitle: "Idempotent request handling",
+    problem:
+      "Double-clicks or flaky warehouse connections could replay invoice submissions, risking duplicate tax invoice numbers and double-debited customer ledgers.",
+    decision:
+      "Enforce database-backed idempotency at the API boundary rather than relying solely on disabled UI buttons.",
+    implementation:
+      "Clients generate a unique createRequestId guarded by a unique compound index { tenantId: 1, createRequestId: 1 } so retries return the existing invoice.",
+    outcome:
+      "Safe network retries during peak billing without duplicate invoices or double stock deductions.",
   },
   {
     number: "04",
-    broken: "LARGE REPORT PAYLOADS",
-    brokenContext:
-      "Generating quarterly customer statements for high-volume pharmacies transferred megabytes of raw documents, causing mobile browsers to stutter and drop frames.",
-    changed: "MONGODB AGGREGATION + BOUNDED PAGINATION",
-    changedSolution:
-      "Replaced document serialization with targeted server-side $facet pipelines and bounded key-set pagination, dropping transmission payloads from 2.3 MB down to ~5 KB.",
-    keyTakeaway:
-      "Filter and aggregate on the database server. Send only what the viewport immediately requires.",
+    slug: "large-report-payloads",
+    title: "Large report payloads",
+    pivotTitle: "MongoDB aggregation and pagination",
+    problem:
+      "Ageing reports transferred ~2.3 MB of raw documents for client-side grouping, and embedded stockHistory inflated product list responses to 34–82 KB.",
+    decision:
+      "Push grouping and projection into MongoDB pipelines, enforce ESR compound B-Tree indexes, and clamp collection pagination.",
+    implementation:
+      "Built $group/$switch/$project pipelines for ageing buckets, stripped stockHistory from list projections, parallelized queries with countDocuments, and clamped page limits.",
+    outcome:
+      "Ageing report payload dropped from ~2.3 MB to ~5 KB (~99.8%), cold-start customer ledger queries fell from 128.38 ms to 34.64 ms (~73% faster), and paginated queries dropped from 56.01 ms to 23.02 ms (~59% faster).",
   },
   {
     number: "05",
-    broken: "SENSITIVE EMPLOYEE & MARGIN EXPOSURE",
-    brokenContext:
-      "Dispatch staff needed access to stock items for order picking, but default query endpoints inadvertently exposed distributor purchase costs and proprietor profit margins.",
-    changed: "BACKEND RBAC + ROLE-AWARE DATA ISOLATION",
-    changedSolution:
-      "Built declarative middleware filtering projections at the query level. Wholesale purchase rates are completely excluded from the payload before leaving the server for warehouse roles.",
-    keyTakeaway:
-      "UI-level field hiding is cosmetic, not secure. Authorization belongs strictly at the database query boundary.",
+    slug: "sensitive-employee-data",
+    title: "Sensitive employee data",
+    pivotTitle: "Backend RBAC and tenant-scoped access",
+    problem:
+      "Multiple distributor tenants and staff roles shared one SaaS backend, requiring strict tenant isolation, permission enforcement, and protection against XSS token theft.",
+    decision:
+      "Enforce tenantId and module RBAC permissions on every backend route and keep JWT sessions strictly in httpOnly cookies.",
+    implementation:
+      "Resolved tenantId strictly from verified sessions, enforced requirePermission() + adminOnly guards, added CSRF origin checks, and moved REST + SSE auth to httpOnly cookies.",
+    outcome:
+      "Strict tenant separation, granular staff access control, and zero client-accessible auth tokens in localStorage or SSE query strings.",
   },
   {
     number: "06",
-    broken: "BATCH STOCK COMPLEXITY & EXPIRY RISK",
-    brokenContext:
-      "Pharmaceuticals arrive in varying batch numbers with distinct expiry dates. Manual batch selection led to picking near-expiry goods out of order.",
-    changed: "BATCH LEDGER + AUTOMATED FIFO ALLOCATION",
-    changedSolution:
-      "Designed an automated FIFO (First-In, First-Out) batch queue that sorts lots by earliest expiration date, automatically allocating outgoing carton quantities across batches upon line entry.",
-    keyTakeaway:
-      "Domain compliance cannot rely on operator memory. Automate physical warehouse constraints directly into software defaults.",
-  },
-];
-
-export const engineeringPhilosophy: PhilosophyPillar[] = [
-  {
-    number: "01",
-    title: "DATA INTEGRITY",
-    statement: "Financial and operational systems must remain consistent when workflows fail.",
-    elaboration:
-      "A partial database write is worse than no write at all. In multi-step operations like invoice generation or seat reservation, consistency is non-negotiable. I rely on atomic multi-document transactions, immutable ledger streams, and idempotent request handling.",
+    slug: "complex-batch-inventory",
+    title: "Complex batch inventory",
+    pivotTitle: "Batch ledger and FIFO allocation",
+    problem:
+      "Pharmaceutical SKUs arrive in batches with distinct expiry dates and purchase prices; manual lot selection risked dispatching newer cartons ahead of expiring stock.",
+    decision:
+      "Track stock per batch lot with automated First-In, First-Out (FIFO) allocation and zero-downtime lazy migration from unbatched products.",
+    implementation:
+      "Sorted unexpired lots by earliest expiry during billing, recorded lot-level StockMovement entries, and supported DRAFT → COMPLETED → CANCELLED inward purchase lifecycles.",
+    outcome:
+      "Automated batch traceability on GST invoices, 30/60/90-day expiry risk analytics, and reduced near-expiry write-offs.",
   },
   {
-    number: "02",
-    title: "SECURITY",
-    statement: "Authorization belongs at the API and data layer, not just in the UI.",
-    elaboration:
-      "Hiding a button in the browser does not protect an endpoint. I treat every client request as untrusted, enforcing strict token validation, role-based access control (RBAC), and tenant data isolation at the middleware and query level.",
-  },
-  {
-    number: "03",
-    title: "PERFORMANCE",
-    statement: "Measure the bottleneck before optimizing it.",
-    elaboration:
-      "Premature optimization creates tangled code, but blind architecture creates multi-megabyte payloads and locking bottlenecks. I benchmark cold-start query latency, examine index explain plans, and stream bounded data slices before declaring a route production-ready.",
-  },
-  {
-    number: "04",
-    title: "PRODUCT",
-    statement: "Features become better when real people use them.",
-    elaboration:
-      "Software built in isolation assumes ideal user behavior. Real users press buttons twice, have intermittent 3G connections, and make retroactive edits to finalized invoices. Observing genuine operators in action is the only true source of software refinement.",
-  },
-  {
-    number: "05",
-    title: "ITERATION",
-    statement: "Shipping is the beginning of product development, not the end.",
-    elaboration:
-      "A feature is not done when the code merges; it is done when it survives edge cases in daily operations. Building Bharat Enterprise from a single billing screen into a multi-tenant business SaaS proved that deliberate, continuous iteration always beats rigid speculative design.",
-  },
-];
-
-export const techStackCategories: TechStackCategory[] = [
-  {
-    category: "Languages",
-    items: [
-      { name: "JavaScript" },
-      { name: "Java" },
-      { name: "Python" },
-      { name: "C / C++" },
-      { name: "HTML / CSS" },
-    ],
-  },
-  {
-    category: "Frontend",
-    items: [
-      { name: "React.js" },
-      { name: "Next.js" },
-      { name: "Tailwind CSS" },
-      { name: "Material UI" },
-      { name: "EJS / Recharts" },
-    ],
-  },
-  {
-    category: "Backend",
-    items: [
-      { name: "Node.js" },
-      { name: "Express.js" },
-      { name: "REST APIs" },
-      { name: "JWT Auth / bcrypt" },
-      { name: "Server-Sent Events (SSE)" },
-    ],
-  },
-  {
-    category: "Data",
-    items: [
-      { name: "MongoDB" },
-      { name: "Mongoose" },
-      { name: "Aggregation Pipelines" },
-      { name: "ACID Transactions" },
-      { name: "MySQL" },
-    ],
-  },
-  {
-    category: "Engineering",
-    items: [
-      { name: "RBAC & Multi-Tenancy" },
-      { name: "FIFO Batch Allocation" },
-      { name: "Idempotent Handling" },
-      { name: "Performance Optimization" },
-      { name: "API Security & Caching" },
-    ],
-  },
-  {
-    category: "Infrastructure / Tools",
-    items: [
-      { name: "Docker" },
-      { name: "Git / GitHub" },
-      { name: "Vercel / Render" },
-      { name: "MongoDB Atlas" },
-      { name: "Razorpay" },
-    ],
+    number: "07",
+    slug: "slow-repeated-data-access",
+    title: "Slow repeated data access",
+    pivotTitle: "Caching and query optimisation",
+    problem:
+      "Repeated dashboard switches, public transparency lookups in Accountly, and long transaction tables triggered redundant network work and DOM lag.",
+    decision:
+      "Layer server-side caching, stale-while-revalidate client caches with BroadcastChannel invalidation, and virtualized row rendering.",
+    implementation:
+      "Used node-cache middleware on Accountly public routes, SWR + TanStack Query (60s analytics staleTime) + BroadcastChannel sync in Bharat Enterprise, and TanStack Virtual scrolling.",
+    outcome:
+      "Instant repeat reads, 0ms cached tab transitions, and smooth scrolling across large invoice, product, and transaction tables.",
   },
 ];

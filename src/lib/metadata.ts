@@ -4,42 +4,45 @@ import type { Metadata } from "next";
 export const defaultMetadata: Metadata = {
   metadataBase: new URL("https://subhankar-das.vercel.app"),
   title: {
-    default: "Subhankar Das — Full-Stack / MERN Developer",
+    default: "Subhankar Das — Full-Stack Developer",
     template: "%s | Subhankar Das",
   },
   description:
-    "Full-stack developer and BCA student building real-world products across business operations, finance, and event management. Creator of Bharat Enterprise SaaS.",
+    "Full-stack developer and BCA Honours student building real-world software across frontend, backend, databases, and business workflows. Creator of Bharat Enterprise SaaS.",
   keywords: [
     "Subhankar Das",
     "Full-Stack Developer",
     "MERN Developer",
     "React",
+    "Next.js",
     "Node.js",
-    "Express",
+    "Express.js",
     "MongoDB",
     "Bharat Enterprise",
     "Accountly",
+    "VCA",
+    "Rust",
+    "Windows Automation",
     "Software Engineer Portfolio",
     "Andal",
     "West Bengal",
     "India",
   ],
-  authors: [{ name: siteConfig.name, url: siteConfig.links.github }],
-  creator: siteConfig.name,
+  authors: [{ name: siteConfig.displayName, url: siteConfig.links.github }],
+  creator: siteConfig.displayName,
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: "https://subhankar-das.vercel.app",
-    title: "Subhankar Das — Full-Stack / MERN Developer",
+    title: "Subhankar Das — Full-Stack Developer",
     description:
-      "I build software that gets used. Real-world products across business operations, finance, and event management.",
-    siteName: "Subhankar Das Portfolio",
+      "I build software that gets used. Real-world products across business operations, financial ledgers, and full-stack engineering.",
+    siteName: "Subhankar Das — Product Engineering Portfolio",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Subhankar Das — Full-Stack / MERN Developer",
+    title: "Subhankar Das — Full-Stack Developer",
     description: "I build software that gets used.",
-    creator: "@subhankar_das",
   },
   icons: {
     icon: "/icon.svg",
@@ -64,10 +67,11 @@ export function generatePersonJsonLd() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Subhankar Das",
-    jobTitle: "Full-Stack / MERN Developer",
+    jobTitle: "Full-Stack Developer",
     description:
-      "Full-stack developer and BCA student building production software across business operations, finance, and event management.",
+      "Full-stack developer and BCA Honours student building production software across business operations, financial transparency, and web systems.",
     url: "https://subhankar-das.vercel.app",
+    email: siteConfig.email,
     address: {
       "@type": "PostalAddress",
       addressLocality: "Andal",
@@ -76,12 +80,9 @@ export function generatePersonJsonLd() {
     },
     alumniOf: {
       "@type": "EducationalOrganization",
-      name: "RICIS Institutions",
+      name: "Kazi Nazrul University (RICIS Institutions)",
     },
-    sameAs: [
-      siteConfig.links.github,
-      siteConfig.links.linkedin,
-    ],
+    sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
   };
 }
 
@@ -89,7 +90,7 @@ export function generateWebSiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Subhankar Das — Engineering Portfolio",
+    name: "Subhankar Das — Product Engineering Portfolio",
     url: "https://subhankar-das.vercel.app",
     author: {
       "@type": "Person",
@@ -103,6 +104,8 @@ export function generateSoftwareApplicationJsonLd(project: {
   headline: string;
   description: string;
   url: string;
+  applicationCategory?: string;
+  operatingSystem?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -110,8 +113,8 @@ export function generateSoftwareApplicationJsonLd(project: {
     name: project.name,
     headline: project.headline,
     description: project.description,
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Web",
+    applicationCategory: project.applicationCategory ?? "BusinessApplication",
+    operatingSystem: project.operatingSystem ?? "Web",
     author: {
       "@type": "Person",
       name: "Subhankar Das",
