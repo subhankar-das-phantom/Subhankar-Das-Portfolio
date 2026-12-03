@@ -16,7 +16,7 @@ import { useOptimizedAnimation } from "@/hooks/useOptimizedAnimation";
 
 export function InteractiveProjectRows() {
   const [expandedSlug, setExpandedSlug] = useState<string | null>(
-    "shop-inventory-ledger" // Highlight Shop Inventory Ledger expanded by default so Frame 02 immediately demonstrates engineering depth alongside its sibling index
+    "bharat-enterprise" // Highlight flagship Bharat Enterprise row (01) expanded by default at top of Frame 02
   );
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
