@@ -63,6 +63,145 @@ export const performanceMetrics: EngineeringMetric[] = [
   },
 ];
 
+export interface CapabilityDomain {
+  number: string;
+  id: string;
+  title: string;
+  summary: string;
+  invariants: string[];
+  projects: { label: string; href: string }[];
+}
+
+export const capabilityDomains: CapabilityDomain[] = [
+  {
+    number: "01",
+    id: "full-stack",
+    title: "Full-Stack Product Development",
+    summary:
+      "End-to-end product delivery from responsive React / Next.js / TypeScript interfaces through REST / SSE APIs, authentication, and multi-format exports.",
+    invariants: [
+      "Optimistic UI updates paired with authoritative server-verified responses",
+      "Format-aware print and binary exports (PDFKit, ExcelJS, canonical 12-col layouts)",
+      "Virtualized dense tables (@tanstack/react-virtual) + SWR/TanStack Query caching",
+    ],
+    projects: [
+      { label: "Bharat Enterprise", href: "/work/bharat-enterprise" },
+      { label: "Shop Inventory Ledger", href: "/work/shop-inventory-ledger" },
+      { label: "Personal Finance Tracker", href: "/work/personal-finance-tracker" },
+    ],
+  },
+  {
+    number: "02",
+    id: "backend-architecture",
+    title: "Backend Engineering & Transactions",
+    summary:
+      "Express / Node.js and TypeScript service layers modeled around ACID multi-document sessions, idempotent retry keys, and compensating rollbacks.",
+    invariants: [
+      "Database-enforced unique { tenantId, createRequestId } and HTTP Idempotency-Key caches",
+      "Multi-document session.withTransaction wrapping Invoices, Batches, Ledgers & StockMovements",
+      "Modular route → validation (Zod / express-validator) → service → repository separation",
+    ],
+    projects: [
+      { label: "Bharat Enterprise", href: "/work/bharat-enterprise" },
+      { label: "Shop Inventory Ledger", href: "/work/shop-inventory-ledger" },
+      { label: "EVORA", href: "/work/evora" },
+    ],
+  },
+  {
+    number: "03",
+    id: "data-integrity",
+    title: "Data Integrity & Concurrency Control",
+    summary:
+      "Eliminating balance drift, overselling, and stale projections under concurrent cashiers, retroactive edits, and partial returns.",
+    invariants: [
+      "Guarded conditional atomic decrements ({ currentStock: { $gte: quantity } }) preventing negative stock",
+      "Append-only immutable StockMovement trails proving sum(IN) - sum(OUT) ledger parity",
+      "Automated FIFO earliest-expiring batch lot allocation across pharmaceutical inventory",
+    ],
+    projects: [
+      { label: "Shop Inventory Ledger", href: "/work/shop-inventory-ledger" },
+      { label: "Bharat Enterprise", href: "/work/bharat-enterprise" },
+      { label: "EVORA", href: "/work/evora" },
+    ],
+  },
+  {
+    number: "04",
+    id: "database-engineering",
+    title: "Database Engineering",
+    summary:
+      "Designing compound B-Tree indexes aligned to MongoDB's ESR rule, server-side aggregation pipelines, and normalized schemas separating catalog metadata from balance streams.",
+    invariants: [
+      "Compound index alignment ({ tenantId, customerId, date } and { productId, movementDate, _id }) eliminating full collection scans",
+      "Aggregation pipelines ($group, $switch, $project) running server-side instead of hydrating unbounded document arrays",
+      "Clean boundary between static Product attributes, immutable StockMovement history, and materialized StockBalance projections",
+    ],
+    projects: [
+      { label: "Bharat Enterprise", href: "/work/bharat-enterprise" },
+      { label: "Shop Inventory Ledger", href: "/work/shop-inventory-ledger" },
+    ],
+  },
+  {
+    number: "05",
+    id: "security-rbac",
+    title: "Security & Access Control",
+    summary:
+      "Defense-in-depth access control preventing cross-tenant leakage, privilege escalation, CSRF, and client-side token exposure.",
+    invariants: [
+      "Strict session-derived tenantId and workspace filters at every controller & query boundary",
+      "httpOnly cookie JWT transport across REST and SSE with CSRF origin validation",
+      "Owner / Admin / Staff permission guards plus OWASP CSV formula injection neutralization",
+    ],
+    projects: [
+      { label: "Bharat Enterprise", href: "/work/bharat-enterprise" },
+      { label: "Accountly", href: "/work/accountly" },
+      { label: "Shop Inventory Ledger", href: "/work/shop-inventory-ledger" },
+    ],
+  },
+  {
+    number: "06",
+    id: "performance-queries",
+    title: "Performance Optimisation",
+    summary:
+      "Cutting response payloads, browser latency, and native CPU/memory budgets using bounded pagination, node-cache layers, virtualized scrolling, and sub-millisecond fast paths.",
+    invariants: [
+      "Measured ageing payload reduction from ~2.3 MB to ~5 KB (~99.8% smaller)",
+      "ESR compound indexing cutting cold-start ledger queries from 128.38 ms to 34.64 ms (~73%)",
+      "Universal limit clamping (1..100) and stripped history arrays across product/catalog reads",
+    ],
+    projects: [
+      { label: "Bharat Enterprise", href: "/work/bharat-enterprise" },
+      { label: "Personal Finance Tracker", href: "/work/personal-finance-tracker" },
+      { label: "Accountly", href: "/work/accountly" },
+    ],
+  },
+  {
+    number: "07",
+    id: "native-systems",
+    title: "Native Systems Programming",
+    summary:
+      "Zero-Electron native Rust tooling interacting cleanly with Win32 HWND focus/elevation gates, COM STA apartments, WASAPI audio, and Chrome Named Pipes.",
+    invariants: [
+      "Isolated vca-uia-sta thread on bounded sync_channel(16) eliminating COM deadlocks",
+      "Pre-input GetForegroundWindow + UIPI integrity verification before UTF-16 SendInput",
+      "Chrome MV3 extension + local \\\\.\\pipe\\vca-chrome-bridge (32 MiB framing, reject_remote_clients)",
+    ],
+    projects: [{ label: "VCA — Voice Controlled Actions", href: "/work/vca" }],
+  },
+  {
+    number: "08",
+    id: "applied-ai-safety",
+    title: "Applied AI & Automation",
+    summary:
+      "Deploying neural speech recognition and optional local LLM inference inside deterministic sub-millisecond fast paths and strict security policies.",
+    invariants: [
+      "0.0075 ms warm pure-Rust deterministic intent parsing (--release vca bench, n = 24) bypasses LLM hops on known commands",
+      "CPU-first 16 GB DDR4 budgeting across Silero VAD v4, Moonshine INT8 (144.17 ms 3s p50 release), Parakeet, and Ollama iGPU / llama-server CPU",
+      "Authoritative SafetyPolicy + UntrustedDataGuard blocking arbitrary shell execution & Runtime.evaluate JS",
+    ],
+    projects: [{ label: "VCA — Voice Controlled Actions", href: "/work/vca" }],
+  },
+];
+
 export const engineeringChallenges: EngineeringChallenge[] = [
   {
     number: "01",

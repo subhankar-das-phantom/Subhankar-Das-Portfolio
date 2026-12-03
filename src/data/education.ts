@@ -24,13 +24,14 @@ export interface EducationInfo {
 }
 
 export const educationInfo: EducationInfo = {
-  degree: "BCA Honours",
+  degree: "BCA (Hons.)",
   university: "Kazi Nazrul University",
   institution: "RICIS Institutions",
-  timeline: "2024 – 2027 (Planned Path)",
+  timeline: "2024 – Present · In Progress",
   location: "Andal, West Bengal, India",
   calculatedAverage: "8.87",
-  averageNote: "",
+  averageNote:
+    "Ongoing undergraduate honours degree (Semesters I–IV completed: 8.50, 9.10, 8.77, 9.09).",
   semesters: [
     { semester: "Semester I", sgpa: "8.50", status: "completed" },
     { semester: "Semester II", sgpa: "9.10", status: "completed" },

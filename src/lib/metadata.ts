@@ -94,7 +94,9 @@ export function generateWebSiteJsonLd() {
     url: "https://subhankar-das.vercel.app",
     author: {
       "@type": "Person",
-      name: "Subhankar Das",
+      name: siteConfig.displayName,
+      email: siteConfig.email,
+      url: "https://subhankar-das.vercel.app",
     },
   };
 }
@@ -117,7 +119,8 @@ export function generateSoftwareApplicationJsonLd(project: {
     operatingSystem: project.operatingSystem ?? "Web",
     author: {
       "@type": "Person",
-      name: "Subhankar Das",
+      name: siteConfig.displayName,
+      email: siteConfig.email,
     },
     url: project.url,
   };

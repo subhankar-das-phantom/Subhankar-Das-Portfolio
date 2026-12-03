@@ -76,6 +76,9 @@ export const canonicalTechnologies: Technology[] = [
   { name: "QR Code tooling", category: "Infrastructure and tools" },
   { name: "ONNX Runtime (CPU)", category: "Infrastructure and tools" },
   { name: "Chrome MV3 / CDP", category: "Infrastructure and tools" },
+  { name: "Vitest", category: "Infrastructure and tools" },
+  { name: "Zod", category: "Engineering" },
+  { name: "GitHub Actions CI", category: "Infrastructure and tools" },
 ];
 
 export interface CategoryGroup {
@@ -88,9 +91,7 @@ export const technologyGroups: CategoryGroup[] = [
   {
     category: "Languages",
     title: "Languages",
-    items: canonicalTechnologies.filter(
-      (t) => t.category === "Languages" && t.name !== "TypeScript"
-    ),
+    items: canonicalTechnologies.filter((t) => t.category === "Languages"),
   },
   {
     category: "Frontend",

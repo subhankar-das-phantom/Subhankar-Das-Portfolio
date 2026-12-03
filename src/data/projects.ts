@@ -5,6 +5,22 @@ export type ProjectType =
   | "academic"
   | "personal";
 
+export type VolumeMotif =
+  | "ledger-arch"
+  | "systems-pipeline"
+  | "concurrency-guard"
+  | "transparency-flow"
+  | "wallet-engine"
+  | "atomic-seating";
+
+export interface ProjectVolumeMeta {
+  volume: string;
+  catalogCode: string;
+  motif: VolumeMotif;
+  keyInvariant: string;
+  highlightBadge: string;
+}
+
 export interface ProjectMetric {
   before: string;
   after: string;
@@ -41,6 +57,7 @@ export interface Project {
   timeline: string;
   summary: string;
   description: string;
+  volumeMeta: ProjectVolumeMeta;
   origin?: {
     type: string;
     domain: string;
@@ -82,12 +99,19 @@ export const bharatEnterprise: Project = {
   title: "Bharat Enterprise",
   headline: "Billing & Business Operations SaaS",
   category: "real-world-product",
-  categoryLabel: "Real-World Product",
+  categoryLabel: "Featured Real-World Product",
   role: "Independent Full-Stack Developer",
   timeline: "Dec 2025 – Present",
   summary: "Developed around the daily workflows of an active pharmaceutical distributor.",
   description:
     "A multi-tenant billing and business operations SaaS built for pharmaceutical wholesale distribution—covering GST tax invoicing, chronological customer ledgers, payments and collections, FIFO batch inventory, supplier purchasing, backend RBAC, audit tracking, and subscription billing.",
+  volumeMeta: {
+    volume: "VOL. 01",
+    catalogCode: "SAAS · MULTI-TENANT · FIFO",
+    motif: "ledger-arch",
+    keyInvariant: "ACID Invoice ↔ Batch FIFO ↔ Chronological Ledger",
+    highlightBadge: "~99.8% ageing payload reduction",
+  },
   origin: {
     type: "real-business-workflow",
     domain: "Pharmaceutical wholesale & distribution",
@@ -248,9 +272,9 @@ export const bharatEnterprise: Project = {
       problem: "Inventory drift after invoice edits, cancellations, or credit note returns",
       impact:
         "Physical warehouse stock diverged from system totals whenever operators modified finalized bills or returned stock.",
-      solution: "Atomic delta-based stock adjustments + StockMovement ledger",
+      solution: "Dual-mode Batch FIFO / Manual allocation + StockMovement logs",
       technicalDetails:
-        "Invoice updates and cancellations execute inside MongoDB ACID transactions (session.withTransaction), writing signed deltas and immutable StockMovement audit records.",
+        "Toggles cleanly via isBatchTrackingEnabled with lazy ProductInventoryMigration. Invoice updates and cancellations execute inside MongoDB session transactions—running allocateFifoStock (sorted earliest expiryDate first) or allocateManualStock, syncing Product.currentStockQty + stockVersion, and appending StockMovement audit records.",
     },
     {
       number: "03",
@@ -336,6 +360,13 @@ export const accountly: Project = {
     "Originated from a real college event use case involving collection and tracking of shared contributions and expenses.",
   description:
     "An evolution of the Personal Finance Tracker architecture built for shared group finances: multi-organization workspaces, owner/member roles, contributor records, funding targets, privacy controls, audit logs, and public read-only transparency dashboards.",
+  volumeMeta: {
+    volume: "VOL. 04",
+    catalogCode: "WORKSPACE · AUDIT · CACHE",
+    motif: "transparency-flow",
+    keyInvariant: "Private Admin Mutations ↔ Cached Public Projections",
+    highlightBadge: "Owner/Member RBAC + AuditLog",
+  },
   origin: {
     type: "college-event-use-case",
     domain: "Shared contributions & group expense accountability",
@@ -393,6 +424,13 @@ export const personalFinanceTracker: Project = {
     "Built out of daily personal necessity when notes and ad-hoc spreadsheets stopped scaling.",
   description:
     "A full-stack personal finance management application featuring financial dashboards, category and monthly analytics, budget tracking, multi-wallet transfers and debt/EMI records, PDF reporting, Excel import/export, server-side caching, and virtual scrolling.",
+  volumeMeta: {
+    volume: "VOL. 05",
+    catalogCode: "FINANCE · CACHE · VIRTUALIZED",
+    motif: "wallet-engine",
+    keyInvariant: "User-Scoped Multi-Wallet Transfers & Excel Round-Trip",
+    highlightBadge: "TanStack Virtual + node-cache",
+  },
   origin: {
     type: "personal-necessity",
     domain: "Personal budgeting & cashflow sovereignty",
@@ -450,6 +488,13 @@ export const evora: Project = {
     "An academic MERN engineering project built at RICIS Institutions to explore modular backend design, atomic seat allocation, and QR ticket passes.",
   description:
     "Academic event discovery and ticketing platform featuring event discovery, seat reservations, ticket tracking, Admin and Super Admin dashboards, role-based access control, atomic conditional seat allocation, and QR-code ticket generation.",
+  volumeMeta: {
+    volume: "VOL. 06",
+    catalogCode: "MERN · ATOMIC $EXPR · QR PASS",
+    motif: "atomic-seating",
+    keyInvariant: "findOneAndUpdate($expr: bookedSeats < maxSeats)",
+    highlightBadge: "Zero Seat Oversell + Zod Contracts",
+  },
   origin: {
     type: "academic-project",
     domain: "Event discovery & reservation workflows (Academic)",
@@ -506,6 +551,13 @@ export const vca: Project = {
     "Native Rust, local-first desktop and browser automation agent for Windows 11 x64—combining neural speech recognition, deterministic sub-millisecond intent parsing, optional local LLM fallback, Win32 COM UIA, and Chrome MV3 automation.",
   description:
     "Built around CPU-first Windows 11 hardware (AMD Ryzen 5 4600G, 16 GB shared DDR4 RAM) with zero Python, Node/Electron, or SQLite dependencies. Integrates and optimizes Silero VAD v4, Moonshine INT8, NVIDIA Parakeet TDT 0.6B v3, and optional Ollama / llama-server models beneath an authoritative Rust SafetyPolicy and fluent dark Win32 UI.",
+  volumeMeta: {
+    volume: "VOL. 02",
+    catalogCode: "RUST · WIN32 · ONNX · MV3",
+    motif: "systems-pipeline",
+    keyInvariant: "Deterministic 0.0075 ms Fast Path + SafetyPolicy Boundary",
+    highlightBadge: "414/414 tests · Zero Electron",
+  },
   origin: {
     type: "local-first-desktop-systems",
     domain: "AI Agent Engineering · Applied ML Integration · Native Windows Systems",
@@ -620,9 +672,113 @@ export const vca: Project = {
   },
 };
 
+export const shopInventoryLedger: Project = {
+  slug: "shop-inventory-ledger",
+  title: "Shop Inventory Ledger",
+  headline: "Accounting-Grade Append-Only Inventory Engine",
+  category: "independent",
+  categoryLabel: "Full-Stack Engineering",
+  role: "Full-Stack TypeScript Engineer",
+  timeline: "Oct 2026",
+  summary:
+    "Treats physical inventory strictly as an immutable append-only financial ledger where stock counts can never be manually overwritten.",
+  description:
+    "Full-stack TypeScript monorepo (React 19 + Node/Express + MongoDB) enforcing accounting parity sum(IN) - sum(OUT), conditional $gte atomic stock decrements preventing race-condition overselling, HTTP Idempotency-Key replay protection, RBAC (Owner/Staff), OWASP CSV formula protection, and GitHub Actions CI across 25 Vitest integration tests.",
+  volumeMeta: {
+    volume: "VOL. 03",
+    catalogCode: "TS · APPEND-ONLY · CI 25/25",
+    motif: "concurrency-guard",
+    keyInvariant: "currentStock = sum(IN) - sum(OUT) · Guarded $gte",
+    highlightBadge: "25/25 Vitest + mongo:7.0 CI",
+  },
+  origin: {
+    type: "accounting-systems-architecture",
+    domain: "Immutable retail inventory & concurrency safety",
+    firstUser: "Small shop owners & counter staff workflows",
+    adoption: "Deployed live with automated parity audit CLI and GitHub Actions CI",
+  },
+  features: [
+    "Append-only StockMovement event log",
+    "Guarded conditional $gte atomic updates",
+    "HTTP Idempotency-Key deduplication",
+    "Hybrid ACID transactions + compensating rollback",
+    "Owner / Staff backend RBAC",
+    "ESR compound ledger indexing",
+    "OWASP formula-safe CSV, XLSX, PDF, JSON exports",
+    "GitHub Actions CI (mongo:7.0 + 25 Vitest specs)",
+  ],
+  metrics: [
+    {
+      before: "Unchecked read-modify-write",
+      after: "1 committed / 1 HTTP 409",
+      highlight: "Zero negative stock under race",
+      label: "Concurrent Last-Item Checkout",
+      detail:
+        "Verified via Vitest concurrency suite firing simultaneous sales for final unit (and 10 concurrent requests for 4 items): conditional findOneAndUpdate({ currentStock: { $gte: quantity } }) prevents oversell.",
+    },
+    {
+      before: "Double submission on retry",
+      after: "Cached deterministic replay",
+      highlight: "409 Conflict on altered body",
+      label: "HTTP Idempotency-Key Guard",
+      detail:
+        "Retries sharing an Idempotency-Key return the prior response without duplicate StockMovement records, while mismatched payload bodies abort cleanly.",
+    },
+    {
+      before: "Manual inspection only",
+      after: "25 passed / 5 test suites",
+      highlight: "GitHub Actions CI + mongo:7.0",
+      label: "Automated Vitest Verification",
+      detail:
+        "Covers double-entry ledger parity, race conditions, idempotency, RBAC route guards, duplicate SKU rejection (409), preferences persistence, and OWASP CSV sanitization.",
+    },
+  ],
+  stack: {
+    frontend: ["React", "TypeScript", "Tailwind CSS", "Recharts"],
+    backend: ["Node.js", "Express.js", "TypeScript", "REST APIs", "JWT", "bcrypt", "Validation"],
+    database: ["MongoDB", "Mongoose", "MongoDB Transactions"],
+    infrastructure: ["Vercel", "MongoDB Atlas", "Vitest", "GitHub Actions CI", "PDFKit", "Excel/XLSX"],
+  },
+  links: {
+    live: "https://shopinventoryledger.vercel.app",
+    github: "https://github.com/subhankar-das-phantom/Shopinventoryledger",
+  },
+  sections: {
+    overview:
+      "Shop Inventory Ledger applies financial accounting rigor to physical shop stock: users cannot type or overwrite quantity counters on a product form. Every stock change appends an immutable StockMovement record, and StockBalance projections stay mathematically tied to sum(IN) - sum(OUT).",
+    theProblem:
+      "Simple inventory CRUD apps allow arbitrary stock counter edits (hiding shrinkage or errors) and check stock < requestedQty in application code before decrementing—causing negative stock when two cashiers hit the final unit simultaneously.",
+    whatIBuilt:
+      "A TypeScript monorepo separating Product catalog metadata, immutable StockMovement events, and transactional StockBalance projections behind Zod validation, Owner/Staff RBAC, OWASP CSV formula escaping, XLSX/PDF exports, a CLI parity verifier (npm run verify), and a 25-test Vitest + GitHub Actions CI suite.",
+    keyDecisions:
+      "Splitting static Product metadata from StockBalance, using database-level { currentStock: { $gte: quantity } } atomic guards so races serialize in WiredTiger, supporting both replica-set ACID transactions and standalone compensating rollback, and aligning compound B-Tree indexes { productId: 1, movementDate: -1, _id: -1 } to MongoDB's ESR rule.",
+    architecture:
+      "React 19 + TypeScript + Vite SPA (SWR, Recharts, Tailwind CSS v4) paired with an Express + TypeScript backend over MongoDB 7+, enforcing cookie auth, rate limits, Zod validation, and structured AppError responses across clean service/model modules.",
+    dataAndSecurity:
+      "Strict Owner vs Staff route enforcement verified across 10 authorization tests, unique SKU enforcement (409 Conflict), JWT + bcryptjs auth, OWASP spreadsheet formula prefix neutralization (=, +, -, @), and server-side Idempotency-Key payload fingerprinting.",
+    whatILearned:
+      "Building verifiable invariants first—paired with concurrent Promise.allSettled tests against mongodb-memory-server—turns subtle race conditions and retry bugs from rare production surprises into repeatable automated assertions.",
+  },
+};
+
+/**
+ * Curated 5-publication collection featured in the Frame 01 Book Archive.
+ */
+export const bookArchiveProjects: Project[] = [
+  bharatEnterprise,
+  vca,
+  accountly,
+  personalFinanceTracker,
+  evora,
+];
+
+/**
+ * Full 6-system engineering catalog featured in Frame 02 Interactive Rows & /work.
+ */
 export const allProjects: Project[] = [
   bharatEnterprise,
   vca,
+  shopInventoryLedger,
   accountly,
   personalFinanceTracker,
   evora,
