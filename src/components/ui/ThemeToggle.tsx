@@ -22,7 +22,11 @@ function getServerSnapshot(): "light" | "dark" {
   return "light";
 }
 
-export function ThemeToggle({ className = "" }: { className?: string }) {
+export function ThemeToggle({
+  className = "inline-flex",
+}: {
+  className?: string;
+}) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const { isReduced, adaptiveSpring } = useOptimizedAnimation();
   const isDark = theme === "dark";
@@ -41,7 +45,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label="Color theme"
-      className={`inline-flex items-center border border-rule rounded-[4px] bg-surface-muted p-0.5 text-[0.70rem] font-mono tracking-wider ${className}`}
+      className={`items-center border border-rule rounded-[4px] bg-surface-muted p-0.5 text-[0.70rem] font-mono tracking-wider ${className}`}
     >
       <button
         type="button"
@@ -61,7 +65,11 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
           />
         )}
         <span className="relative z-10 flex items-center gap-1">
-          <Sun className="w-3 h-3 text-accent" />
+          <Sun
+            className={`w-3 h-3 text-accent transition-[opacity,filter,transform] duration-[160ms] ${
+              !isDark ? "opacity-100 blur-0 scale-100" : "opacity-70 blur-[0.3px] scale-95"
+            }`}
+          />
           <span>LGT</span>
         </span>
       </button>
@@ -84,7 +92,11 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
           />
         )}
         <span className="relative z-10 flex items-center gap-1">
-          <Moon className="w-3 h-3 text-brand" />
+          <Moon
+            className={`w-3 h-3 text-brand transition-[opacity,filter,transform] duration-[160ms] ${
+              isDark ? "opacity-100 blur-0 scale-100" : "opacity-70 blur-[0.3px] scale-95"
+            }`}
+          />
           <span>DRK</span>
         </span>
       </button>

@@ -1,9 +1,12 @@
 "use client";
 
+import type React from "react";
 import { useState, useEffect, useMemo, useRef } from "react";
 import initialData from "@/data/githubContributions.json";
 import { siteConfig } from "@/data/site";
-import { ArrowUpRight } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { MotionCounter, MotionReveal } from "@/components/motion/MotionReveal";
+import { useInViewOnce } from "@/hooks/useOptimizedAnimation";
 
 interface ContributionDay {
   date: string;
@@ -30,6 +33,7 @@ export function GitHubContributionGraph() {
   });
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const matrixEntered = useInViewOnce(containerRef, 0.12);
 
   useEffect(() => {
     if (scrollRef.current && window.innerWidth < 768) {
@@ -164,36 +168,40 @@ export function GitHubContributionGraph() {
   };
 
   return (
-    <section className="py-16 sm:py-20 border-b border-rule bg-canvas">
+    <section className="py-16 sm:py-20 border-b border-rule material-reading-paper">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
         {/* Header */}
-        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
-          <div className="space-y-1">
-            <div className="font-mono text-[0.70rem] uppercase tracking-[0.14em] text-ink-subtle">
-              GitHub Activity
+        <MotionReveal>
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
+            <div className="space-y-1">
+              <div className="font-mono text-xs text-ink-subtle font-medium">
+                GitHub Activity — Trailing 12 Months
+              </div>
+              <p className="text-base sm:text-lg font-medium text-ink">
+                <span className="font-mono font-semibold text-brand">
+                  <MotionCounter value={stats.total} locale />
+                </span>{" "}
+                contributions across{" "}
+                <span className="font-mono font-semibold text-ink">
+                  <MotionCounter value={stats.activeDays} />
+                </span>{" "}
+                active days in the last year
+              </p>
             </div>
-            <p className="text-base sm:text-lg font-medium text-ink">
-              <span className="font-mono font-semibold">
-                {stats.total.toLocaleString()}
-              </span>{" "}
-              contributions across{" "}
-              <span className="font-mono font-semibold">{stats.activeDays}</span>{" "}
-              active days in the last year
-            </p>
+            <a
+              href={siteConfig.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-underline inline-flex items-center gap-1.5 text-xs font-mono text-brand py-1"
+            >
+              <span>github.com/subhankar-das-phantom</span>
+              <ExternalLink className="w-3 h-3 opacity-80" aria-hidden="true" />
+            </a>
           </div>
-          <a
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-brand hover:underline"
-          >
-            <span>github.com/subhankar-das-phantom</span>
-            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
-        </div>
+        </MotionReveal>
 
         {/* Heatmap Strip */}
-        <div className="border border-rule rounded-[6px] bg-surface p-5 sm:p-6 space-y-4">
+        <div className="border border-rule-strong rounded-[6px] bg-surface shadow-plate p-5 sm:p-6 space-y-4">
           <div ref={containerRef} className="relative">
             {hoveredDay && (
               <div
@@ -249,9 +257,16 @@ export function GitHubContributionGraph() {
                     <span className="opacity-0">Sat</span>
                   </div>
 
-                  <div className="flex gap-[3.5px]">
+                  <div
+                    data-gh-entered={matrixEntered ? "true" : "false"}
+                    className="flex gap-[3.5px]"
+                  >
                     {weeks.map((week, wIdx) => (
-                      <div key={wIdx} className="flex flex-col gap-[3.5px]">
+                      <div
+                        key={wIdx}
+                        style={{ "--col-i": wIdx } as React.CSSProperties}
+                        className="gh-week-col flex flex-col gap-[3.5px]"
+                      >
                         {week.map((day, dIdx) => {
                           if (day.count < 0) {
                             return (
@@ -262,18 +277,19 @@ export function GitHubContributionGraph() {
                             );
                           }
 
+                          /* High-contrast Three-Color Copper Heatmap Scale for Warm Paper & Dark Graphite */
                           let levelClass = "";
                           if (day.level === 0) {
                             levelClass =
-                              "bg-[#E3E2DC] dark:bg-[#1B1F24] border border-black/5 dark:border-white/5";
+                              "bg-[#E6E2D7] dark:bg-[#2F343A] border border-[#D4CFC3] dark:border-[#424850]";
                           } else if (day.level === 1) {
-                            levelClass = "bg-[#B7D2EB] dark:bg-[#19334D]";
+                            levelClass = "bg-[#E8C5B2] dark:bg-[#5E3624]";
                           } else if (day.level === 2) {
-                            levelClass = "bg-[#71A2D1] dark:bg-[#234F7A]";
+                            levelClass = "bg-[#D59371] dark:bg-[#8E4C2F]";
                           } else if (day.level === 3) {
-                            levelClass = "bg-[#2C68A3] dark:bg-[#3A79B8]";
+                            levelClass = "bg-[#BE683F] dark:bg-[#BC663E]";
                           } else {
-                            levelClass = "bg-[#174A7E] dark:bg-[#6FA6DF]";
+                            levelClass = "bg-[#A84E24] dark:bg-[#DE8A5E]";
                           }
 
                           const isSelectedDay = selectedDay?.date === day.date;
@@ -310,7 +326,7 @@ export function GitHubContributionGraph() {
               {hoveredDay || selectedDay
                 ? (() => {
                     const active = hoveredDay ?? selectedDay!;
-                    return `${formatDisplayDate(active.date)} · ${
+                    return `${formatDisplayDate(active.date)} — ${
                       active.count === 0
                         ? "No contributions"
                         : `${active.count} contribution${active.count === 1 ? "" : "s"}`
@@ -320,11 +336,11 @@ export function GitHubContributionGraph() {
             </span>
             <div className="flex items-center gap-1.5">
               <span>Less</span>
-              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#E3E2DC] dark:bg-[#1B1F24]" />
-              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#B7D2EB] dark:bg-[#19334D]" />
-              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#71A2D1] dark:bg-[#234F7A]" />
-              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#2C68A3] dark:bg-[#3A79B8]" />
-              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#174A7E] dark:bg-[#6FA6DF]" />
+              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#E6E2D7] dark:bg-[#2F343A] border border-[#D4CFC3] dark:border-[#424850]" />
+              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#E8C5B2] dark:bg-[#5E3624]" />
+              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#D59371] dark:bg-[#8E4C2F]" />
+              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#BE683F] dark:bg-[#BC663E]" />
+              <span className="w-[11px] h-[11px] rounded-[2px] bg-[#A84E24] dark:bg-[#DE8A5E]" />
               <span>More</span>
             </div>
           </div>

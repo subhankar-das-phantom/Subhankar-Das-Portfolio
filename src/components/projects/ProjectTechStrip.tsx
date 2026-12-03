@@ -15,16 +15,28 @@ export function ProjectTechStrip({
   showLogos = true,
   label = "Stack",
 }: ProjectTechStripProps) {
+  const uniqueTechnologies: string[] = [];
+  const seen = new Set<string>();
+
+  for (const tech of technologies) {
+    const trimmed = tech.trim();
+    const normalizedKey = trimmed.toLowerCase();
+    if (trimmed && !seen.has(normalizedKey)) {
+      seen.add(normalizedKey);
+      uniqueTechnologies.push(trimmed);
+    }
+  }
+
   return (
     <div
       className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-mono text-ink-muted ${className}`}
     >
       {label && (
-        <span className="text-ink-subtle text-[0.70rem] uppercase tracking-wider">
-          {label}
+        <span className="text-ink-subtle text-xs">
+          {label}:
         </span>
       )}
-      {technologies.map((techName, idx) => {
+      {uniqueTechnologies.map((techName, idx) => {
         const normalized = techName.toLowerCase();
         const record =
           canonicalTechnologies.find(
@@ -42,7 +54,7 @@ export function ProjectTechStrip({
               )}
               <span>{techName}</span>
             </span>
-            {idx < technologies.length - 1 && (
+            {idx < uniqueTechnologies.length - 1 && (
               <span className="text-rule-strong" aria-hidden="true">
                 /
               </span>

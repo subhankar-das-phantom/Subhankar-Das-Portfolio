@@ -55,12 +55,12 @@ export function useIsMobile(breakpoint = 768): boolean {
 }
 
 /**
- * Visibility-triggered observer hook for non-blocking secondary visual enhancements
- * (bars, SVG connectors). Content always renders readable even before trigger.
+ * Visibility-triggered observer hook tuned to fire comfortably just below viewport center
+ * (~22-28% above the bottom edge) with automatic fallback when already scrolled past or at page bottom.
  */
 export function useInViewOnce(
   ref: RefObject<Element | null>,
-  threshold = 0.2
+  threshold = 0.01
 ): boolean {
   const isReduced = useReducedMotion();
   const [hasEntered, setHasEntered] = useState(false);
@@ -73,6 +73,24 @@ export function useInViewOnce(
       return () => cancelAnimationFrame(frame);
     }
 
+    const isNarrow = window.innerWidth < 768;
+    const triggerLineRatio = isNarrow ? 0.78 : 0.72;
+    const bottomInset = isNarrow ? "-22%" : "-28%";
+
+    const checkPositionFallback = () => {
+      const rect = node.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const atDocBottom =
+        window.scrollY + vh >= document.documentElement.scrollHeight - 28;
+      if (rect.top <= vh * triggerLineRatio || (atDocBottom && rect.top < vh)) {
+        requestAnimationFrame(() => setHasEntered(true));
+        return true;
+      }
+      return false;
+    };
+
+    if (checkPositionFallback()) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -80,11 +98,22 @@ export function useInViewOnce(
           observer.disconnect();
         }
       },
-      { threshold, rootMargin: "0px 0px -40px 0px" }
+      { threshold, rootMargin: `0px 0px ${bottomInset} 0px` }
     );
 
+    const onScroll = () => {
+      if (checkPositionFallback()) {
+        observer.disconnect();
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [ref, threshold, isReduced, hasEntered]);
 
   return isReduced || hasEntered;

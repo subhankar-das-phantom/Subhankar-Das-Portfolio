@@ -3,24 +3,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Editorial Paper Palette — Light Mode (75% neutral / 18% ink & rules / 6% blue / 1% orange) */
-  --bg: #F5F4F0;
-  --surface: #FBFAF7;
-  --surface-muted: #ECECE7;
+  /* Three-Color Publication Identity:
+     Foundation 1 (Warm Archival Paper): #F3F1EB
+     Foundation 2 (Deep Matte Graphite Ink): #202326
+     Accent (Copper — ~170° wheel separation from technical 210° slate blue): #A84E24 */
+  --bg: #F3F1EB;
+  --surface: #F8F6F1;
+  --surface-muted: #EAE7DF;
 
-  --text-primary: #17191C;
-  --text-secondary: #565B61;
-  --text-tertiary: #7C8288;
+  --text-primary: #202326;
+  --text-secondary: #53585E;
+  --text-tertiary: #757B82;
 
-  --border: #D9D9D4;
-  --border-strong: #BFC2BE;
+  --border: #D8D4CA;
+  --border-strong: #BAB5AA;
 
-  --primary: #174A7E;
-  --primary-hover: #0F3B68;
-  --primary-soft: #DCE8F3;
+  /* Unified primary interactive accent (Copper, WCAG AA 4.95:1+ on #F3F1EB & #F8F6F1) */
+  --primary: #A84E24;
+  --primary-hover: #8E3F1B;
+  --primary-soft: #F1E1D6;
 
-  --accent: #C56A3A;
-  --accent-soft: #F3DFD3;
+  /* Reserved secondary semantic/technical channel */
+  --accent: #1E4E79;
+  --accent-soft: #DFE8F1;
 
   --success: #2D6A4F;
   --success-soft: rgba(45, 106, 79, 0.1);
@@ -28,18 +33,20 @@
   --danger: #A6473C;
   --danger-soft: rgba(166, 71, 60, 0.08);
 
-  --inverse-bg: #17191C;
-  --inverse-text: #F5F4F0;
+  --inverse-bg: #202326;
+  --inverse-text: #F3F1EB;
 
-  --nav-glass: rgba(245, 244, 240, 0.78);
+  --nav-glass: rgba(238, 234, 224, 0.86);
   --shadow-paper:
-    0 1px 2px rgba(23, 25, 28, 0.04),
-    0 8px 24px -8px rgba(23, 25, 28, 0.07);
+    inset 1px 1px 0 0 rgba(255, 254, 250, 0.65),
+    0 2px 5px rgba(28, 30, 34, 0.12),
+    5px 14px 30px -10px rgba(28, 30, 34, 0.22),
+    0 0 0 1px rgba(28, 30, 34, 0.08);
   --shadow-plate:
-    -1px -1px 0 0 rgba(255, 255, 255, 0.72),
-    0 4px 12px rgba(23, 25, 28, 0.06),
-    10px 28px 64px -16px rgba(23, 25, 28, 0.22),
-    0 0 0 1px rgba(23, 25, 28, 0.08);
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.85),
+    0 5px 10px rgba(28, 30, 34, 0.15),
+    12px 28px 54px -12px rgba(28, 30, 34, 0.34),
+    0 0 0 1px rgba(28, 30, 34, 0.11);
 
   /* Motion Timing & Easing Tokens */
   --motion-instant: 100ms;
@@ -55,42 +62,46 @@
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-html.dark {
-  --bg: #0D0F11;
-  --surface: #14171A;
-  --surface-muted: #1B1F24;
+html.dark,
+.theme-charcoal {
+  /* Foundation 2 Dark Matte Graphite (#202326 base — zero pure black) */
+  --bg: #202326;
+  --surface: #272B2F;
+  --surface-muted: #2F3439;
 
-  --text-primary: #F2F1EC;
-  --text-secondary: #A4A9B0;
-  --text-tertiary: #757B84;
+  --text-primary: #ECEAE2;
+  --text-secondary: #AFB4BC;
+  --text-tertiary: #848B94;
 
-  --border: #252A30;
-  --border-strong: #373E47;
+  --border: #363B41;
+  --border-strong: #4A5159;
 
-  --primary: #6FA6DF;
-  --primary-hover: #90BCEB;
-  --primary-soft: rgba(111, 166, 223, 0.14);
+  /* Matte Copper Accent in Dark Mode (~5.6:1 contrast on #202326) */
+  --primary: #DE8A5E;
+  --primary-hover: #EAA27C;
+  --primary-soft: rgba(222, 138, 94, 0.16);
 
-  --accent: #E18A5B;
-  --accent-soft: rgba(225, 138, 91, 0.14);
+  /* Reserved Technical Diagram Slate-Blue */
+  --accent: #78A8D8;
+  --accent-soft: rgba(120, 168, 216, 0.14);
 
-  --success: #46B380;
-  --success-soft: rgba(70, 179, 128, 0.14);
+  --success: #52B888;
+  --success-soft: rgba(82, 184, 136, 0.14);
   --warning: #E0A44B;
-  --danger: #DF6B5E;
-  --danger-soft: rgba(223, 107, 94, 0.12);
+  --danger: #E07468;
+  --danger-soft: rgba(224, 116, 104, 0.14);
 
-  --inverse-bg: #171B20;
-  --inverse-text: #F2F1EC;
+  --inverse-bg: #ECEAE2;
+  --inverse-text: #202326;
 
-  --nav-glass: rgba(13, 15, 17, 0.78);
+  --nav-glass: rgba(32, 35, 38, 0.84);
   --shadow-paper:
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 10px 28px -10px rgba(0, 0, 0, 0.55);
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 12px 30px -12px rgba(0, 0, 0, 0.45);
   --shadow-plate:
-    -1px -1px 0 0 rgba(255, 255, 255, 0.1),
-    0 6px 14px rgba(0, 0, 0, 0.45),
-    12px 32px 70px -16px rgba(0, 0, 0, 0.82),
+    -1px -1px 0 0 rgba(255, 255, 255, 0.06),
+    0 8px 20px rgba(0, 0, 0, 0.38),
+    12px 32px 68px -16px rgba(0, 0, 0, 0.65),
     0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
@@ -145,19 +156,353 @@ body {
   transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
 }
 
-/* Subtle archival paper grain texture — non-intrusive, zero contrast loss */
-.paper-grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 40;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+/* Pre-generated light-and-shadow embossed WebP materials */
+.paper-grain {
+  background-color: var(--bg);
+  background-image: url("/textures/paper-archival.webp?v=5");
+  background-repeat: repeat;
+  background-size: 320px 320px;
 }
 
-html.dark .paper-grain::before {
-  opacity: 0.032;
+html.dark .paper-grain {
+  background-color: #202326;
+  background-image: url("/textures/graphite-mineral.webp?v=5");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+}
+
+/* Surface A — Warm Verge & Chain Laid Paper under Natural Raking Light + Soft Perimeter Shade (Frame 00 Hero) */
+.material-archival-hero {
+  background-color: #EAE6DC;
+  background-image:
+    radial-gradient(ellipse 68% 70% at 24% 24%, rgba(255, 254, 250, 0.12), transparent 62%),
+    radial-gradient(ellipse 92% 88% at 90% 94%, rgba(28, 30, 34, 0.12), transparent 66%),
+    url("/textures/paper-archival.webp?v=5");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 320px 320px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 250, 0.72),
+    inset 0 -22px 40px -18px rgba(28, 30, 34, 0.15);
+}
+
+html.dark .material-archival-hero {
+  background-color: #202326;
+  background-image:
+    radial-gradient(ellipse 64% 68% at 28% 26%, rgba(236, 234, 226, 0.072), transparent 62%),
+    radial-gradient(ellipse 54% 58% at 76% 48%, rgba(222, 138, 94, 0.085), transparent 64%),
+    radial-gradient(ellipse 95% 95% at 88% 92%, rgba(8, 10, 12, 0.34), transparent 70%),
+    url("/textures/graphite-mineral.webp?v=5");
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -24px 44px -20px rgba(0, 0, 0, 0.45);
+}
+
+/* Surface B — Recessed Belgian Buckram Bookcloth Shelf Cavity with Deep Occlusion Lip (Frame 01) */
+.material-shelf-cavity {
+  background-color: #DFD9CC;
+  background-image:
+    radial-gradient(ellipse 76% 52% at 50% 28%, rgba(255, 253, 248, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(28, 30, 34, 0.16) 0%, transparent 18%, rgba(28, 30, 34, 0.11) 100%),
+    url("/textures/linen-shelf.webp?v=5");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 288px 288px;
+  box-shadow:
+    inset 0 28px 46px -14px rgba(28, 30, 34, 0.26),
+    inset 0 -20px 36px -12px rgba(28, 30, 34, 0.16),
+    inset 18px 0 36px -20px rgba(28, 30, 34, 0.12),
+    inset -18px 0 36px -20px rgba(28, 30, 34, 0.12);
+}
+
+html.dark .material-shelf-cavity {
+  background-color: #191B1E;
+  background-image:
+    radial-gradient(ellipse 74% 48% at 50% 22%, rgba(236, 234, 226, 0.068), transparent 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(14, 16, 18, 0.18) 50%, rgba(0, 0, 0, 0.34) 100%),
+    url("/textures/graphite-cloth.webp?v=5");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 288px 288px;
+  box-shadow:
+    inset 0 28px 50px -14px rgba(0, 0, 0, 0.7),
+    inset 0 -20px 36px -14px rgba(0, 0, 0, 0.52);
+}
+
+/* Surface C — Raking-Light Diagonal Twill Cotton Stock (Frame 02 Index & Frame 05 Capabilities) */
+.material-editorial-index {
+  background-color: #E8E3D8;
+  background-image:
+    radial-gradient(ellipse 72% 62% at 18% 16%, rgba(255, 254, 250, 0.1), transparent 62%),
+    linear-gradient(135deg, transparent 0%, rgba(28, 30, 34, 0.085) 100%),
+    url("/textures/editorial-twill.webp?v=5");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 288px 288px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 250, 0.65),
+    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.12);
+}
+
+html.dark .material-editorial-index {
+  background-color: #202326;
+  background-image:
+    radial-gradient(ellipse 74% 66% at 24% 18%, rgba(236, 234, 226, 0.056), transparent 66%),
+    repeating-linear-gradient(135deg, rgba(236, 234, 226, 0.022) 0 1px, transparent 1px 11px),
+    url("/textures/graphite-cloth.webp?v=5");
+  background-repeat: no-repeat, repeat, repeat;
+  background-size: 100% 100%, auto, 288px 288px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+/* Surface D — Illuminated Archival Accounting Ledger Paper (Frame 03 Bharat Enterprise) */
+.material-ledger-paper {
+  background-color: #E3DDD0;
+  background-image:
+    radial-gradient(ellipse 70% 54% at 20% 14%, rgba(255, 254, 250, 0.1), transparent 64%),
+    radial-gradient(ellipse 88% 72% at 88% 92%, rgba(28, 30, 34, 0.115), transparent 68%),
+    url("/textures/paper-ledger.webp?v=5");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 320px 320px;
+  box-shadow:
+    inset 0 16px 30px -16px rgba(28, 30, 34, 0.18),
+    inset 0 -18px 34px -18px rgba(28, 30, 34, 0.12);
+}
+
+html.dark .material-ledger-paper {
+  background-color: #24282C;
+  background-image:
+    linear-gradient(to bottom, transparent 31px, rgba(236, 234, 226, 0.036) 32px),
+    radial-gradient(ellipse 78% 58% at 26% 14%, rgba(236, 234, 226, 0.05), transparent 64%),
+    radial-gradient(ellipse 80% 60% at 88% 85%, rgba(8, 10, 12, 0.28), transparent 68%),
+    linear-gradient(rgba(40, 44, 50, 0.24), rgba(40, 44, 50, 0.24)),
+    url("/textures/graphite-mineral.webp?v=5");
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 32px, 100% 100%, 100% 100%, 100% 100%, 320px 320px;
+  box-shadow: inset 0 14px 30px -18px rgba(0, 0, 0, 0.45);
+}
+
+/* Surface E — Lit Graphite Workstation & Fiducial Crosshair Stone (Frame 04 VCA) */
+.material-graphite-mineral {
+  background-color: #202326;
+  background-image:
+    radial-gradient(ellipse 68% 54% at 48% 22%, rgba(236, 234, 226, 0.072), transparent 62%),
+    radial-gradient(ellipse 58% 48% at 16% 84%, rgba(120, 168, 216, 0.055), transparent 64%),
+    radial-gradient(ellipse 95% 95% at 88% 92%, rgba(8, 10, 12, 0.42), transparent 72%),
+    url("/textures/graphite-mineral.webp?v=5");
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    inset 0 -22px 44px -18px rgba(0, 0, 0, 0.48);
+}
+
+/* Surface F — Overhead Lamp Calm Uncoated Reading Stock (Frame 06 About, Academics & Contributions) */
+.material-reading-paper {
+  background-color: #E7E2D6;
+  background-image:
+    radial-gradient(ellipse 76% 60% at 22% 18%, rgba(255, 254, 250, 0.09), transparent 62%),
+    radial-gradient(ellipse 90% 82% at 88% 92%, rgba(28, 30, 34, 0.1), transparent 68%),
+    url("/textures/paper-archival.webp?v=5");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 320px 320px;
+  box-shadow:
+    inset 0 14px 28px -18px rgba(28, 30, 34, 0.14),
+    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.1);
+}
+
+html.dark .material-reading-paper {
+  background-color: #25292D;
+  background-image:
+    radial-gradient(ellipse 78% 62% at 22% 18%, rgba(236, 234, 226, 0.048), transparent 66%),
+    linear-gradient(rgba(38, 42, 47, 0.28), rgba(38, 42, 47, 0.28)),
+    url("/textures/graphite-mineral.webp?v=5");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 320px 320px;
+}
+
+/* Surface G — Hardbound Buckram Back Cover with Copper Rim Beam (Frame 07 Contact Finale) */
+.material-colophon-closing {
+  background-color: #1D2023;
+  background-image:
+    radial-gradient(ellipse 68% 68% at 24% 24%, rgba(236, 234, 226, 0.058), transparent 62%),
+    radial-gradient(ellipse 68% 72% at 82% 24%, rgba(222, 138, 94, 0.11), transparent 64%),
+    radial-gradient(ellipse 96% 96% at 50% 96%, rgba(8, 10, 12, 0.44), transparent 72%),
+    url("/textures/graphite-cloth.webp?v=5");
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 288px 288px;
+  box-shadow: inset 0 22px 44px -16px rgba(0, 0, 0, 0.56);
+}
+
+/* Tactile Paper Book Stock Surfaces (Crisp Grain + Natural Edge Shadow Vignette) */
+.material-book-stock-cotton {
+  background-color: #EDE9DF;
+  background-image:
+    linear-gradient(135deg, rgba(255, 254, 250, 0.1) 0%, transparent 45%, rgba(28, 30, 34, 0.085) 100%),
+    url("/textures/paper-archival.webp?v=5");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 260px 260px;
+}
+
+html.dark .material-book-stock-cotton {
+  background-color: #262A2F;
+  background-image:
+    linear-gradient(135deg, rgba(236, 234, 226, 0.045) 0%, transparent 50%, rgba(0, 0, 0, 0.18) 100%),
+    url("/textures/graphite-mineral.webp?v=5");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 260px 260px;
+}
+
+.material-book-stock-ledger {
+  background-color: #E7E1D5;
+  background-image:
+    linear-gradient(135deg, rgba(255, 254, 250, 0.08) 0%, transparent 48%, rgba(28, 30, 34, 0.095) 100%),
+    url("/textures/paper-ledger.webp?v=5");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 260px 260px;
+}
+
+html.dark .material-book-stock-ledger {
+  background-color: #292E33;
+  background-image:
+    linear-gradient(135deg, rgba(236, 234, 226, 0.04) 0%, transparent 50%, rgba(0, 0, 0, 0.2) 100%),
+    url("/textures/graphite-mineral.webp?v=5");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 260px 260px;
+}
+
+.material-book-stock-twill {
+  background-color: #ECE7DC;
+  background-image:
+    linear-gradient(135deg, rgba(255, 254, 250, 0.09) 0%, transparent 48%, rgba(28, 30, 34, 0.085) 100%),
+    url("/textures/editorial-twill.webp?v=5");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 260px 260px;
+}
+
+html.dark .material-book-stock-twill {
+  background-color: #25292E;
+  background-image:
+    linear-gradient(135deg, rgba(236, 234, 226, 0.045) 0%, transparent 52%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(135deg, rgba(236, 234, 226, 0.022) 0 1px, transparent 1px 11px),
+    url("/textures/graphite-cloth.webp?v=5");
+  background-repeat: no-repeat, repeat, repeat;
+  background-size: 100% 100%, auto, 260px 260px;
+}
+
+/* Physical Two-Page Spread Curved Page-Crest Lighting & Center Binding Gutter Shadow */
+@media (min-width: 1024px) {
+  .spread-page-left {
+    background-image: linear-gradient(
+      90deg,
+      rgba(28, 30, 34, 0.05) 0%,
+      rgba(255, 254, 250, 0.14) 40%,
+      rgba(28, 30, 34, 0.03) 76%,
+      rgba(28, 30, 34, 0.24) 100%
+    );
+    box-shadow: inset -28px 0 38px -16px rgba(28, 30, 34, 0.3);
+  }
+  .spread-page-right {
+    background-image: linear-gradient(
+      90deg,
+      rgba(28, 30, 34, 0.2) 0%,
+      rgba(255, 254, 250, 0.12) 16%,
+      transparent 56%,
+      rgba(28, 30, 34, 0.06) 100%
+    );
+    box-shadow: inset 28px 0 36px -16px rgba(28, 30, 34, 0.26);
+  }
+  html.dark .spread-page-left {
+    background-image: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.12) 0%,
+      rgba(236, 234, 226, 0.03) 44%,
+      rgba(0, 0, 0, 0.26) 100%
+    );
+    box-shadow: inset -22px 0 34px -18px rgba(0, 0, 0, 0.52);
+  }
+  html.dark .spread-page-right {
+    background-image: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.24) 0%,
+      rgba(236, 234, 226, 0.032) 18%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.1) 100%
+    );
+    box-shadow: inset 22px 0 32px -18px rgba(0, 0, 0, 0.44);
+  }
+}
+
+/* Desktop Physical Shelf Ledge Contact + Cast Shadow Beneath Volumes */
+.shelf-ledge {
+  position: relative;
+}
+
+.shelf-ledge::after {
+  content: "";
+  display: block;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-strong) 10%,
+    var(--border-strong) 90%,
+    transparent 100%
+  );
+  box-shadow:
+    0 3px 6px rgba(28, 30, 34, 0.18),
+    0 14px 28px -4px rgba(28, 30, 34, 0.26);
+}
+
+html.dark .shelf-ledge::after {
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.45),
+    0 12px 26px -4px rgba(0, 0, 0, 0.56);
+}
+
+/* Physical Book Cloth Binding & Multi-Page Fore-Edge Thickness */
+.book-cloth-spine {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.085) 0 1px,
+    transparent 1px 3px
+  );
+  box-shadow: inset -2px 0 5px rgba(0, 0, 0, 0.16);
+}
+
+.book-fore-edge {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(32, 35, 38, 0.09) 0 1px,
+    rgba(255, 255, 255, 0.42) 1px 2px
+  );
+}
+
+html.dark .book-fore-edge,
+.book-fore-edge-dark {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.42) 0 1px,
+    rgba(236, 234, 226, 0.11) 1px 2px
+  );
+}
+
+/* Native CSS Scroll-Driven Section Atmosphere Elevation (Desktop 60fps Compositor-Only) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    @keyframes scrollDepthLift {
+      from {
+        transform: translateY(10px);
+      }
+      to {
+        transform: translateY(-6px);
+      }
+    }
+
+    .scroll-parallax-soft {
+      animation: scrollDepthLift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
 }
 
 .shadow-paper {
@@ -188,36 +533,41 @@ html.dark .paper-grain::before {
   transition: transform var(--motion-fast) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard);
 }
 
-html.dark .icon-dark-invert {
+html.dark .icon-dark-invert,
+.theme-charcoal .icon-dark-invert {
   filter: brightness(0) invert(1);
 }
 
 /* Tactile Link Underline Reveal (pointer hover + keyboard focus-visible) */
-.link-underline {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+@layer components {
+  .link-underline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--motion-standard) var(--ease-standard);
+  }
+
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
 }
 
-.link-underline::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--motion-standard) var(--ease-standard);
-}
-
-.link-underline:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* Tactile Button Press — Squash & Stretch with anticipation & follow-through */
+/* Tactile Button Press — Squash & Stretch with mobile touch-action optimization */
 .btn-tactile {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
     transform var(--motion-fast) var(--ease-spring),
     background-color var(--motion-fast) var(--ease-standard),
@@ -227,7 +577,14 @@ html.dark .icon-dark-invert {
 }
 
 .btn-tactile:active {
-  transform: scale(0.975, 0.965);
+  transform: scale(0.972, 0.962);
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Secondary action icon nudge on parent hover/focus */
@@ -313,11 +670,13 @@ html.dark .icon-dark-invert {
   }
 }
 
-/* Subtle Accordion Grid-Row Transition */
+/* Subtle Accordion Grid-Row Transition + Inner Rise */
 .accordion-content {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--motion-standard) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard);
+  transition:
+    grid-template-rows var(--motion-emphasis) var(--ease-standard),
+    opacity var(--motion-standard) var(--ease-standard);
   opacity: 0;
 }
 
@@ -328,6 +687,218 @@ html.dark .icon-dark-invert {
 
 .accordion-inner {
   overflow: hidden;
+  transform: translateY(-6px);
+  transition: transform var(--motion-emphasis) var(--ease-standard);
+}
+
+.accordion-content[data-open="true"] .accordion-inner {
+  transform: translateY(0);
+}
+
+/* Signal Path Trace Animation (SVG stroke flow, paused under reduced motion) */
+@keyframes signalDashFlow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.signal-flow-line {
+  stroke-dasharray: 4 4;
+  animation: signalDashFlow 1.6s linear infinite;
+}
+
+/* Subtle Equalizer / Waveform Pulse */
+@keyframes waveformBarIdle {
+  0%, 100% {
+    transform: scaleY(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scaleY(0.72);
+    opacity: 0.58;
+  }
+}
+
+.waveform-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: waveformBarIdle 2.4s ease-in-out infinite;
+}
+
+/* Tactile Confirmation Pulse — Expanding Feedback Ring on Verified Actions */
+@keyframes confirmPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.36);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(45, 106, 79, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 106, 79, 0);
+  }
+}
+
+.confirm-pulse {
+  animation: confirmPulseRing 480ms var(--ease-standard) 1;
+}
+
+/* Book Archive Perspective Depth + Dynamic Directional Cast Shadow (Zero React Re-renders) */
+.book-cover-stage {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --shadow-x: 8px;
+  --shadow-y: 16px;
+  --spotlight-x: 24%;
+  --spotlight-y: 20%;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 254, 250, 0.72),
+    0 3px 6px rgba(28, 30, 34, 0.15),
+    var(--shadow-x) var(--shadow-y) 30px -8px rgba(28, 30, 34, 0.3);
+  transition:
+    transform var(--motion-standard) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-standard) var(--ease-standard);
+}
+
+html.dark .book-cover-stage {
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 6px rgba(0, 0, 0, 0.44),
+    var(--shadow-x) var(--shadow-y) 28px -10px rgba(0, 0, 0, 0.62);
+}
+
+.book-cover-stage:active {
+  transform: scale(0.985);
+}
+
+.book-cover-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-standard) var(--ease-standard);
+  background: radial-gradient(
+    280px circle at var(--spotlight-x) var(--spotlight-y),
+    rgba(255, 253, 246, 0.24),
+    rgba(168, 78, 36, 0.1) 45%,
+    transparent 72%
+  );
+}
+
+html.dark .book-cover-stage::after {
+  background: radial-gradient(
+    280px circle at var(--spotlight-x) var(--spotlight-y),
+    rgba(236, 234, 226, 0.14),
+    rgba(222, 138, 94, 0.12) 45%,
+    transparent 74%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-cover-stage {
+    transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    will-change: transform;
+  }
+
+  .book-cover-stage:hover {
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 254, 250, 0.85),
+      0 6px 12px rgba(28, 30, 34, 0.17),
+      var(--shadow-x) var(--shadow-y) 42px -8px rgba(28, 30, 34, 0.38),
+      0 0 0 1px rgba(168, 78, 36, 0.18);
+  }
+
+  html.dark .book-cover-stage:hover {
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+      0 5px 12px rgba(0, 0, 0, 0.52),
+      var(--shadow-x) var(--shadow-y) 40px -8px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(222, 138, 94, 0.2);
+  }
+
+  .book-cover-stage:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Mobile Carousel Focused Key-Light Elevation */
+.mobile-book-stage {
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 254, 250, 0.65),
+    0 3px 6px rgba(28, 30, 34, 0.13),
+    6px 12px 24px -10px rgba(28, 30, 34, 0.25);
+  transition: box-shadow var(--motion-standard) var(--ease-standard), transform var(--motion-standard) var(--ease-standard);
+}
+
+.mobile-book-stage[data-focused="true"] {
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 254, 250, 0.8),
+    0 5px 10px rgba(28, 30, 34, 0.16),
+    10px 20px 38px -10px rgba(28, 30, 34, 0.34);
+}
+
+html.dark .mobile-book-stage {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    4px 10px 22px -10px rgba(0, 0, 0, 0.54);
+}
+
+html.dark .mobile-book-stage[data-focused="true"] {
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.54),
+    8px 20px 36px -12px rgba(0, 0, 0, 0.72);
+}
+
+/* Publication Cover Animated Diagram Helpers (GPU / stroke-dashoffset only when active) */
+.cover-motif-flow {
+  stroke-dasharray: 4 4;
+}
+
+.group:hover .cover-motif-flow,
+[data-focused="true"] .cover-motif-flow,
+[data-cover-variant="spread"] .cover-motif-flow {
+  animation: signalDashFlow 1.5s linear infinite;
+}
+
+.group:hover .cover-motif-wave,
+[data-focused="true"] .cover-motif-wave,
+[data-cover-variant="spread"] .cover-motif-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: waveformBarIdle 2.1s ease-in-out infinite;
+}
+
+/* GitHub Activity Matrix Column Cascade (Pure CSS opacity + translateY GPU transition) */
+.gh-week-col {
+  opacity: 0.25;
+  transform: translateY(4px);
+  transition:
+    opacity 240ms var(--ease-standard),
+    transform 260ms var(--ease-standard);
+  transition-delay: calc(var(--col-i, 0) * 4ms);
+}
+
+[data-gh-entered="true"] .gh-week-col {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle Closing Cover Ambient Rim Light Breath (opacity-only compositor layer) */
+@keyframes ambientRimBreath {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.closing-key-rim {
+  animation: ambientRimBreath 7.5s ease-in-out infinite;
 }
 
 /* Strict Reduced Motion Compliance */
@@ -347,10 +918,24 @@ html.dark .icon-dark-invert {
   .hover-lift-desktop,
   .image-window img,
   .accordion-content,
-  .plate-sheen::after {
+  .accordion-inner,
+  .book-cover-stage,
+  .mobile-book-stage,
+  .cover-motif-flow,
+  .cover-motif-wave,
+  .gh-week-col,
+  .closing-key-rim,
+  .signal-flow-line,
+  .waveform-bar,
+  .confirm-pulse {
     transition: none !important;
     transform: none !important;
     animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .plate-sheen::after,
+  .book-cover-stage::after {
     display: none !important;
   }
 }
@@ -373,4 +958,23 @@ html.dark .icon-dark-invert {
   a {
     text-decoration: underline !important;
   }
+}
+
+/* Editorial Journal (/blog) Shiki Dual-Theme Adaptation */
+.blog-shiki pre.shiki {
+  background-color: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.blog-shiki .shiki,
+.blog-shiki .shiki span {
+  color: var(--shiki-light) !important;
+  background-color: transparent !important;
+}
+
+html.dark .blog-shiki .shiki,
+html.dark .blog-shiki .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
 }
