@@ -98,10 +98,10 @@ BT
 (EDUCATION) Tj
 0 -13 Td
 /F1 9.5 Tf
-(Kazi Nazrul University \\(RICIS Institutions\\) - BCA Honours \\(2024 - 2027 Planned Path\\)) Tj
+(Kazi Nazrul University \\(RICIS Institutions\\) - BCA \\(Hons.\\) \\(2024 - Present, In Progress\\)) Tj
 0 -12 Td
 /F2 8 Tf
-(Semester I: 8.50 | Semester II: 9.10 | Semester III: 8.77 | Semester IV: 9.09 \\(Simple mean: 8.87; not official CGPA\\)) Tj
+(Semester I: 8.50 | Semester II: 9.10 | Semester III: 8.77 | Semester IV: 9.09) Tj
 0 -11 Td
 (Coursework: Data Structures & Algorithms, DBMS, Operating Systems, Computer Networks, Core Java, C/C++) Tj
 
