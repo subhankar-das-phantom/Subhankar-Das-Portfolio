@@ -1,0 +1,100 @@
+export const metadata = {
+  slug: "shop-inventory-ledger-invariants",
+  order: "06",
+  title:
+    "Shop Inventory Ledger: Atomic Stock Guards, Compensating Rollbacks, and SHA-256 Idempotency",
+  excerpt:
+    "How a standalone TypeScript ledger decouples Product metadata from immutable StockMovement events, prevents negative stock races with conditional $gte updates, verifies idempotency via canonical SHA-256 hashes, and reconciles ledger parity.",
+  publishedAt: "2026-11-12",
+  category: "Engineering",
+  tags: [
+    "Shop Inventory Ledger",
+    "TypeScript",
+    "Concurrency",
+    "Idempotency",
+    "MongoDB",
+  ],
+  project: "Shop Inventory Ledger",
+  projectSlug: "shop-inventory-ledger",
+  repoUrl: "https://github.com/subhankar-das-phantom/Shopinventoryledger",
+  status: "published",
+  diagramId: "shop-ledger",
+  evidenceAnchors: [
+    "Shopinventoryledger commits 60a2dba -> df313df (31 commits, Oct 27, 2026)",
+    "backend/src/services/stockMovementService.ts",
+    "25 passed Vitest specs across 5 suites (CI verified)",
+  ],
+};
+
+Even though **Bharat Enterprise** and **Shop Inventory Ledger (`Shopinventoryledger`)** both touch stock tracking, their data models are intentionally unrelated. Bharat Enterprise tracks multi-tenant expiry `Batch` lots for wholesale distribution. **Shop Inventory Ledger**, built on October 27, 2026 across 31 focused TypeScript commits, strips away invoicing, expiry batches, and multi-tenancy to model one sharp problem cleanly: **how to guarantee accurate, race-free retail inventory transitions on both replica-set and standalone MongoDB instances.**
+
+<ArchitectureDiagram id="shop-ledger" />
+
+## 1. Separating Mutable Stock From Immutable Product Metadata
+
+Instead of hanging a stock counter directly on the catalog `Product` model (where editing a product name or SKU risks stale overwrites on stock counts), Shop Inventory Ledger separates three collections:
+
+- **`Product`:** Pure catalog metadata (`sku`, `name`, `unit`, `isActive`). Contains **no stock field**.
+- **`StockMovement`:** Append-only event ledger recording `IN`, `OUT`, or adjustment events with actor, timestamp, reference, and optional idempotency keys.
+- **`StockBalance`:** Derived balance projection (`currentStock` + optimistic `version`) used for fast atomic checks and reconciled on demand via `reconstructStock(productId)`.
+
+## 2. Preventing Concurrent Negative Stock (`$gte` Atomic Guard)
+
+If two cashiers scan the last item in stock at the exact same millisecond, a naive `read balance -> check if >= qty -> save(balance - qty)` sequence fails under race conditions: both reads succeed, both write, and stock goes negative.
+
+`stockMovementService.ts` pushes the invariant directly into MongoDB's conditional query predicate:
+
+```ts
+// file: backend/src/services/stockMovementService.ts
+if (direction === 'OUT') {
+  // Guarded atomic decrement: guarantees currentStock >= quantity
+  updatedBalance = await StockBalance.findOneAndUpdate(
+    {
+      productId: pId,
+      currentStock: { $gte: quantity }
+    },
+    {
+      $inc: { currentStock: -quantity, version: 1 }
+    },
+    { new: true, session }
+  );
+
+  if (!updatedBalance) {
+    const currentDoc = await StockBalance.findOne({ productId: pId }).session(session);
+    const available = currentDoc ? currentDoc.currentStock : 0;
+    throw new AppError(
+      `Insufficient stock available for '${product.name}' (${product.sku}). Requested: ${quantity} ${product.unit}, Available: ${available} ${product.unit}.`,
+      409
+    );
+  }
+}
+```
+
+Wait-free and atomic at the storage engine: only one concurrent `$gte` decrement can match the final unit; the losing request receives `null` from `findOneAndUpdate` and immediately fails cleanly with HTTP `409 Conflict`.
+
+## 3. Handling Non-Replica-Set MongoDB Safely
+
+Multi-document MongoDB sessions require a replica set. During local testing or lightweight single-node deployments, requiring a replica set stalls setup. So `stockMovementService.ts` checks `hasReplicaSetSupport()`:
+
+- **Replica set available:** Runs both `StockBalance` mutation and `StockMovement.save()` inside one ACID MongoDB session.
+- **Standalone MongoDB:** Executes the atomic `$gte` guard on `StockBalance` first, then writes `StockMovement`; if the movement write throws or fails validation, a **compensating atomic `$inc`** rolls `StockBalance` back immediately so balance and ledger stay aligned.
+
+And `reconstructStock()` verifies mathematical parity at any point by aggregating `sum(IN) - sum(OUT)` directly from immutable `StockMovement` documents and rounding cleanly with epsilon compensation (`totalIn - totalOut`).
+
+## 4. Payload-Hashed Idempotency & Export Sanitization
+
+Network drops often cause point-of-sale clients to retry `POST` deductions. Passing an `Idempotency-Key` header prevents duplicate deductions—but **blindly trusting an arbitrary key is dangerous** if a client accidentally reuses a key with a modified quantity:
+
+```ts
+// file: backend/src/services/stockMovementService.ts
+export const hashPayload = (payload: any): string => {
+  const canonicalString = JSON.stringify(payload, Object.keys(payload).sort());
+  return crypto.createHash('sha256').update(canonicalString).digest('hex');
+};
+```
+
+When a request arrives with an existing `Idempotency-Key`, the server checks the stored SHA-256 canonical hash: matching payloads replay the saved response cleanly, whereas mutated bodies with the same key return `409 Conflict`. On CSV export paths, spreadsheet cells starting with formula prefixes (`=`, `+`, `-`, `@`) are neutralized (OWASP CSV injection guard), and staff users are prevented from reaching privileged export triggers (`df313df`).
+
+## 5. Verification Coverage & Documentation Hygiene
+
+The repository backs these invariants with **`25` passing Vitest tests across `5` suites** (covering concurrency races, RBAC owner vs. staff access, duplicate SKU conflicts, idempotency replay/tamper rejection, and parity checks—note that early commit `60a2dba` documented 23 specs and commit `fd352cc` left "24 tests" in a prose bullet, whereas the active Vitest CI workflow `.github/workflows/ci.yml` and final commit verify all `25` passing specs).

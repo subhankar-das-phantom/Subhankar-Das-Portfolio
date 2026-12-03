@@ -1,0 +1,118 @@
+export const metadata = {
+  slug: "bharat-dual-mode-batch-fifo",
+  order: "04",
+  title:
+    "Dual-Mode Inventory in Bharat Enterprise: Expiry FIFO, Manual Allocation, and Lazy Migration",
+  excerpt:
+    "How Bharat Enterprise supports legacy flat-stock products alongside strict pharmacy-grade expiry FIFO batches, manual lot splitting, invoice-edit restorations, and zero-downtime JIT batch migration.",
+  publishedAt: "2026-11-20",
+  category: "Engineering",
+  tags: [
+    "Bharat Enterprise",
+    "Inventory FIFO",
+    "MongoDB Transactions",
+    "Schema Migration",
+    "Data Integrity",
+  ],
+  project: "Bharat Enterprise",
+  projectSlug: "bharat-enterprise",
+  repoUrl: "https://github.com/subhankar-das-phantom/Billing-Software",
+  status: "published",
+  diagramId: "bharat-batch-fifo",
+  evidenceAnchors: [
+    "backend/models/Batch.ts & inventoryService.ts",
+    "Git tags v1.21.1, v1.24.0, v2.0.0",
+    "Commit ecc7673 (stable FIFO row IDs)",
+  ],
+};
+
+Most inventory tutorials model stock as a single integer column (`currentStockQty`) incremented on purchases and decremented on sales. That assumption breaks quickly for a real pharmaceutical distributor workflow: two boxes of the same medicine can share a product ID while carrying different batch numbers (`batchNo`), **different expiry dates**, and sometimes different GST/MRP pricing. Even harder: an existing distributor already has flat `currentStockQty` numbers on legacy items—and many general sundries do not use batch expiry tracking at all.
+
+Between `v1.21.1` (August 7, 2026), `v1.24.0` (August 24, 2026), and `v2.0.0` (September 2, 2026), Bharat Enterprise evolved a **dual-mode inventory engine** combining standard flat-stock tracking with expiry-sorted batch FIFO and zero-downtime lazy migration.
+
+<ArchitectureDiagram id="bharat-batch-fifo" />
+
+## 1. Dual-Mode Schema Design (`Batch.ts` & Product Toggle)
+
+Forcing every single SKU into strict batch selection slows down billing for non-expiry goods. So each `Product` carries `isBatchTrackingEnabled`:
+
+- **Standard Mode (`isBatchTrackingEnabled: false`):** Stock updates decrement/increment `Product.currentStockQty` directly while still appending an audit row to `StockMovement`.
+- **Batch Mode (`isBatchTrackingEnabled: true`):** Quantity lives across active child `Batch` documents indexed by tenant, product, remaining balance, and expiry date:
+
+```ts
+// file: backend/models/Batch.ts
+const batchSchema = new Schema<IBatch>(
+  {
+    tenantId: { type: Schema.Types.ObjectId, ref: 'Admin', required: true, index: true },
+    productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
+    batchNo: { type: String, trim: true, default: 'UNNAMED' },
+    expiryDate: { type: Date, default: null },
+    rate: { type: Number, default: 0, min: 0 },
+    mrp: { type: Number, required: true, min: 0 },
+    gstPercent: { type: Number, required: true, enum: [0, 5, 12, 18, 28], default: 12 },
+    initialQty: { type: Number, default: 0, min: 0 },
+    remainingQty: { type: Number, default: 0, min: 0 },
+    isActive: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+
+// Compound tenant-safe index aligned to FIFO allocation order
+batchSchema.index({ tenantId: 1, productId: 1, remainingQty: 1, expiryDate: 1 });
+```
+
+Notice the field order on that compound index: `tenantId -> productId -> remainingQty -> expiryDate`. Every invoice line lookup scopes inside one tenant and one product where `remainingQty > 0` and sorts earliest expiry first (`ASC`).
+
+## 2. Lazy Just-In-Time (JIT) Migration Without Downtime
+
+Running a blocking offline database script across all tenants whenever someone enables batch tracking on an existing item introduces lock risk and partial-state edge cases. Instead, `inventoryService.ts` runs `ensureProductMigratedToBatch(...)` lazily at the start of batch allocation inside the active MongoDB transaction session:
+
+1. Check how much stock already exists in active batches (`sum(Batch.remainingQty)`).
+2. Compare it against `Product.currentStockQty`.
+3. If legacy unallocated stock exists (`currentStockQty > batchedSum`), synthesize an opening legacy batch inside the transaction before picking units so older inventory becomes immediately allocatable without missing a single unit.
+
+## 3. Expiry FIFO vs. Manual Batch Selection Inside a Session
+
+During invoice creation, automatic FIFO (`allocateFifoStock`) queries active lots sorted `{ expiryDate: 1, createdAt: 1 }` and splits consumption greedily across batches until the line item quantity is satisfied—never allowing stock below zero:
+
+```ts
+// file: backend/services/inventoryService.ts
+export const allocateFifoStock = async (
+  tenantId: mongoose.Types.ObjectId | string,
+  productId: mongoose.Types.ObjectId | string,
+  quantity: number,
+  invoiceId: mongoose.Types.ObjectId | string,
+  invoiceNumber: string,
+  session: ClientSession,
+  options?: AllocationOptions
+): Promise<AllocationRecord[]> => {
+  const pidStr = productId.toString();
+  const isMigrated = options?.migratedProductIds?.has(pidStr);
+  if (!isMigrated) {
+    await ensureProductMigratedToBatch(tenantId, productId, session, options?.isBatchTrackingEnabled);
+  }
+
+  // Active batches sorted by earliest expiry first (FIFO)
+  const batches = await Batch.find({
+    tenantId,
+    productId,
+    remainingQty: { $gt: 0 },
+    isActive: true
+  })
+    .sort({ expiryDate: 1, createdAt: 1 })
+    .session(session);
+
+  const totalAvailable = batches.reduce((sum, b) => sum + b.remainingQty, 0);
+  if (totalAvailable < quantity) {
+    throw new Error(`Insufficient stock. Available: ${totalAvailable}, Required: ${quantity}`);
+  }
+  // ...deducts Batch.remainingQty with $inc, updates Product.currentStockQty, logs StockMovement
+```
+
+When counter operators need a specific shelf lot (e.g., choosing a fresher expiry for a specific hospital customer), the invoice flow switches cleanly to `allocateManualStock` using the explicit `batchAllocations` array chosen in the UI modal.
+
+## 4. Real Edge Cases Caught in Git History
+
+- **Invoice Edit Stock Restoration (`v1.21.1`):** Before `v1.21.1`, editing an existing invoice either risked double-deducting batches or forgot which lots had been consumed originally. Restoring exact prior batch quantities first inside the MongoDB `session` before re-running FIFO/manual allocation eliminated drift on invoice edits.
+- **Duplicate Row-ID FIFO Glitch (`ecc7673`):** On `subscription&referal` (`2026-09-02`), React row identity bugs when adding the same product twice caused batch selection state to bleed across rows. Moving to deterministic client row IDs paired with cached `getBatches` lookups (`0695cb5`) fixed multi-row lot selection cleanly.
+- **Purchase Cancellation Safety (`v2.0.0`):** Supplier purchase bills insert new `Batch` lots (`COMPLETED`). Cancelling a purchase bill (`CANCELLED`) must verify that units from those purchase batches have **not** already been sold on downstream customer invoices—blocking unsafe voids rather than leaving orphaned negative lot math.

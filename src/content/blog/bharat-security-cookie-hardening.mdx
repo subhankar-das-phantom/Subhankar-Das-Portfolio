@@ -1,0 +1,89 @@
+export const metadata = {
+  slug: "bharat-security-cookie-hardening",
+  order: "05",
+  title:
+    "Eliminating localStorage JWTs and Securing Cross-Origin SSE Streams (v2.11.0)",
+  excerpt:
+    "Replacing dual-exposed localStorage JWTs and ?token= SSE URL query parameters with cookie-only httpOnly authentication, CSRF origin checks, bounded pagination, and O(1) disposable-email guards in Bharat Enterprise.",
+  publishedAt: "2026-11-16",
+  category: "Engineering",
+  tags: [
+    "Security",
+    "Cookie Auth",
+    "SSE",
+    "CSRF",
+    "Bharat Enterprise",
+  ],
+  project: "Bharat Enterprise",
+  projectSlug: "bharat-enterprise",
+  repoUrl: "https://github.com/subhankar-das-phantom/Billing-Software",
+  status: "published",
+  diagramId: "bharat-cookie-sse",
+  evidenceAnchors: [
+    "Git tag v2.11.0 (Oct 28, 2026) & CHANGELOG.md lines 7–68",
+    "backend/middleware/csrfProtection.js",
+    "v1.22.0 / v1.23.2 SSE version & backoff fixes",
+  ],
+};
+
+Authentication bugs in Single Page Applications rarely fail because of weak cryptography. They fail because tokens are placed somewhere convenient during rapid feature shipping—most notably `localStorage` and URL query strings. In Bharat Enterprise's `v2.11.0` security release (October 28, 2026), we removed both vectors completely while keeping real-time Server-Sent Events (SSE) functional across origins.
+
+<ArchitectureDiagram id="bharat-cookie-sse" />
+
+## 1. Why `localStorage` and `?token=` SSE Exposed Sessions
+
+Before `v2.11.0`, the frontend and backend operated with **double token exposure**:
+
+1. Login and registration endpoints (`authController.js`) set an HTTP cookie **and** returned the raw JWT `token` field inside the JSON response body so frontend code could store `localStorage.setItem('token', ...)` and attach `Authorization: Bearer <token>` in Axios interceptors.
+2. Because browser native `EventSource` APIs do **not** allow custom `Authorization` headers, the real-time stock stream hook (`useStockSSE.js`) passed the JWT directly in the URL query string (`?token=<jwt>`).
+
+That convenience introduced two concrete exposures: any injected script in the origin could read `localStorage.getItem('token')`, and URL query tokens are routinely captured in proxy logs, hosting router telemetry, browser history, and referer headers.
+
+## 2. Migrating REST + `EventSource` to Cookie-Only Transport
+
+In `v2.11.0`, all four authentication response paths (registration, admin login, employee login, and direct employee login) dropped the `token` field from JSON response bodies entirely:
+
+- **Backend cookies:** Issued exclusively with `httpOnly: true`, `secure: true` (in production HTTPS), and explicit `sameSite` policy (`strict` or cross-site `none` when frontend and API domains split).
+- **Middleware (`backend/middleware/auth.js`):** Removed the deprecated `req.query.token` fallback completely so SSE connections can no longer smuggle credentials in URLs.
+- **Frontend boot & `EventSource` (`AuthContext.jsx`, `useStockSSE.js`, `api.js`):** Stopped reading `localStorage.token` during Frame-0 route guards (relying on clean non-sensitive user profile metadata + cookie-backed verification) and switched live SSE connections to `new EventSource(url, { withCredentials: true })`.
+
+## 3. Closing the Cookie Trade-Off: CSRF Origin Validation
+
+Whenever browsers attach cookies automatically, state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) must be protected against Cross-Site Request Forgery (CSRF). Rather than breaking developer tooling or webhooks, `backend/middleware/csrfProtection.js` applies a layered `verifyRequestOrigin` gate:
+
+```js
+// file: backend/middleware/csrfProtection.js
+const verifyRequestOrigin = (req, res, next) => {
+  const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+  if (SAFE_METHODS.includes(req.method)) {
+    return next();
+  }
+
+  // Exempt Razorpay subscription webhook (signature is verified by Razorpay crypto)
+  if (req.originalUrl.startsWith('/api/saas/subscription/webhook')) {
+    return next();
+  }
+
+  // Browser SOP ensures foreign origins cannot set custom non-simple headers without preflight approval
+  const hasCustomHeader = req.headers['x-requested-with'] || req.headers['x-client-platform'];
+  if (hasCustomHeader) {
+    return next();
+  }
+
+  const origin = req.headers.origin || (req.headers.referer ? (() => {
+    try {
+      return new URL(req.headers.referer).origin;
+    } catch (_) {
+      return null;
+    }
+  })() : null);
+  // Compares extracted origin strictly against allowedOrigins Set, returning HTTP 403 on mismatch
+```
+
+## 4. Three Supporting Production Hardening Lessons
+
+Cookie isolation was shipped alongside several quieter defenses that prevent common abuse and stability bugs:
+
+1. **SSE Lexicographic Version Bug (`v1.22.0`) & Reconnect Backoff (`v1.23.2`):** Earlier SSE sync code compared version numbers stored as strings—meaning `"10" <= "9"` evaluated `true`, and naive instant reconnects hammered the backend on transient network drops. Parsing numeric counters cleanly and clamping SSE retries to exponential backoff (`2s` capped at `30s`) stabilized live stock sync.
+2. **Signup Anti-Abuse Stack (`registrationGuard.js`, `disposableEmailBlocker.js`):** Registration gained a strict 5-requests/hour production limiter (`registerLimiter`), a hidden CSS/tabIndex honeypot field (`website`) rejecting bots with HTTP `400`, an emergency kill-switch (`ALLOW_PUBLIC_REGISTRATION=false` with `x-registration-secret` invite bypass), and an **$O(1)$ Set lookup** blocking high-volume burner domains before writing tenant records.
+3. **Body Clamping, Pagination Bounds & RBAC Separation:** Clamped JSON request bodies to `1mb` (`express.json({ limit: '1mb' })`), clamped list query limits strictly to `1..100` to stop unbounded memory reads, separated destructive delete permissions via `adminOnly` middleware alongside `requirePermission(...)`, and aligned password rules on `/employee/login` with strict validation chains.

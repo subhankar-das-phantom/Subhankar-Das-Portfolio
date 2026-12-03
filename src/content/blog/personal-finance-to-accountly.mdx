@@ -1,0 +1,94 @@
+export const metadata = {
+  slug: "personal-finance-to-accountly",
+  order: "02",
+  title:
+    "From Personal Finance Tracker to Accountly: How Forking Shaped a Shared Financial System",
+  excerpt:
+    "Starting with a single-user expense tracker (139 commits), forking at commit 86828b7 to build organization workspaces and privacy veils in Accountly, and how both codebases kept diverging afterwards.",
+  publishedAt: "2026-11-24",
+  category: "Build Journal",
+  tags: [
+    "Accountly",
+    "Personal Finance Tracker",
+    "Architecture",
+    "RBAC",
+    "Privacy Controls",
+  ],
+  project: "Personal Finance Tracker -> Accountly",
+  projectSlug: "accountly",
+  repoUrl: "https://github.com/subhankar-das-phantom/Accountly",
+  status: "published",
+  diagramId: "pft-to-accountly",
+  evidenceAnchors: [
+    "PFT commit 4e1ad62 -> bbfc86b (139 commits, 0 tags)",
+    "Accountly fork commit 86828b7 (Aug 16, 2026, 41 commits, 0 tags)",
+    "publicService.js Privacy Veil & auditLog.model.js",
+  ],
+};
+
+Many software rewrites happen cleanly in theory and fail in practice because the old data model stays glued underneath. Comparing **Personal Finance Tracker (`personal-finance-tracker`)** and **Accountly** (`Accountly`) shows an instructive middle path: Accountly literally began on August 16, 2026 with commit `86828b7` (`chore: baseline from personal finance tracker`), yet within days almost every structural boundary changed—while the original Personal Finance Tracker kept evolving separately in October and November 2026.
+
+<ArchitectureDiagram id="pft-to-accountly" />
+
+## 1. Where Personal Finance Tracker Started (`Sep – Nov 2025`)
+
+Personal Finance Tracker began on September 12, 2025 (`4e1ad62`) as a single-user MERN ledger for personal income, expense categories, monthly budgets, and exports:
+
+- **October 29–30, 2025 (`81e9ae8`, `33882ff`):** Added custom-range PDF, Excel, and CSV export pipelines alongside category breakdowns.
+- **November 5, 2025 (`2451067`, `4f78d93`):** Swapped list virtualization from `react-window` to `@tanstack/react-virtual` in `TransactionList.jsx` and introduced backend `node-cache` caching so repeat dashboard/history visits skipped redundant MongoDB aggregations.
+- **June 22, 2026 (`123f121 – d68caf0`):** Migrated Analytics, Budgets, Transactions, and Home pages onto SWR hooks and persisted light/dark UI preferences on `user.model.js`.
+
+That single-user model worked cleanly while one `userId` owned every record. Once we needed a transparent group ledger for collecting and spending shared college event funds, a single `userId` foreign key broke down.
+
+## 2. What Changed Immediately After Forking (`86828b7`, Aug 16, 2026)
+
+Instead of overloading personal categories with shared flags, commit `86828b7` forked the repository into Accountly and immediately introduced structural changes across backend layers:
+
+1. **Service-layer decomposition:** Split monolithic Express route handlers into explicit services (`authService`, `analyticsService`, `reportService`, `transactionService`, `budgetService`), centralized cache invalidation helpers (`cache.js`), and normalized errors.
+2. **Organization & Role Boundary (`organization.model.js`, `organizationMember.model.js`):** Every financial record moved from `userId` ownership to `organizationId` tenancy with explicit `OWNER` and `MEMBER` memberships and a backfill script (`migrateOrganizations.js`) for migrating baseline data.
+3. **Dual flow semantics:** Turned single-user expense/income entries into **shared contributions vs. shared expenses** tied to campaign fund targets and contributor metadata (`metadata` maps supporting custom per-organization fields).
+
+## 3. Solving the Privacy vs. Transparency Paradox (`publicService.js`)
+
+Shared transparency creates a real tension: contributors want proof that pooled funds were recorded and spent honestly, **without** broadcasting every participant's full name, phone number, or custom fields to the public web.
+
+In `backend/services/publicService.js`, Accountly solves this via owner-controlled privacy policy flags checked explicitly whenever a public transparency slug is loaded (`publicAccess === true`):
+
+```js
+// file: Accountly/backend/services/publicService.js
+const formatContributorName = (name, policy) => {
+  if (!name) return 'Anonymous';
+
+  if (policy === 'full') {
+    return name;
+  } else if (policy === 'anonymous') {
+    return 'Anonymous';
+  } else {
+    // Default to 'anonymized'
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0];
+    return `${parts[0]} ${parts[parts.length - 1].charAt(0)}.`;
+  }
+};
+```
+
+Even subtle edge cases surfaced in the public search layer:
+
+- Custom contributor metadata keys are filtered strictly through `(org.contributorFields || []).filter(f => f.publicVisibility === 'visible')` before mapping public responses.
+- User search strings pass through `escapeRegex` (`d4b8a25`) before hitting MongoDB `$regex` filters, guarding against Regular Expression Denial of Service (ReDoS).
+- In September 2026 (`3897e11 – 5d1e71e`), digital distribution tracking added `useSWRInfinite` 25-row lazy paging, phonetic contributor search transliteration (`subhankar` matching `Shubhankar`), and `distributionEventHub` multi-device SSE sync.
+- Every administrative action logs into `auditLog.model.js` across **19 explicit `ActionEnums`** with compound indexes for accountability.
+
+## 4. How Personal Finance Tracker Diverged After the Fork (`Oct – Nov 2026`)
+
+Accountly did **not** make Personal Finance Tracker obsolete—it freed PFT to stay sharply focused on individual money management. Between October and November 2026, PFT landed three major standalone upgrades that do not exist in Accountly:
+
+- **Multi-Wallet & Atomic Transfers (`9eb400b – 28c4cb5`, Oct 15, 2026):** Added `wallet.model.js` and `transfer.model.js` for balancing bank/cash/UPI wallets without double-counting internal transfers as income or expenses (plus further multi-wallet work preserved on `feature/custom-multi-wallets`, `faeb233`).
+- **Debt & EMI Amortization Engine (`bbfc86b`, Nov 26, 2026):** Added `debt.model.js`, `debtPayment.model.js`, amortization schedule modal computation, and automated race-condition tests (`backend/tests/race-conditions.test.js`, `debt-emi.test.js`).
+- **PWA Offline Installation Polish (`7b364d6`):** Fixed missing Chrome PWA icon assets so mobile users can install the tracker reliably.
+
+## Lessons From Maintaining Two Divergent Descendants
+
+1. **Fork early when the ownership primitive changes.** Trying to cram multi-member RBAC and anonymous public slugs into a personal wallet schema with conditional checks would have polluted both products.
+2. **Default to privacy-preserving display logic.** Setting `'anonymized'` as the fallback when `publicContributorNames` is unset ensures safer public behavior by default.
+3. **Note on repo provenance:** Neither `personal-finance-tracker` (`139` commits) nor `Accountly` (`41` commits) uses annotated Git tags (`0` Git tags each), so commit hashes and timestamps remain the exact provenance anchors.

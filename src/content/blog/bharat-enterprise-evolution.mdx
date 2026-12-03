@@ -1,0 +1,118 @@
+export const metadata = {
+  slug: "bharat-enterprise-evolution",
+  order: "01",
+  title:
+    "Bharat Enterprise: Product Evolution Across Tagged Releases and Documented Changelogs (v1.0.0 to v2.11.0)",
+  excerpt:
+    "How an early MERN billing scaffold grew across 987 release-trunk commits, 82 v* Git tags, and five merged feature branches into a multi-tenant distributor operations platform.",
+  publishedAt: "2026-11-28",
+  category: "Build Journal",
+  tags: [
+    "Bharat Enterprise",
+    "MERN",
+    "Multi-Tenancy",
+    "MongoDB Aggregations",
+    "Release Engineering",
+  ],
+  project: "Bharat Enterprise",
+  projectSlug: "bharat-enterprise",
+  repoUrl: "https://github.com/subhankar-das-phantom/Billing-Software",
+  status: "published",
+  featured: true,
+  diagramId: "bharat-evolution",
+  evidenceAnchors: [
+    "987 master commits (1,008 across all branches)",
+    "82 v* Git tags · 81 GitHub Releases · 83 changelog sections",
+    "Merged branches: refactor-new, credit-refactor, batchandpurchase",
+  ],
+};
+
+Most portfolio project summaries compress months of messy schema changes, reverted UI assumptions, and production bug hunts into one tidy architecture paragraph. For **Bharat Enterprise** (`Billing-Software`), the actual record inside Git tells a much more instructive story.
+
+Between the initial MERN commit (`1549f60` on December 16, 2025) and the latest tagged trunk release (`v2.11.0`, commit `f79e25c` on October 28, 2026), the primary release branch accumulated **987 commits**, **82 `v*` Git tags**, **81 published GitHub Releases**, and **83 documented `CHANGELOG.md` headings** (`v2.5.2` and `v2.5.3` exist as changelog notes without matching Git tags, while `v1.14.0` exists as a Git tag without a standalone changelog heading). Across all nine local and remote branches inspected in the repository, **1,008 total commits** are reachable in Git history—a figure that includes overlapping branch ancestry and post-`v2.11.0` unmerged experiments rather than 1,008 isolated features.
+
+<ArchitectureDiagram id="bharat-evolution" />
+
+## 1. Pre-Tag Foundation and the Multi-Tenancy Refactor (`refactor-new`)
+
+Early development (`Dec 2025 – Apr 2026`, predating annotated `v1.0.0` tags) began as a React, Node.js, Express, and MongoDB billing app centered around GST invoicing, product catalogs, Drug License (`DL`) pharmacy fields, and customer ledgers. As additional business accounts entered the system, single-tenant assumptions broke immediately: queries lacked consistent organization filters, and browser-side SWR caches persisted after signing out of one workspace into another.
+
+Instead of patching controllers piecemeal on `master`, that cleanup landed via the **`refactor-new`** branch (`314` cumulative commits in branch history through April 29, 2026, later merged into `master`). Its commits systematically introduced:
+
+- A uniform `getTenantId(req)` helper injected into employees, activity logs, dashboard statistics, outstanding/ageing/credit reports, collections, GST report cache keys, and opening-balance manual entries.
+- Composite tenant indexes such as `manualEntrySchema.index({ tenantId: 1, customer: 1 })` and `{ tenantId: 1, entryDate: -1 }`.
+- User-scoped browser cache keys (`swr_cache_<baseKey>|<userId>`) paired with `clearSWRCache()` during `logout()` so switching accounts never exposed another tenant's numbers on initial paint.
+
+## 2. Credit Notes, `round2`, and Rewriting Reports in MongoDB (`credit-refactor`, `v1.0.0–v1.3.0`)
+
+Right around `v1.0.0` (`2026-05-04`), customer balance math revealed two classic billing defects: floating-point drift on paise totals and unpaginated report endpoints dragging entire historical collections into Node.js memory.
+
+The **`credit-refactor`** branch (May 2–6, 2026) and `v1.0.0–v1.1.0` releases addressed both together:
+
+1. **Exact ledger netting:** Added `round2` currency guards and `getEffectiveDue` helpers subtracting credit notes inside `RecordPaymentModal`, `EditPaymentModal`, customer profile cards, and printable A4 ledgers (`26a5c8a`, `7d2f4ba`, `3466492`). Also added `sales_return` to the `Product.js` stock-history enum (`41e683c`) after returns triggered validation failures.
+2. **Compound index + DB-side ageing pipelines (`2d99055`, `2fe6215`, `d66d721`):** Added `{ tenantId: 1, status: 1, paymentStatus: 1, invoiceDate: -1 }` and moved `getAgeingReport` and `getOutstandingReport` from broad `.find()` queries + JavaScript loops into paginated MongoDB aggregation pipelines (`page`, `limit`, `hasMore`) paired with frontend `IntersectionObserver` infinite scroll.
+
+<BenchmarkTable
+  caption="Bharat Enterprise Query & Payload Measurements Recorded in Repository Benchmarks"
+  measurementContext="Master Trunk Checkpoints (v1.1.0 & v1.13.1)"
+  headers={["Operation", "Initial Implementation", "Optimized Implementation", "Measured Reduction"]}
+  rows={[
+    {
+      metric: "Ageing report API payload",
+      beforeOrBaseline: "~2.3 MB",
+      afterOrMeasured: "~5 KB",
+      delta: "~99.8% smaller",
+      notes: "v1.1.0 / credit-refactor aggregation + projection + pagination",
+    },
+    {
+      metric: "Customer ledger (cold-start query)",
+      beforeOrBaseline: "128.38 ms",
+      afterOrMeasured: "34.64 ms",
+      delta: "~73% faster",
+      notes: "v1.13.1 compound B-tree index moving COLLSCAN -> IXSCAN",
+    },
+    {
+      metric: "Customer ledger (paginated query)",
+      beforeOrBaseline: "56.01 ms",
+      afterOrMeasured: "23.02 ms",
+      delta: "~59% faster",
+      notes: "Compound index + bounded query slice",
+    },
+    {
+      metric: "Customer ledger (warm cache / repeat)",
+      beforeOrBaseline: "24.55 ms",
+      afterOrMeasured: "19.11 ms",
+      delta: "~22% faster",
+      notes: "Hot execution path after index alignment",
+    },
+  ]}
+/>
+
+In `v1.2.0–v1.3.0` (May 12–17, 2026), invoice saving replaced per-line product loops with batched `$in` queries + `bulkWrite` updates, migrated unique invoice numbering to `{ tenantId, invoiceNumber }`, and enforced `{ _id, tenantId }` filters across remaining single-resource endpoints.
+
+## 3. UI Scale, SSE Bugs, and SaaS Foundations (`v1.11.0–v1.23.2`)
+
+Through June and August 2026, regressions shifted from raw SQL/Mongo queries to frontend DOM scale and real-time synchronization bugs:
+
+- **List virtualization & B-tree indexing (`v1.11.0 – v1.13.1`):** Replaced heavy full-table DOM renders with `@tanstack/react-virtual` (`VirtualizedList.jsx`) and audited ledger query plans to eliminate `COLLSCAN` bottlenecks.
+- **Early SaaS experimentation (`copysubscription&referal`):** Explored Razorpay integration (`a34eb6a`), 14-day automatic registration trials (`82d6d1a`), and manual renewal flows (`b66a08a`, June 28, 2026) before stabilizing the multi-tier feature matrix.
+- **Lexicographic SSE version trap (`v1.22.0`):** Fixed a subtle Server-Sent Events bug where comparing schema/event version strings (`"10" <= "9"`) evaluated `true` alphabetically, silently dropping updates once counters reached double digits.
+- **SSE reconnect backoff & invoice restore (`v1.21.1 – v1.23.2`):** Restored prior stock allocations during invoice edits and bounded SSE reconnect loops with exponential backoff (`2s` up to `30s`).
+
+## 4. Procurement, Batch FIFO, and Format-Aware Printing (`batchandpurchase`, `v2.0.0–v2.11.0`)
+
+Late August and September marked the largest structural step on the shipping branch:
+
+- **`batchandpurchase` (ended September 1, 2026):** Added supplier purchasing bills and ledgers, batch-number substring search across stock movements, a shared Excel/PDF/CSV export engine, scroll-container virtualization fixes (`4d4fc8e`), print isolation (`7a248a8`), and a faster Recharts executive dashboard (`8141fb8`).
+- **`subscription&referal` -> `v2.0.0` (`2026-09-02`):** Landed dynamic SaaS plan gating (`f9ff838`), resolved FIFO batch duplicate row selections using stable IDs (`ecc7673`), cached batch fetches for modal open latency (`0695cb5`), and moved Bharat into **dual-mode standard + batch FIFO inventory** (`Batch.ts`, lazy migration, purchase cancellations, and immutable `StockMovement` logs — detailed in [the dedicated batch FIFO engineering note](/blog/bharat-dual-mode-batch-fifo)).
+- **Print fidelity & security hardening (`v2.8.0 – v2.11.0`):** Added AES-256-GCM cryptographic public sharing links (`v2.8.0`), multi-format printing across A4, 1x/2x A5 half sheets with `5mm 6mm` margin protection, and 80mm/58mm `#000000` thermal templates (`v2.10.0–v2.10.3`), plus `v2.11.0` (`2026-10-28`) migrating REST and SSE sessions exclusively onto `httpOnly` cookies ([detailed in the v2.11.0 security note](/blog/bharat-security-cookie-hardening)).
+
+## What Was Tested vs. What Remains Local
+
+Bharat Enterprise contains real unit, concurrency, and aggregation checks in its backend suite, alongside extensive manual production-workflow verification across invoices, credit notes, A4/A5 printing, and FIFO allocations. At the same time, this repository does **not** publish synthetic public user counts or commercial revenue claims, and every number reported above reflects direct repository measurements (`CHANGELOG.md`, backend query benchmarks, and Git commits) rather than external third-party load certifications.
+
+<Callout variant="unmerged" title="Experimental / In Development / Unmerged Branch Note (Nov 2026)">
+  Two newer branches sit ahead of the tagged `master` (`v2.11.0`) release trunk on GitHub and are **not part of the shipped product**:
+  1. **`feature/super-admin-control-plane`** (`12` unmerged commits, November 5–10, 2026): Prototypes an isolated `/api/platform` Super Admin plane with standalone `admin/backend` and `admin/frontend`, path-scoped `platform_token` cookies, RFC 6238 TOTP MFA, hash-chained audit logs, fenced MongoDB leases, manual B2B GST invoicing rules, and an 879-line `financialSequenceAndPaiseStress.test.ts` harness. Although its branch `CHANGELOG.md` uses a `v3.0.0` header, there is **no `v3.0.0` Git tag or published GitHub Release**, and its security controls reflect unmerged branch implementation code rather than an independently audited release.
+  2. **`feature/launch-video`** (`9` unmerged commits, November 5–16, 2026): Contains Remotion and Hyperframes product launch video source assets (`video/`).
+</Callout>

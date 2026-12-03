@@ -7,7 +7,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-rule bg-surface mt-16">
+    <footer className="border-t border-rule bg-surface">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-14 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-start">
           {/* Identity */}
@@ -32,6 +32,11 @@ export function Footer() {
               <li>
                 <Link href="/work" className="text-ink-muted hover:text-ink transition-colors">
                   Selected Work
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog" className="text-ink-muted hover:text-ink transition-colors">
+                  Engineering Journal
                 </Link>
               </li>
               <li>
@@ -100,7 +105,7 @@ export function Footer() {
 
         <div className="pt-10 mt-10 border-t border-rule flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-ink-subtle">
           <p>© {currentYear} Subhankar Das.</p>
-          <ThemeToggle />
+          <ThemeToggle className="inline-flex" />
         </div>
       </div>
     </footer>

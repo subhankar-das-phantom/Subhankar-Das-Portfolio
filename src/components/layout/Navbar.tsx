@@ -3,21 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Download, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Menu, X } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { SocialIcon } from "@/components/ui/SocialIcon";
-import { useReducedMotion, useIsMobile } from "@/hooks/useOptimizedAnimation";
+import { useOptimizedAnimation } from "@/hooks/useOptimizedAnimation";
 
 export function Navbar() {
   const pathname = usePathname();
-  const isReduced = useReducedMotion();
-  const isMobile = useIsMobile();
+  const { isReduced, adaptiveSpring } = useOptimizedAnimation();
   const [openForPath, setOpenForPath] = useState<string | null>(null);
-  const [drawerMounted, setDrawerMounted] = useState(false);
-  const [drawerShown, setDrawerShown] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [homeSectionLabel, setHomeSectionLabel] = useState("Overview");
 
   const isOpen = openForPath === pathname;
 
@@ -26,33 +25,46 @@ export function Navbar() {
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Discrete IntersectionObserver on "/" for calm active section label
   useEffect(() => {
-    if (isOpen) {
-      const mountFrame = requestAnimationFrame(() => {
-        setDrawerMounted(true);
-        if (isReduced) {
-          setDrawerShown(true);
-        } else {
-          requestAnimationFrame(() => setDrawerShown(true));
+    if (pathname !== "/") return;
+
+    const sectionMap: { id: string; label: string }[] = [
+      { id: "hero", label: "Overview" },
+      { id: "archive", label: "Selected Work" },
+      { id: "more-work", label: "Project Index" },
+      { id: "bharat-case-study", label: "Bharat Enterprise" },
+      { id: "vca-case-study", label: "VCA Systems" },
+      { id: "capabilities", label: "Capabilities" },
+      { id: "academics", label: "About & Academics" },
+      { id: "contact", label: "Contact" },
+    ];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const found = sectionMap.find((s) => s.id === entry.target.id);
+            if (found) setHomeSectionLabel(found.label);
+          }
         }
-      });
-      return () => cancelAnimationFrame(mountFrame);
-    } else {
-      const hideFrame = requestAnimationFrame(() => setDrawerShown(false));
-      const delay = isReduced ? 0 : 220;
-      const timer = window.setTimeout(() => setDrawerMounted(false), delay);
-      return () => {
-        cancelAnimationFrame(hideFrame);
-        window.clearTimeout(timer);
-      };
+      },
+      { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
+    );
+
+    for (const s of sectionMap) {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
     }
-  }, [isOpen, isReduced]);
+
+    return () => observer.disconnect();
+  }, [pathname]);
 
   const closeMenu = useCallback((returnFocus = false) => {
     setOpenForPath(null);
@@ -66,7 +78,7 @@ export function Navbar() {
 
     const timer = window.setTimeout(() => {
       firstLinkRef.current?.focus();
-    }, 60);
+    }, 40);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -80,17 +92,14 @@ export function Navbar() {
           'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
         if (focusables.length === 0) return;
-
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        const headerEl = toggleButtonRef.current;
-
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
-          headerEl?.focus();
+          toggleButtonRef.current?.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
           e.preventDefault();
-          headerEl?.focus();
+          toggleButtonRef.current?.focus();
         }
       }
     };
@@ -104,9 +113,11 @@ export function Navbar() {
 
   const activeRouteLabel =
     pathname === "/"
-      ? "Overview"
+      ? homeSectionLabel
       : pathname.startsWith("/work")
       ? "Work"
+      : pathname.startsWith("/blog")
+      ? "Journal"
       : pathname.startsWith("/about")
       ? "About"
       : pathname.startsWith("/resume")
@@ -116,230 +127,191 @@ export function Navbar() {
       : "Index";
 
   return (
-    <>
-      <header className="sticky top-0 z-50 px-3 sm:px-6 pt-3 pb-2 pointer-events-none">
-        {/* Minimal Top Morphing Frosted-Glass Pill Bar */}
-        <div
-          className={`pointer-events-auto relative mx-auto transition-[max-width,border-radius,background-color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] border ${
-            isOpen
-              ? "max-w-[1360px] rounded-[6px] border-rule-strong bg-surface shadow-plate"
-              : isScrolled
-              ? "max-w-[780px] rounded-[6px] border-rule-strong bg-[var(--nav-glass)] backdrop-blur-md shadow-paper"
-              : "max-w-[820px] rounded-[6px] border-rule bg-[var(--nav-glass)] backdrop-blur-md"
-          }`}
-        >
-          <ScrollProgress />
-
-          <div className="h-14 px-4 sm:px-5 flex items-center justify-between gap-4">
-            {/* Left: Bare Identity + Current Location (Zero Decorative Dots) */}
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Link
-                href="/"
-                onClick={() => setOpenForPath(null)}
-                className="text-sm font-semibold tracking-[-0.025em] text-ink hover:text-brand transition-colors whitespace-nowrap"
+    <header
+      className={`sticky top-0 z-50 w-full border-b border-rule bg-[var(--nav-glass)] backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-[180ms] ${
+        isScrolled ? "shadow-paper" : "shadow-none"
+      }`}
+    >
+      <div
+        className={`max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 flex items-center justify-between gap-4 transition-[height] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isScrolled ? "h-13" : "h-16"
+        }`}
+      >
+        {/* Left: Editorial Wordmark + Quiet Animated Chapter Section Label */}
+        <div className="flex items-baseline gap-3 min-w-0">
+          <Link
+            href="/"
+            onClick={() => setOpenForPath(null)}
+            className="text-sm sm:text-base font-semibold tracking-[-0.025em] text-ink hover:text-brand transition-colors whitespace-nowrap"
+          >
+            {siteConfig.displayName}
+          </Link>
+          <span className="hidden sm:inline text-rule-strong select-none" aria-hidden="true">
+            /
+          </span>
+          <span className="hidden sm:inline-block overflow-hidden align-bottom">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={activeRouteLabel}
+                initial={isReduced ? false : { opacity: 0.2, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={isReduced ? undefined : { opacity: 0.2, y: -4 }}
+                transition={{ duration: isReduced ? 0.01 : 0.14, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-block font-mono text-xs text-ink-subtle truncate"
               >
-                {siteConfig.displayName}
-              </Link>
-              <span className="hidden sm:inline font-mono text-xs text-rule-strong select-none">
-                /
-              </span>
-              <span className="hidden sm:inline font-mono text-xs text-ink-subtle truncate">
                 {activeRouteLabel}
-              </span>
-            </div>
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        </div>
 
-            {/* Right: Focused Links + Theme + Morph Menu Trigger */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <Link
-                href="/work"
-                className={`hidden md:inline-flex items-center px-3 py-2 min-h-[40px] font-mono text-xs transition-colors whitespace-nowrap link-underline ${
-                  pathname.startsWith("/work")
-                    ? "text-ink font-semibold"
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                Work
-              </Link>
-              <Link
-                href="/resume"
-                className={`hidden md:inline-flex items-center px-3 py-2 min-h-[40px] font-mono text-xs transition-colors whitespace-nowrap link-underline ${
-                  pathname.startsWith("/resume")
-                    ? "text-ink font-semibold"
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                Resume
-              </Link>
-
-              <ThemeToggle className="hidden sm:inline-flex" />
-
-              {/* Morph Trigger */}
-              <button
-                ref={toggleButtonRef}
-                type="button"
-                onClick={() =>
-                  setOpenForPath((prev) => (prev === pathname ? null : pathname))
-                }
-                aria-expanded={isOpen}
-                aria-controls="site-nav-drawer"
-                aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-                className={`btn-tactile inline-flex items-center gap-2 h-10 px-3.5 rounded-[4px] border font-mono text-xs font-medium cursor-pointer whitespace-nowrap ${
-                  isOpen
-                    ? "bg-inverse text-inverse-fg border-inverse"
-                    : "bg-surface text-ink border-rule hover:border-rule-strong hover:bg-surface-muted"
-                }`}
-              >
-                <span>{isOpen ? "Close" : "Menu"}</span>
-                {isOpen ? (
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                ) : (
-                  <Menu className="w-3.5 h-3.5" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Morphing Directory Drawer Expanding Seamlessly Inside the Dock Container */}
-          {drawerMounted && (
-            <div
-              id="site-nav-drawer"
-              ref={drawerRef}
-              role="region"
-              aria-label="Site navigation index"
-              style={{ transformOrigin: "top right" }}
-              className={`border-t border-rule max-h-[calc(100vh-5.5rem)] overflow-y-auto transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                drawerShown
-                  ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                  : "opacity-0 -translate-y-2 scale-[0.988] pointer-events-none"
+        {/* Right: Restrained Primary Editorial Destinations + Accessible Resume + Theme */}
+        <nav aria-label="Primary navigation" className="flex items-center gap-1 md:gap-2 shrink-0">
+          {[
+            { label: "Home", href: "/", isActive: pathname === "/" },
+            { label: "Work", href: "/work", isActive: pathname.startsWith("/work") },
+            { label: "Journal", href: "/blog", isActive: pathname.startsWith("/blog") },
+            { label: "Engineering", href: "/#bharat-case-study", isActive: false, hideMd: true },
+            { label: "About", href: "/about", isActive: pathname.startsWith("/about") },
+            { label: "Contact", href: "/contact", isActive: pathname.startsWith("/contact") },
+          ].map((navItem) => (
+            <Link
+              key={navItem.href}
+              href={navItem.href}
+              className={`relative items-center px-2.5 py-2 min-h-[40px] text-xs font-medium transition-colors link-underline ${
+                navItem.hideMd ? "hidden lg:inline-flex" : "hidden md:inline-flex"
+              } ${
+                navItem.isActive ? "text-ink font-semibold" : "text-ink-muted hover:text-ink"
               }`}
             >
-              <div className="px-5 sm:px-8 lg:px-10 py-7 lg:py-9">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                  {/* Directory Links */}
-                  <nav aria-label="Primary navigation" className="lg:col-span-8">
-                    <ul className="divide-y divide-rule border-b border-rule">
-                      {siteConfig.navigation.map((item, idx) => {
-                        const isActive =
-                          item.href === "/"
-                            ? pathname === "/"
-                            : item.href.startsWith("/#")
-                            ? false
-                            : pathname.startsWith(item.href);
-                        const staggerDelay =
-                          drawerShown && !isReduced && !isMobile ? `${idx * 24}ms` : "0ms";
+              <span>{navItem.label}</span>
+              {navItem.isActive && (
+                <motion.span
+                  layoutId="desktop-nav-underline"
+                  transition={isReduced ? { duration: 0.01 } : adaptiveSpring}
+                  className="absolute left-2.5 right-2.5 bottom-1.5 h-[1.5px] bg-brand rounded-full pointer-events-none"
+                  aria-hidden="true"
+                />
+              )}
+            </Link>
+          ))}
+          <Link
+            href="/resume"
+            className={`hidden sm:inline-flex items-center px-3 py-1.5 min-h-[36px] text-xs font-mono border rounded-[3px] transition-colors ${
+              pathname.startsWith("/resume")
+                ? "border-brand text-brand font-semibold bg-brand-soft/40"
+                : "border-rule text-ink-muted hover:border-rule-strong hover:text-ink"
+            }`}
+          >
+            Resume
+          </Link>
 
-                        return (
-                          <li
-                            key={item.href}
-                            style={{ transitionDelay: staggerDelay }}
-                            className={`transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                              drawerShown
-                                ? "opacity-100 translate-y-0"
-                                : "opacity-0 translate-y-1.5"
-                            }`}
-                          >
-                            <Link
-                              ref={idx === 0 ? firstLinkRef : undefined}
-                              href={item.href}
-                              onClick={() => closeMenu(false)}
-                              className="group flex items-baseline justify-between gap-4 py-3.5 transition-colors hover:text-brand min-h-[44px]"
-                            >
-                              <div className="flex items-baseline gap-4 min-w-0">
-                                <span
-                                  className={`text-xl sm:text-2xl font-medium tracking-[-0.02em] ${
-                                    isActive ? "text-brand" : "text-ink group-hover:text-brand"
-                                  }`}
-                                >
-                                  {item.label}
-                                </span>
-                                <span className="hidden md:inline text-xs text-ink-muted truncate">
-                                  {item.description}
-                                </span>
-                              </div>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </nav>
+          <ThemeToggle className="hidden sm:inline-flex ml-1" />
 
-                  {/* Coordinates & Quick Actions */}
-                  <div className="lg:col-span-4 space-y-5 lg:border-l lg:border-rule lg:pl-8">
-                    <div className="space-y-1.5">
-                      <p className="text-sm text-ink leading-relaxed">
-                        {siteConfig.status}
-                      </p>
-                      <p className="font-mono text-xs text-ink-muted">
-                        {siteConfig.location}, {siteConfig.country}
-                      </p>
-                    </div>
+          {/* Mobile / Tablet Compact Trigger */}
+          <button
+            ref={toggleButtonRef}
+            type="button"
+            onClick={() =>
+              setOpenForPath((prev) => (prev === pathname ? null : pathname))
+            }
+            aria-expanded={isOpen}
+            aria-controls="site-nav-drawer"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="md:hidden btn-tactile inline-flex items-center gap-2 min-h-[44px] px-3 text-xs font-mono font-medium text-ink border border-rule rounded-[3px] bg-surface hover:border-rule-strong cursor-pointer"
+          >
+            <span>{isOpen ? "Close" : "Menu"}</span>
+            {isOpen ? (
+              <X className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Menu className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+        </nav>
+      </div>
 
-                    <div className="space-y-3 pt-4 border-t border-rule">
-                      <div className="flex flex-wrap gap-2.5">
-                        <a
-                          href={siteConfig.links.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-tactile inline-flex items-center gap-2 px-3 py-2 text-xs font-mono text-ink bg-canvas border border-rule rounded-[4px] hover:border-rule-strong min-h-[44px]"
-                        >
-                          <SocialIcon brand="github" size={15} />
-                          <span>GitHub</span>
-                        </a>
-                        <a
-                          href={siteConfig.links.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-tactile inline-flex items-center gap-2 px-3 py-2 text-xs font-mono text-ink bg-canvas border border-rule rounded-[4px] hover:border-rule-strong min-h-[44px]"
-                        >
-                          <SocialIcon brand="linkedin" size={15} />
-                          <span>LinkedIn</span>
-                        </a>
-                        <a
-                          href={siteConfig.links.resume}
-                          download="Subhankar-Das-Resume.pdf"
-                          className="btn-tactile inline-flex items-center gap-2 px-3 py-2 text-xs font-mono text-inverse-fg bg-brand hover:bg-brand-hover rounded-[4px] min-h-[44px]"
-                        >
-                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Resume PDF</span>
-                        </a>
-                      </div>
+      {/* Scroll indicator rule along masthead edge */}
+      <ScrollProgress />
 
-                      <div className="pt-1">
-                        <a
-                          href={`mailto:${siteConfig.email}`}
-                          className="font-mono text-xs text-brand link-underline py-1"
-                        >
-                          {siteConfig.email}
-                        </a>
-                      </div>
+      {/* Mobile Compact Slide-Down Sheet (Zero Full-Screen Obscuring Bloat) */}
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            id="site-nav-drawer"
+            ref={drawerRef}
+            role="region"
+            aria-label="Mobile navigation drawer"
+            initial={isReduced ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={isReduced ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: isReduced ? 0.01 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden border-t border-rule bg-canvas px-5 py-6 space-y-6 max-h-[calc(100vh-4rem)] overflow-y-auto shadow-paper"
+          >
+            <ul className="divide-y divide-rule border-y border-rule">
+              {[
+                { label: "Home", href: "/" },
+                { label: "Selected Work", href: "/work" },
+                { label: "Engineering Journal", href: "/blog" },
+                { label: "Engineering Studies", href: "/#bharat-case-study" },
+                { label: "About & Academics", href: "/about" },
+                { label: "Resume / CV", href: "/resume" },
+                { label: "Contact", href: "/contact" },
+              ].map((item, idx) => (
+                <motion.li
+                  key={item.href}
+                  initial={isReduced ? false : { opacity: 0.7, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: isReduced ? 0.01 : 0.18,
+                    delay: isReduced ? 0 : idx * 0.025,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <Link
+                    ref={idx === 0 ? firstLinkRef : undefined}
+                    href={item.href}
+                    onClick={() => closeMenu(false)}
+                    className="flex items-center justify-between py-3.5 text-base font-medium text-ink hover:text-brand active:text-brand min-h-[44px]"
+                  >
+                    <span>{item.label}</span>
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
 
-                      <div className="sm:hidden pt-3 border-t border-rule flex items-center justify-between">
-                        <span className="font-mono text-xs text-ink-subtle">
-                          Appearance
-                        </span>
-                        <ThemeToggle />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-4 font-mono text-xs">
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className="inline-flex items-center gap-1.5 text-brand font-medium py-1.5 min-h-[40px]"
+                >
+                  <SocialIcon brand="email" size={14} />
+                  <span>Email</span>
+                </a>
+                <a
+                  href={siteConfig.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-ink-muted py-1.5 min-h-[40px]"
+                >
+                  <SocialIcon brand="github" size={14} />
+                  <span>GitHub</span>
+                </a>
+                <a
+                  href={siteConfig.links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-ink-muted py-1.5 min-h-[40px]"
+                >
+                  <SocialIcon brand="linkedin" size={14} />
+                  <span>LinkedIn</span>
+                </a>
               </div>
+              <ThemeToggle className="inline-flex" />
             </div>
-          )}
-        </div>
-      </header>
-
-      {/* Scrim when morphed menu is expanded */}
-      {drawerMounted && (
-        <div
-          onClick={() => closeMenu(false)}
-          className={`fixed inset-0 z-40 bg-black/20 backdrop-blur-[1px] transition-opacity duration-[180ms] ${
-            drawerShown
-              ? "opacity-100 pointer-events-auto"
-              : "opacity-0 pointer-events-none"
-          }`}
-          aria-hidden="true"
-        />
-      )}
-    </>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }

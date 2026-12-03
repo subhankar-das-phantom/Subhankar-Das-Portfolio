@@ -1,0 +1,21 @@
+export const metadata = {
+  slug: "vca-com-sta-and-chrome-bridge",
+  order: "07",
+  title: "Isolating Win32 UI Automation on a COM STA Thread and Bridging Chrome via Named Pipes",
+  excerpt:
+    "Draft engineering outline covering VCA's SyncSender(16) COM STA worker, UIPI checks, shallow Chrome CDP depth bounds, and Windows Named Pipe framing.",
+  publishedAt: "2026-12-03",
+  category: "Engineering",
+  tags: ["VCA", "Rust", "Win32 UIA", "COM STA", "Chrome MV3"],
+  project: "VCA — Voice Controlled Actions",
+  projectSlug: "vca",
+  repoUrl: "https://github.com/subhankar-das-phantom/VCA",
+  status: "draft",
+  evidenceAnchors: [
+    "src/automation/windows/uia.rs (2,740 lines)",
+    "src/browser/ & src/native_messaging/host.rs",
+    "Commits 60a2fea, b50149a, 7f6aaee",
+  ],
+};
+
+Draft outline — held from public `/blog` launch pending full deep-dive authoring and review.

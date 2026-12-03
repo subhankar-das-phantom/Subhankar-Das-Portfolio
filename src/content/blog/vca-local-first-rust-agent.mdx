@@ -1,0 +1,145 @@
+export const metadata = {
+  slug: "vca-local-first-rust-agent",
+  order: "03",
+  title:
+    "Architecting VCA: A Local-First Voice Automation Agent in Pure Rust (Cargo v0.1.0)",
+  excerpt:
+    "Designing an offline-capable Windows 11 voice agent around a Ryzen 5 4600G + 16 GB shared DDR4 ceiling using WASAPI capture, ONNX INT8 STT, deterministic Rust parsing, SafetyPolicy, COM STA UIA, Chrome Named Pipes, and pure Win32 GDI.",
+  publishedAt: "2026-12-01",
+  category: "Build Journal",
+  tags: [
+    "VCA",
+    "Rust",
+    "ONNX Runtime",
+    "Win32 UIA",
+    "Systems Architecture",
+  ],
+  project: "VCA — Voice Controlled Actions",
+  projectSlug: "vca",
+  repoUrl: "https://github.com/subhankar-das-phantom/VCA",
+  status: "published",
+  diagramId: "vca-pipeline",
+  evidenceAnchors: [
+    "Cargo.toml version 0.1.0 (Edition 2024 · 0 Git tags)",
+    "414 passed, 0 failed, 10 ignored (cargo test -j 2)",
+    "docs/PERFORMANCE.md & docs/RELEASE_CHECKLIST.md",
+  ],
+};
+
+Running a local voice assistant on a discrete NVIDIA GPU workstation with 32–64 GB of RAM is forgiving. Building one for a CPU-first **Windows 11 desktop (`Ryzen 5 4600G`, Radeon Vega integrated graphics sharing `16 GB` DDR4 RAM)** forces a different architecture: every megabyte of memory, every blocking OS thread, and every unnecessary Electron shell or LLM call directly stalls the desktop you are trying to control.
+
+**VCA (`Voice Controlled Actions`)** was engineered in pure Rust (`Cargo.toml` package version `0.1.0`, Edition `2024`, MSRV `1.88`; zero Git tags or published releases yet) across Phases 0–8 between November 29 and December 2, 2026 to explore how fast and safely a local Windows agent can operate under tight hardware budgets.
+
+<ArchitectureDiagram id="vca-pipeline" />
+
+## 1. Audio Capture & Offline ONNX Speech Pipeline
+
+Rather than shelling out to Python speech servers, the audio path stays inside compiled native threads:
+
+- **Audio & Resampling:** `cpal` captures 48 kHz WASAPI microphone input into a pre-allocated ring buffer; pure-Rust FFT resampling (`rubato`) converts buffers to 16 kHz mono frames; Silero VAD v4 gates silence before inference runs.
+- **ONNX INT8 Models:** Integrates quantized **Moonshine** (`Tiny` / `Base`) and **NVIDIA Parakeet TDT 0.6B v3 INT8** (`7675e2b`, December 2, 2026) with SHA-256 checksum verification of model files on startup.
+- **Push-to-Talk Reliability:** A global low-level `WH_KEYBOARD_LL` hook tracks push-to-talk key release immediately without holding locks inside OS hook callbacks, paired with a `40 ms` watchdog preventing stuck recording states.
+
+## 2. Why UI Work Cannot Share the Hot Thread (COM STA & `SyncSender(16)`)
+
+Two Windows realities dictate VCA's execution design:
+
+1. **UI Automation requires a Single-Threaded Apartment (STA) COM thread** (`src/automation/windows/uia.rs`, `2,740` lines).
+2. **Real application accessibility trees can stall.** Scanning Chromium or Electron UIA hierarchies often takes dozens of milliseconds or hangs when tabs are busy.
+
+If intent dispatch and desktop inspection ran on the audio/orchestrator thread, a slow Electron window would freeze simple `"open Notepad"` commands. VCA isolates COM STA behind a dedicated worker receiving jobs over a bounded `SyncSender(16)` channel with strict cancellation/timeout boundaries, foreground sanity checks (`GetForegroundWindow` + UIPI privilege-elevation boundary verification), and UTF-16 `SendInput` pacing (`2 ms` intervals for responsive WinUI 3 Notepad input).
+
+## 3. Chrome MV3 Bridge Over Windows Named Pipes
+
+Automating Chromium solely via `SendInput` keystrokes or full DevTools scripts is fragile. Starting in Phase 5–6 (`2026-11-30 – 2026-12-02`), VCA paired loopback CDP discovery (shallow `DOM.getDocument(depth: 2)` + `describeNode`, fixing excessive full-tree serialization in `b50149a`) with a custom **Chrome MV3 Native Messaging bridge** communicating over Windows Named Pipe `\\.\pipe\vca-chrome-bridge`:
+
+- Resolved Native Messaging payloads exceeding 1 MiB using clean framing (`60a2fea`).
+- Reused active target tabs cleanly rather than spawning duplicate ChatGPT windows (`10.1 ms` measured live ChatGPT same-chat reuse check).
+- Enforced hard safety boundaries inside both automation hosts: explicit rejection of `Runtime.evaluate` arbitrary JavaScript execution and strict blocking inside Incognito windows (`7f6aaee`).
+
+## 4. `SafetyPolicy` and Prompt Injection Quarantine (`src/safety/policy.rs`)
+
+Any agent reading browser DOM nodes or UIA labels touches attacker-controlled or messy external strings. VCA treats all external UI/DOM strings as untrusted input wrapped inside a `QuarantinedText` abstraction (`src/safety/policy.rs`), never letting external text convert directly into executable intents:
+
+```rust
+// file: src/safety/policy.rs
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UntrustedSource {
+    WebPage,
+    SearchSnippet,
+    BrowserDom,
+    AccessibilityLabel,
+    Clipboard,
+    ExternalFile,
+    Other,
+}
+
+/// Quarantined external text with escaped delimiters and explicit untrusted provenance.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QuarantinedText {
+    source: UntrustedSource,
+    wrapped: String,
+    escaped_body: String,
+    injection_signals: Vec<String>,
+}
+
+impl QuarantinedText {
+    /// Always rejects passing quarantined data into command/action execution.
+    pub fn reject_for_command_execution(&self) -> SafetyVerdict {
+        // ...returns SafetyVerdict::Blocked when external data attempts command dispatch
+```
+
+High-risk commands (process kill, destructive filesystem or privileged operations) pass through `SafetyPolicy` confirmation gates rather than executing silently from spoken/misheard text.
+
+## 5. Pure Win32 GDI Shell & Transparent Benchmarks
+
+Because running an Electron or WebView2 React shell alongside ONNX Runtime and optional local models (Llama/Ollama) wastes shared DDR4/VRAM, Phase 7–8 (`f018675 – 5c82e79`) extracted a lightweight pure **Win32 BitBlt/GDI desktop interface** (`src/ui/win32_gui.rs`) and packaged an interactive `vca_setup.exe` installer.
+
+When measuring VCA, `docs/PERFORMANCE.md` strictly separates release benchmarks, debug speech runs, mocked loopback contracts, live Windows 11 hardware execution, and optional Stage 06 LLM fallback latency:
+
+<BenchmarkTable
+  caption="VCA Stage Measurements Explicitly Separated by Harness & Hardware Condition"
+  measurementContext="Cargo --release & Live Windows 11 (Ryzen 5 4600G)"
+  headers={["Stage / Workload", "Measurement Environment", "Measured Latency / Throughput", "Resource / Scope Note"]}
+  rows={[
+    {
+      metric: "Deterministic intent parse (n = 24)",
+      beforeOrBaseline: "vca bench (--release)",
+      afterOrMeasured: "0.0075 ms p50",
+      delta: "Reference res: 0.0142 ms",
+      notes: "Pure-Rust parser (parser.rs, 3,919 lines); known patterns & aliases only",
+    },
+    {
+      metric: "Silero VAD + Moonshine Base INT8 (~3s audio)",
+      beforeOrBaseline: "vca speech-bench (--release, 4 CPU threads)",
+      afterOrMeasured: "144.17 ms p50 (rtf 0.044)",
+      delta: "171.12 MB RSS",
+      notes: "~1s release p50: 63.20 ms (Debug build measured separately at 63.97 / 148.40 ms)",
+    },
+    {
+      metric: "Live desktop launch (Notepad ShellExecuteExW)",
+      beforeOrBaseline: "Live Windows 11 hardware (vca bench --live)",
+      afterOrMeasured: "24.551 ms p50",
+      delta: "Live STA discovery: 93.44 ms",
+      notes: "vca-uia-sta COM STA inspection on live Notepad process",
+    },
+    {
+      metric: "Loopback CDP contract harness (n = 49)",
+      beforeOrBaseline: "Mocked WS harness (loopback)",
+      afterOrMeasured: "0.080 ms p50",
+      delta: "Mocked UIA: 0.0042 ms",
+      notes: "Synthetic harness timings — never mixed with live desktop metrics",
+    },
+    {
+      metric: "Stage 06 optional reasoning (52 live queries)",
+      beforeOrBaseline: "llama-server Qwen3-4B (CPU)",
+      afterOrMeasured: "Ollama iGPU q35-2b: 26.3 tok/s",
+      delta: "1,786.8 ms vs 4,037.2 ms CPU",
+      notes: "Invoked only on unresolved utterances skipping deterministic routing",
+    },
+  ]}
+/>
+
+## Verification Gate (`docs/RELEASE_CHECKLIST.md`)
+
+Prior to calling `0.1.0` feature-complete for local evaluation, VCA's test suite recorded **`414` passed, `0` failed, `10` ignored** under `cargo test -j 2` (hardware/interactive desktop cases explicitly separated cleanly via `#[ignore]`) with **`0` Clippy warnings**.

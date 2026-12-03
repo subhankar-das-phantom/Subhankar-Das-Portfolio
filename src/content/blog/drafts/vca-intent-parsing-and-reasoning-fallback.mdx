@@ -1,0 +1,20 @@
+export const metadata = {
+  slug: "vca-intent-parsing-and-reasoning-fallback",
+  order: "08",
+  title: "Deterministic Intent Routing and Optional Local LLM Fallback in VCA",
+  excerpt:
+    "Draft engineering outline separating Stage 04/05 deterministic command & reference parsing latency (0.0075 ms warm p50) from Stage 06 optional reasoning fallback on unresolved queries.",
+  publishedAt: "2026-12-03",
+  category: "Experiments",
+  tags: ["VCA", "Rust", "Intent Routing", "Ollama", "llama-server"],
+  project: "VCA — Voice Controlled Actions",
+  projectSlug: "vca",
+  repoUrl: "https://github.com/subhankar-das-phantom/VCA",
+  status: "draft",
+  evidenceAnchors: [
+    "src/intent/parser.rs (3,919 lines)",
+    "docs/PERFORMANCE.md (Stage 04/05 deterministic vs Stage 06 reasoning)",
+  ],
+};
+
+Draft outline — intentionally separates Stage 04/05 deterministic parsing from Stage 06 optional reasoning telemetry cleanly (avoiding apples-to-oranges throughput vs command-parse speed comparisons). Held pending full expansion and review.
