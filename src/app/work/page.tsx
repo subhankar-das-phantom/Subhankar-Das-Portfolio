@@ -1,13 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { allProjects, bharatEnterprise, vca } from "@/data/projects";
+import { ProjectCoverMotif } from "@/components/projects/ProjectCoverMotif";
 import { ProjectTechStrip } from "@/components/projects/ProjectTechStrip";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Selected Work & Systems",
   description:
-    "Five software systems spanning a pharmaceutical billing SaaS, a native Rust Windows automation agent, an organization contribution ledger, a personal finance tracker, and an academic event platform.",
+    "Six audited software systems spanning a pharmaceutical billing SaaS, a native Rust Windows automation agent, an append-only TypeScript inventory ledger, an organization contribution platform, a personal finance tracker, and an academic event platform.",
 };
 
 export default function WorkPage() {
@@ -24,17 +24,17 @@ export default function WorkPage() {
             Selected Work
           </h1>
           <p className="text-base sm:text-lg text-ink-muted max-w-3xl leading-relaxed">
-            Five software systems spanning a pharmaceutical billing SaaS, a native Rust Windows automation agent, an organization contribution ledger, a personal finance tracker, and an academic event platform.
+            Six audited software systems spanning a multi-tenant operational SaaS, a native Rust Windows desktop agent, an immutable TypeScript inventory ledger (25 Vitest integration specs), an organization contribution ledger, a personal finance tracker, and an academic event platform.
           </p>
         </header>
 
-        {/* Flagship Pillar 01: Bharat Enterprise */}
+        {/* Flagship Pillar 01: Bharat Enterprise (Engineering Blueprint Composition — Zero UI Screenshots) */}
         <article className="border-b border-rule pb-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-6 space-y-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-subtle">
                 <span className="text-brand font-semibold">
-                  {bharatEnterprise.categoryLabel}
+                  {bharatEnterprise.volumeMeta.volume} · {bharatEnterprise.categoryLabel}
                 </span>
                 <span>{bharatEnterprise.timeline}</span>
               </div>
@@ -109,24 +109,12 @@ export default function WorkPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <Link
-                href="/work/bharat-enterprise"
-                className="block rounded-[6px] overflow-hidden border border-rule-strong shadow-plate image-window plate-sheen"
-              >
-                <Image
-                  src={bharatEnterprise.screenshots![0].src}
-                  alt={bharatEnterprise.screenshots![0].alt}
-                  width={2880}
-                  height={1800}
-                  priority
-                  className="w-full h-auto object-cover"
-                  sizes="(max-width: 1024px) 100vw, 620px"
-                />
-              </Link>
-              <p className="mt-3 font-mono text-xs text-ink-subtle">
-                Bharat Enterprise — Executive Dashboard
-              </p>
+            <div className="lg:col-span-6 space-y-4">
+              <ProjectCoverMotif motif={bharatEnterprise.volumeMeta.motif} expanded />
+              <div className="border-t border-rule pt-3 font-mono text-xs text-ink-muted flex flex-wrap items-center justify-between gap-2">
+                <span>Multi-tenant isolation · httpOnly cookies · FIFO batches</span>
+                <span className="text-brand">{bharatEnterprise.volumeMeta.keyInvariant}</span>
+              </div>
             </div>
           </div>
         </article>

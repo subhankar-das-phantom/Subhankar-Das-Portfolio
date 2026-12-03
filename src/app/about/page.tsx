@@ -49,6 +49,14 @@ export default function AboutPage() {
     },
     {
       index: "05",
+      label: "Full-Stack TypeScript Engineering",
+      timeline: "Oct 2026",
+      title: "Shop Inventory Ledger",
+      href: "/work/shop-inventory-ledger",
+      body: "Formalized the immutable StockMovement accounting paradigm in a strict TypeScript monorepo—proving sum(IN) - sum(OUT) ledger parity, conditional atomic $gte decrements against concurrency races (409 Insufficient Stock), HTTP Idempotency-Key deduplication, OWASP CSV formula escaping, and GitHub Actions CI across 25 Vitest integration specs.",
+    },
+    {
+      index: "06",
       label: "Native Systems Engineering · AI Agents & Applied ML",
       timeline: "Nov 2026 – Dec 2026",
       title: "VCA — Voice Controlled Actions",

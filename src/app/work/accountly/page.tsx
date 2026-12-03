@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { accountly } from "@/data/projects";
+import { ProjectCoverMotif } from "@/components/projects/ProjectCoverMotif";
 import { ProjectTechStrip } from "@/components/projects/ProjectTechStrip";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Accountly — Engineering Case Study",
   description:
-    "Financial transparency and contribution platform built from a real college event use case with organization workspaces, privacy controls, audit logs, and public dashboards.",
+    "Financial transparency and contribution platform built from a college event use case with organization workspaces, privacy controls, audit logs, and public dashboards.",
 };
 
 export default function AccountlyCaseStudy() {
@@ -17,7 +18,7 @@ export default function AccountlyCaseStudy() {
         <div>
           <Link
             href="/work"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-brand transition-colors min-h-[36px]"
+            className="link-underline inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-brand min-h-[36px]"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Selected Work</span>
@@ -25,27 +26,27 @@ export default function AccountlyCaseStudy() {
         </div>
 
         <header className="space-y-5 border-b border-rule pb-8">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
-            <span className="text-accent font-semibold uppercase tracking-[0.12em]">
-              Case Study
-            </span>
-            <span className="text-rule-strong"> / </span>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-ink-subtle">
+            <span className="text-brand font-semibold">{accountly.volumeMeta.volume}</span>
+            <span>·</span>
             <span className="text-brand font-medium">{accountly.categoryLabel}</span>
-            <span className="text-rule-strong"> / </span>
-            <span className="text-ink-subtle">{accountly.timeline}</span>
+            <span>·</span>
+            <span>{accountly.timeline}</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.035em] text-ink">
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-ink">
             {accountly.title}
           </h1>
 
-          <p className="font-serif text-xl sm:text-2xl text-brand">
+          <p className="text-xl sm:text-2xl text-brand font-medium tracking-[-0.015em]">
             {accountly.headline}
           </p>
 
           <p className="text-base text-ink-muted leading-relaxed max-w-2xl">
             {accountly.summary} {accountly.description}
           </p>
+
+          <ProjectCoverMotif motif={accountly.volumeMeta.motif} expanded />
 
           <ProjectTechStrip
             technologies={[
@@ -73,7 +74,7 @@ export default function AccountlyCaseStudy() {
               className="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 bg-surface hover:bg-surface-muted text-ink border border-rule-strong rounded-[4px] font-medium min-h-[42px]"
             >
               <span>View GitHub</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
             </a>
           </div>
         </header>

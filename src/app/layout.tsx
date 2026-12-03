@@ -3,6 +3,7 @@ import { Geist, Newsreader, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { RouteScrollReset } from "@/components/layout/RouteScrollReset";
 import { defaultMetadata, generatePersonJsonLd, generateWebSiteJsonLd } from "@/lib/metadata";
 
 const geistSans = Geist({
@@ -35,6 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${geistSans.variable} ${newsreaderSerif.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
@@ -71,6 +73,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <RouteScrollReset />
         <Navbar />
         <main id="main-content" className="flex-1">
           {children}

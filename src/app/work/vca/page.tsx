@@ -153,19 +153,19 @@ const PIPELINE_TEN_STAGES = [
 
 const RISK_MATRIX = [
   {
-    tier: "Safe · Auto-Execute",
+    tier: "Safe — Auto-Execute",
     tone: "text-success",
     examples:
       "OpenApplication, FocusApplication, SearchWeb, NavigateBrowser, TypeText (verified target), SubmitPrompt (explicit instruction), Enter/ExitDictation, CancelTask",
   },
   {
-    tier: "Confirm · Workflow Modal",
+    tier: "Confirm — Workflow Modal",
     tone: "text-brand",
     examples:
       "Delete non-project files, OverwriteFile, ExternalPurchaseOrSend, CloseApplication (when enabled) — strictly bound to (workflow_id, generation)",
   },
   {
-    tier: "Blocked · Hard Rejected",
+    tier: "Blocked — Hard Rejected",
     tone: "text-danger",
     examples:
       "Arbitrary cmd.exe shell commands, DeletePath inside registered project folders, security/UAC tampering, Runtime.evaluate arbitrary CDP JavaScript",
@@ -203,20 +203,20 @@ export default function VcaCaseStudy() {
         {/* Header */}
         <header className="space-y-6 border-b border-rule pb-10">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
-            <span className="text-accent font-semibold uppercase tracking-[0.12em]">
+            <span className="text-ink-subtle font-medium">
               Case Study
             </span>
-            <span className="text-rule-strong"> / </span>
+            <span className="text-rule-strong">/</span>
             <span className="text-brand font-medium">{vca.categoryLabel}</span>
             {vca.secondaryDiscipline && (
               <>
-                <span className="text-rule-strong"> · </span>
+                <span className="text-rule-strong">/</span>
                 <span className="text-ink-muted font-medium">
                   {vca.secondaryDiscipline}
                 </span>
               </>
             )}
-            <span className="text-rule-strong"> / </span>
+            <span className="text-rule-strong">/</span>
             <span className="text-ink-subtle">{vca.timeline}</span>
           </div>
 

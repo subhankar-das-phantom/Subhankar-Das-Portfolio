@@ -1,109 +1,128 @@
 import Link from "next/link";
+import { FileText, Mail } from "lucide-react";
 import { siteConfig } from "@/data/site";
-import { FileText } from "lucide-react";
-import { MotionTap } from "@/components/motion/MotionReveal";
+import {
+  MotionReveal,
+  MotionStaggerGroup,
+  MotionStaggerItem,
+  MotionTap,
+} from "@/components/motion/MotionReveal";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
 
 export function HiringCTASection() {
   return (
-    <section className="py-20 sm:py-28 bg-surface">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Closing Statement */}
-          <div className="lg:col-span-8 space-y-6">
-            <h2 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.038em] leading-[1.02] text-ink">
-              Let&apos;s build software that matters.
-            </h2>
+    <section
+      id="contact"
+      className="relative overflow-hidden theme-charcoal material-colophon-closing py-24 sm:py-32 border-t border-rule text-[#ECEAE2]"
+    >
+      {/* Subtle overhead grazing studio key-rim accent */}
+      <div
+        aria-hidden="true"
+        className="closing-key-rim pointer-events-none absolute -top-24 right-[-10%] w-[520px] h-[360px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(222, 138, 94, 0.14), rgba(222, 138, 94, 0.03) 60%, transparent 100%)",
+        }}
+      />
+      <div className="relative max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14">
+        <MotionReveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+            {/* Closing Editorial Typography & Separated Actions */}
+            <div className="lg:col-span-8 space-y-7">
+              <h2 className="text-4xl sm:text-5xl lg:text-7xl font-semibold tracking-[-0.042em] leading-[0.98] text-[#ECEAE2]">
+                Let&apos;s build something meaningful.
+              </h2>
 
-            <div className="space-y-3 text-base sm:text-lg text-ink-muted leading-relaxed max-w-2xl">
-              <p>
-                Open to software engineering internships and junior full-stack roles contributing across frontend interfaces, backend APIs, data consistency, and systems tooling.
+              <p className="text-base sm:text-xl text-[#AFB4BC] leading-relaxed max-w-2xl">
+                I&apos;m open to software development internships and junior engineering roles where I can contribute across frontend, backend, databases and product engineering.
               </p>
-              <p>
-                Interested in teams where engineers own production outcomes and iterate closely with users.
-              </p>
+
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
+                {/* Primary Action 1: Direct mailto link (Strictly Separated From Copy) */}
+                <MotionTap className="w-full sm:w-auto">
+                  <a
+                    href={`mailto:${siteConfig.email}`}
+                    className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-brand hover:bg-brand-hover text-[#202326] rounded-[4px] min-h-[46px]"
+                  >
+                    <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Email ({siteConfig.email})</span>
+                  </a>
+                </MotionTap>
+
+                {/* Primary Action 2: Dedicated Clipboard Copy with Pulse */}
+                <CopyEmailButton email={siteConfig.email} />
+
+                {/* Primary Action 3: View Resume */}
+                <MotionTap className="w-full sm:w-auto">
+                  <Link
+                    href="/resume"
+                    className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-medium bg-[#272B2F] hover:bg-[#2F3439] text-[#ECEAE2] border border-[#4A5159] rounded-[4px] min-h-[46px]"
+                  >
+                    <FileText className="w-4 h-4" aria-hidden="true" />
+                    <span>View Resume</span>
+                  </Link>
+                </MotionTap>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <MotionTap>
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  className="btn-tactile inline-flex items-center gap-2 px-5 py-3 text-xs font-mono font-medium bg-brand hover:bg-brand-hover text-inverse-fg rounded-[4px] min-h-[44px]"
-                >
-                  <SocialIcon brand="email" size={15} />
-                  <span>{siteConfig.email}</span>
-                </a>
-              </MotionTap>
-
-              <CopyEmailButton email={siteConfig.email} />
-
-              <MotionTap>
-                <Link
-                  href="/resume"
-                  className="btn-tactile inline-flex items-center gap-2 px-5 py-3 text-xs font-mono font-medium bg-canvas hover:bg-surface-muted text-ink border border-rule-strong rounded-[4px] min-h-[44px]"
-                >
-                  <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>View Resume</span>
-                </Link>
-              </MotionTap>
+            {/* Calm Direct Channels */}
+            <div className="lg:col-span-4 lg:border-l lg:border-[#363B41] lg:pl-10 space-y-4">
+              <div className="text-xs font-mono text-[#AFB4BC] font-medium">
+                Direct Channels
+              </div>
+              <MotionStaggerGroup staggerDelay={0.055}>
+                <ul className="divide-y divide-[#363B41] border-y border-[#363B41] text-sm">
+                  <MotionStaggerItem yOffset={6}>
+                    <li>
+                      <a
+                        href={siteConfig.links.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between py-3.5 text-[#ECEAE2] hover:text-brand transition-colors min-h-[44px]"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <SocialIcon brand="github" size={16} />
+                          <span>GitHub</span>
+                        </span>
+                        <span className="font-mono text-xs text-[#AFB4BC]">
+                          subhankar-das-phantom
+                        </span>
+                      </a>
+                    </li>
+                  </MotionStaggerItem>
+                  <MotionStaggerItem yOffset={6}>
+                    <li>
+                      <a
+                        href={siteConfig.links.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between py-3.5 text-[#ECEAE2] hover:text-brand transition-colors min-h-[44px]"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <SocialIcon brand="linkedin" size={16} />
+                          <span>LinkedIn</span>
+                        </span>
+                        <span className="font-mono text-xs text-[#AFB4BC]">Profile</span>
+                      </a>
+                    </li>
+                  </MotionStaggerItem>
+                  <MotionStaggerItem yOffset={6}>
+                    <li>
+                      <Link
+                        href="/contact"
+                        className="flex items-center justify-between py-3.5 text-brand font-medium hover:underline min-h-[44px]"
+                      >
+                        <span>Dedicated contact page</span>
+                        <span className="font-mono text-xs">/contact</span>
+                      </Link>
+                    </li>
+                  </MotionStaggerItem>
+                </ul>
+              </MotionStaggerGroup>
             </div>
           </div>
-
-          {/* Direct Channels */}
-          <div className="lg:col-span-4 lg:border-l lg:border-rule lg:pl-10 space-y-4">
-            <div className="font-mono text-xs font-semibold text-ink">
-              Direct Channels
-            </div>
-            <ul className="divide-y divide-rule border-y border-rule font-mono text-xs">
-              <li>
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  className="flex items-center justify-between py-3.5 text-ink hover:text-brand transition-colors min-h-[44px]"
-                >
-                  <span className="inline-flex items-center gap-2.5">
-                    <SocialIcon brand="email" size={15} />
-                    <span>{siteConfig.email}</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={siteConfig.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between py-3.5 text-ink hover:text-brand transition-colors min-h-[44px]"
-                >
-                  <span className="inline-flex items-center gap-2.5">
-                    <SocialIcon brand="linkedin" size={15} />
-                    <span>LinkedIn</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={siteConfig.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between py-3.5 text-ink hover:text-brand transition-colors min-h-[44px]"
-                >
-                  <span className="inline-flex items-center gap-2.5">
-                    <SocialIcon brand="github" size={15} />
-                    <span>GitHub</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="flex items-center justify-between py-3.5 text-brand font-medium hover:underline min-h-[44px]"
-                >
-                  <span>Contact page</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
+        </MotionReveal>
       </div>
     </section>
   );

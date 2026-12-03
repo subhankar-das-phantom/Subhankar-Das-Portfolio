@@ -4,6 +4,7 @@ import { educationInfo } from "@/data/education";
 import {
   bharatEnterprise,
   vca,
+  shopInventoryLedger,
   accountly,
   personalFinanceTracker,
   evora,
@@ -148,6 +149,26 @@ export default function ResumePage() {
                 </li>
                 <li>
                   Decoupled ordinary commands via a 0.0075 ms warm deterministic parser before optional constrained JSON LLM fallback (Ollama local server on AMD Radeon iGPU / llama-server CPU GGUF), gated by COM STA UIA, a Chrome MV3 Named Pipe bridge, Rust SafetyPolicy, Win32 GUI, and vca_setup installer (414 passing tests; 0 Clippy warnings).
+                </li>
+              </ul>
+            </div>
+
+            {/* Shop Inventory Ledger */}
+            <div className="space-y-2 pt-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold text-ink">
+                  {shopInventoryLedger.title} — {shopInventoryLedger.headline}
+                </h3>
+                <span className="font-mono text-xs text-ink-subtle">
+                  {shopInventoryLedger.timeline}
+                </span>
+              </div>
+              <p className="text-xs font-mono text-brand">
+                {shopInventoryLedger.role} · Strict TypeScript Monorepo + CI
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-xs text-ink-muted leading-relaxed">
+                <li>
+                  Built an append-only immutable StockMovement ledger with conditional $gte atomic stock decrements (preventing race overselling), HTTP Idempotency-Key replay cache, Owner/Staff RBAC, and OWASP formula-safe multi-format exports verified across 25 passing Vitest tests in GitHub Actions CI.
                 </li>
               </ul>
             </div>
