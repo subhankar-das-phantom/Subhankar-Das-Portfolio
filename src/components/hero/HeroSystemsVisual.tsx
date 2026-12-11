@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Database, Laptop, Users } from "lucide-react";
+import { Database, Laptop, Users } from "lucide-react";
+import { HeroDesktop3DStage } from "@/components/hero/HeroDesktop3DStage";
 
 interface WorkflowStage {
   id: string;
@@ -162,71 +163,12 @@ export function HeroSystemsVisual() {
         </div>
       </div>
 
-      {/* Desktop (1024px+): Archival Architectural Blueprint Plate */}
+      {/* Desktop (1024px+): Open 3D Monograph Studio Stage with subtle outer canvas bleed for unclipped scale */}
       <aside
-        aria-label="Production architecture overview"
-        className="hidden lg:block rounded-[6px] border border-rule-strong bg-surface/94 shadow-paper overflow-hidden"
+        aria-label="Interactive 3D architectural monograph"
+        className="hidden lg:block lg:-mx-4 xl:-mx-8 lg:w-[calc(100%+2rem)] xl:w-[calc(100%+4rem)]"
       >
-        {/* Crisp Typographic Plate Header (Zero Decorative Dots) */}
-        <div className="px-4 py-2 border-b border-rule bg-surface-muted/45 flex items-center justify-between gap-4">
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-muted font-medium">
-            Architecture Specimen
-          </span>
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-ink-subtle">
-            Production Systems
-          </span>
-        </div>
-
-        {/* Core Engineering Path */}
-        <div className="px-4 py-2.5 border-b border-rule bg-surface/50">
-          <WorkflowPipeline />
-        </div>
-
-        {/* Highlighted Systems Ledger */}
-        <div className="divide-y divide-rule">
-          {FLAGSHIP_SPECS.map((spec) => (
-            <Link
-              key={spec.index}
-              href={spec.href}
-              className="group block px-4 py-2.5 hover:bg-surface-muted/45 transition-colors"
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="flex items-baseline gap-2.5 min-w-0">
-                  <span className="font-mono text-[11px] text-ink-subtle shrink-0">
-                    {spec.index}
-                  </span>
-                  <h2 className="font-serif text-[19px] font-medium tracking-[-0.015em] text-ink group-hover:text-brand transition-colors truncate">
-                    {spec.title}
-                  </h2>
-                </div>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-brand shrink-0">
-                  <span>Case Study</span>
-                  <ArrowUpRight
-                    className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </div>
-
-              <p className="mt-1 font-mono text-[11.5px] text-ink-muted leading-snug">
-                {spec.invariant}
-              </p>
-
-              <div className="mt-2 flex items-center justify-between gap-3 font-mono text-[11px] text-ink-subtle">
-                <span className="uppercase tracking-[0.04em]">{spec.desktopTag}</span>
-                <span className="text-ink-muted font-medium">{spec.metric}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {/* Plate Footer */}
-        <div className="px-4 py-2 border-t border-rule bg-surface-muted/35 flex items-center justify-between text-[11px] font-mono text-ink-subtle">
-          <span>5 archive volumes</span>
-          <Link href="#archive" className="text-ink-muted hover:text-brand transition-colors">
-            Open publication shelf ↓
-          </Link>
-        </div>
+        <HeroDesktop3DStage />
       </aside>
     </div>
   );
