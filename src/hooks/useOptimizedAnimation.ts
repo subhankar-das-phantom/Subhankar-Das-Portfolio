@@ -54,13 +54,58 @@ export function useIsMobile(breakpoint = 768): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getServerFalse);
 }
 
+// Shared passive rAF-throttled scroll fallback across all pending useInViewOnce targets
+// so scrolling never triggers 30+ redundant getBoundingClientRect/scrollHeight reads per frame.
+type ScrollCheckFn = () => boolean;
+const pendingScrollChecks = new Set<ScrollCheckFn>();
+let sharedScrollAttached = false;
+let sharedScrollRaf = 0;
+
+function runPendingScrollChecks() {
+  sharedScrollRaf = 0;
+  for (const fn of Array.from(pendingScrollChecks)) {
+    if (fn()) {
+      pendingScrollChecks.delete(fn);
+    }
+  }
+  if (pendingScrollChecks.size === 0 && sharedScrollAttached) {
+    window.removeEventListener("scroll", scheduleSharedScrollCheck);
+    sharedScrollAttached = false;
+  }
+}
+
+function scheduleSharedScrollCheck() {
+  if (sharedScrollRaf !== 0) return;
+  sharedScrollRaf = window.requestAnimationFrame(runPendingScrollChecks);
+}
+
+function registerScrollCheck(fn: ScrollCheckFn): () => void {
+  pendingScrollChecks.add(fn);
+  if (!sharedScrollAttached) {
+    window.addEventListener("scroll", scheduleSharedScrollCheck, { passive: true });
+    sharedScrollAttached = true;
+  }
+  return () => {
+    pendingScrollChecks.delete(fn);
+    if (pendingScrollChecks.size === 0 && sharedScrollAttached) {
+      window.removeEventListener("scroll", scheduleSharedScrollCheck);
+      sharedScrollAttached = false;
+      if (sharedScrollRaf !== 0) {
+        window.cancelAnimationFrame(sharedScrollRaf);
+        sharedScrollRaf = 0;
+      }
+    }
+  };
+}
+
 /**
- * Visibility-triggered observer hook tuned to fire comfortably just below viewport center
- * (~22-28% above the bottom edge) with automatic fallback when already scrolled past or at page bottom.
+ * Visibility-triggered observer hook tuned to reveal elements cleanly as they enter
+ * the viewport (never trapping lower-viewport headings in low opacity) using a single
+ * shared rAF-throttled fallback listener.
  */
 export function useInViewOnce(
   ref: RefObject<Element | null>,
-  threshold = 0.01
+  threshold = 0
 ): boolean {
   const isReduced = useReducedMotion();
   const [hasEntered, setHasEntered] = useState(false);
@@ -74,16 +119,18 @@ export function useInViewOnce(
     }
 
     const isNarrow = window.innerWidth < 768;
-    const triggerLineRatio = isNarrow ? 0.78 : 0.72;
-    const bottomInset = isNarrow ? "-22%" : "-28%";
+    const triggerLineRatio = isNarrow ? 1.04 : 0.98;
+    const bottomInset = isNarrow ? "48px" : "24px";
+
+    let observer: IntersectionObserver | null = null;
+    let unregisterScroll: (() => void) | null = null;
 
     const checkPositionFallback = () => {
       const rect = node.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      const atDocBottom =
-        window.scrollY + vh >= document.documentElement.scrollHeight - 28;
-      if (rect.top <= vh * triggerLineRatio || (atDocBottom && rect.top < vh)) {
-        requestAnimationFrame(() => setHasEntered(true));
+      if (rect.top <= vh * triggerLineRatio) {
+        setHasEntered(true);
+        observer?.disconnect();
         return true;
       }
       return false;
@@ -91,28 +138,23 @@ export function useInViewOnce(
 
     if (checkPositionFallback()) return;
 
-    const observer = new IntersectionObserver(
+    observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           setHasEntered(true);
-          observer.disconnect();
+          observer?.disconnect();
+          unregisterScroll?.();
         }
       },
       { threshold, rootMargin: `0px 0px ${bottomInset} 0px` }
     );
 
-    const onScroll = () => {
-      if (checkPositionFallback()) {
-        observer.disconnect();
-        window.removeEventListener("scroll", onScroll);
-      }
-    };
-
     observer.observe(node);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    unregisterScroll = registerScrollCheck(checkPositionFallback);
+
     return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      observer?.disconnect();
+      unregisterScroll?.();
     };
   }, [ref, threshold, isReduced, hasEntered]);
 

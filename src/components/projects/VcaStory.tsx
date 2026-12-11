@@ -133,22 +133,22 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
             </div>
 
             <div className="space-y-3 font-mono text-xs">
-              <div className="p-4 rounded-[4px] border border-[#78A8D8]/50 bg-[#272B2F]/90 space-y-1.5">
-                <div className="flex items-center justify-between text-[#78A8D8] font-semibold">
+              <div className="p-4 rounded-[4px] border border-[#78A8D8]/50 bg-[#272B2F]/90 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[#78A8D8] font-semibold">
                   <span>PATH A — Deterministic Pure-Rust Fast Path</span>
                   <span>0.0075 ms warm p50 (--release)</span>
                 </div>
-                <p className="font-sans text-xs sm:text-sm text-[#AFB4BC] leading-relaxed">
+                <p className="font-sans text-sm text-[#C2C7CF] leading-relaxed">
                   Handles application launches, compound browser clauses, Turn-2 AI prompts, contextual corrections (&quot;use Edge instead&quot;), and STT aliases via DeterministicParser + ReferenceResolver with zero GPU/LLM invocation.
                 </p>
               </div>
 
-              <div className="p-4 rounded-[4px] border border-dashed border-[#DE8A5E]/60 bg-[#272B2F]/90 space-y-1.5">
-                <div className="flex items-center justify-between text-[#DE8A5E] font-semibold">
+              <div className="p-4 rounded-[4px] border border-dashed border-[#DE8A5E]/60 bg-[#272B2F]/90 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[#DE8A5E] font-semibold">
                   <span>PATH B — Optional Local LLM Reasoning</span>
                   <span>Unresolved utterances only</span>
                 </div>
-                <p className="font-sans text-xs sm:text-sm text-[#AFB4BC] leading-relaxed">
+                <p className="font-sans text-sm text-[#C2C7CF] leading-relaxed">
                   Escalates only ambiguous non-dictation speech to Ollama (`q35-2b-igpu` on Radeon iGPU, 26.3 tok/s) or `llama-server` (`Qwen3-4B-Q4_K_M` on 4 CPU threads, 10.9 tok/s), strictly schema-constrained and validated by Rust SafetyPolicy.
                 </p>
               </div>
@@ -158,7 +158,7 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
           {/* 04C Native Execution Systems */}
           <div className="lg:col-span-6 lg:border-l lg:border-[#363B41] lg:pl-10 space-y-5">
             <div className="space-y-1.5">
-              <div className="font-mono text-xs text-[#AFB4BC]">
+              <div className="font-mono text-xs text-[#C2C7CF]">
                 04C — Native Windows &amp; Browser Execution
               </div>
               <h3 className="text-2xl font-semibold tracking-tight text-[#ECEAE2]">
@@ -166,20 +166,20 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
               </h3>
             </div>
 
-            <div className="divide-y divide-[#363B41] border-y border-[#363B41] text-xs sm:text-sm">
-              <div className="py-3.5 space-y-1">
-                <div className="font-mono text-xs text-[#DE8A5E] font-semibold">
+            <div className="divide-y divide-[#363B41] border-y border-[#363B41] text-sm">
+              <div className="py-4 space-y-1.5">
+                <div className="font-mono text-[13px] sm:text-xs text-[#DE8A5E] font-semibold">
                   COM STA Worker (`vca-uia-sta`)
                 </div>
-                <p className="text-[#AFB4BC] leading-relaxed">
+                <p className="text-[#C2C7CF] leading-relaxed">
                   All Windows UI Automation queries run on a dedicated STA thread behind bounded `sync_channel(16)` (never blocking Tokio or OpenApplication launch fast paths), paired with `GetForegroundWindow` + UIPI elevation checks prior to UTF-16 `SendInput`.
                 </p>
               </div>
-              <div className="py-3.5 space-y-1">
-                <div className="font-mono text-xs text-[#DE8A5E] font-semibold">
+              <div className="py-4 space-y-1.5">
+                <div className="font-mono text-[13px] sm:text-xs text-[#DE8A5E] font-semibold">
                   Chrome MV3 Extension + Named Pipe (`\\.\pipe\vca-chrome-bridge`)
                 </div>
-                <p className="text-[#AFB4BC] leading-relaxed">
+                <p className="text-[#C2C7CF] leading-relaxed">
                   Bridges `chrome.debugger` with 32 MiB framing and pinned extension ID (`reject_remote_clients(true)`), hard-blocks `Runtime.evaluate`, reuses existing ChatGPT/Gemini threads (`10.1 ms`), and isolates Incognito tabs from normal profiles.
                 </p>
               </div>
@@ -200,7 +200,7 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
                   Separating release microbenchmarks, hardware STT, live execution &amp; unit gates
                 </h3>
               </div>
-              <span className="font-mono text-xs text-[#848B94]">
+              <span className="font-mono text-xs text-[#9BA2AB]">
                 AMD Ryzen 5 4600G / 16 GB DDR4 / Win11 x64
               </span>
             </div>
@@ -214,7 +214,7 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
               <div className="p-4 rounded-[4px] border border-[#363B41] bg-[#272B2F]/90 space-y-1.5 h-full">
                 <div className="text-[#78A8D8]">--release / Bench (n = 24)</div>
                 <div className="text-lg font-semibold text-[#ECEAE2]">0.0075 ms p50</div>
-                <p className="font-sans text-xs text-[#AFB4BC] leading-relaxed">
+                <p className="font-sans text-[13.5px] sm:text-xs text-[#C2C7CF] leading-relaxed">
                   Warm pure-Rust DeterministicParser parse latency (max 0.0099 ms); strictly excludes audio/OS time.
                 </p>
               </div>
@@ -224,7 +224,7 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
               <div className="p-4 rounded-[4px] border border-[#363B41] bg-[#272B2F]/90 space-y-1.5 h-full">
                 <div className="text-[#78A8D8]">--release / ONNX STT (4T CPU)</div>
                 <div className="text-lg font-semibold text-[#ECEAE2]">144.17 ms p50</div>
-                <p className="font-sans text-xs text-[#AFB4BC] leading-relaxed">
+                <p className="font-sans text-[13.5px] sm:text-xs text-[#C2C7CF] leading-relaxed">
                   Moonshine Base INT8 + Silero VAD on ~3s clips (RTF 0.044); ~1s clips 63.20 ms p50; RSS 171.12 MB.
                 </p>
               </div>
@@ -234,7 +234,7 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
               <div className="p-4 rounded-[4px] border border-[#363B41] bg-[#272B2F]/90 space-y-1.5 h-full">
                 <div className="text-[#DE8A5E]">--release / Live Windows / Chrome</div>
                 <div className="text-lg font-semibold text-[#ECEAE2]">93.44 ms UIA / 24.55 ms Launch</div>
-                <p className="font-sans text-xs text-[#AFB4BC] leading-relaxed">
+                <p className="font-sans text-[13.5px] sm:text-xs text-[#C2C7CF] leading-relaxed">
                   Live Win32 Notepad ShellExecuteExW launch (n = 5) and COM STA Notepad discovery (n = 20); Chrome live ChatGPT reuse 10.1 ms.
                 </p>
               </div>
@@ -244,7 +244,7 @@ export function VcaStory({ compact = false }: { compact?: boolean }) {
               <div className="p-4 rounded-[4px] border border-[#363B41] bg-[#272B2F]/90 space-y-1.5 h-full">
                 <div className="text-[#52B888]">cargo test / Clippy / Fmt</div>
                 <div className="text-lg font-semibold text-[#ECEAE2]">414 passed / 0 failed</div>
-                <p className="font-sans text-xs text-[#AFB4BC] leading-relaxed">
+                <p className="font-sans text-[13.5px] sm:text-xs text-[#C2C7CF] leading-relaxed">
                   10 opt-in Windows hardware tests ignored by default (2 run live); 0 Clippy warnings (-- -D warnings).
                 </p>
               </div>

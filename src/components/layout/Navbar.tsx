@@ -128,13 +128,13 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full border-b border-rule bg-[var(--nav-glass)] backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-[180ms] ${
+      className={`sticky top-0 z-50 w-full border-b border-rule bg-canvas md:bg-[var(--nav-glass)] md:backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-[180ms] ${
         isScrolled ? "shadow-paper" : "shadow-none"
       }`}
     >
       <div
-        className={`max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 flex items-center justify-between gap-4 transition-[height] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isScrolled ? "h-13" : "h-16"
+        className={`max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 flex items-center justify-between gap-4 md:transition-[height] md:duration-[200ms] md:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isScrolled ? "h-14 md:h-13" : "h-14 md:h-16"
         }`}
       >
         {/* Left: Editorial Wordmark + Quiet Animated Chapter Section Label */}
@@ -142,7 +142,7 @@ export function Navbar() {
           <Link
             href="/"
             onClick={() => setOpenForPath(null)}
-            className="text-sm sm:text-base font-semibold tracking-[-0.025em] text-ink hover:text-brand transition-colors whitespace-nowrap"
+            className="font-serif text-[18px] sm:text-[19px] font-medium tracking-[-0.02em] text-ink hover:text-brand transition-colors whitespace-nowrap"
           >
             {siteConfig.displayName}
           </Link>
@@ -218,7 +218,7 @@ export function Navbar() {
             aria-expanded={isOpen}
             aria-controls="site-nav-drawer"
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="md:hidden btn-tactile inline-flex items-center gap-2 min-h-[44px] px-3 text-xs font-mono font-medium text-ink border border-rule rounded-[3px] bg-surface hover:border-rule-strong cursor-pointer"
+            className="md:hidden btn-tactile inline-flex items-center gap-2 min-h-[44px] px-3.5 text-[13px] font-medium text-ink border border-rule-strong rounded-[4px] bg-surface hover:border-ink-muted cursor-pointer"
           >
             <span>{isOpen ? "Close" : "Menu"}</span>
             {isOpen ? (
@@ -233,83 +233,96 @@ export function Navbar() {
       {/* Scroll indicator rule along masthead edge */}
       <ScrollProgress />
 
-      {/* Mobile Compact Slide-Down Sheet (Zero Full-Screen Obscuring Bloat) */}
+      {/* Mobile Overlay Scrim + Slide-Down Drawer (Never Pushes Page Content Down) */}
       <AnimatePresence initial={false}>
         {isOpen && (
-          <motion.div
-            id="site-nav-drawer"
-            ref={drawerRef}
-            role="region"
-            aria-label="Mobile navigation drawer"
-            initial={isReduced ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={isReduced ? undefined : { opacity: 0, y: -6 }}
-            transition={{ duration: isReduced ? 0.01 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="md:hidden border-t border-rule bg-canvas px-5 py-6 space-y-6 max-h-[calc(100vh-4rem)] overflow-y-auto shadow-paper"
-          >
-            <ul className="divide-y divide-rule border-y border-rule">
-              {[
-                { label: "Home", href: "/" },
-                { label: "Selected Work", href: "/work" },
-                { label: "Engineering Journal", href: "/blog" },
-                { label: "Engineering Studies", href: "/#bharat-case-study" },
-                { label: "About & Academics", href: "/about" },
-                { label: "Resume / CV", href: "/resume" },
-                { label: "Contact", href: "/contact" },
-              ].map((item, idx) => (
-                <motion.li
-                  key={item.href}
-                  initial={isReduced ? false : { opacity: 0.7, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{
-                    duration: isReduced ? 0.01 : 0.18,
-                    delay: isReduced ? 0 : idx * 0.025,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <Link
-                    ref={idx === 0 ? firstLinkRef : undefined}
-                    href={item.href}
-                    onClick={() => closeMenu(false)}
-                    className="flex items-center justify-between py-3.5 text-base font-medium text-ink hover:text-brand active:text-brand min-h-[44px]"
+          <>
+            <motion.div
+              key="nav-backdrop"
+              initial={isReduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={isReduced ? undefined : { opacity: 0 }}
+              transition={{ duration: isReduced ? 0.01 : 0.15 }}
+              onClick={() => closeMenu(false)}
+              aria-hidden="true"
+              className="md:hidden fixed inset-0 top-14 z-40 bg-black/30"
+            />
+            <motion.div
+              key="nav-drawer"
+              id="site-nav-drawer"
+              ref={drawerRef}
+              role="region"
+              aria-label="Mobile navigation drawer"
+              initial={isReduced ? false : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={isReduced ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: isReduced ? 0.01 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden absolute left-0 right-0 top-full z-50 border-t border-b border-rule-strong bg-canvas px-5 py-5 space-y-5 max-h-[calc(100dvh-3.5rem)] overflow-y-auto shadow-plate"
+            >
+              <ul className="divide-y divide-rule border-y border-rule">
+                {[
+                  { label: "Home", href: "/" },
+                  { label: "Selected Work", href: "/work" },
+                  { label: "Engineering Journal", href: "/blog" },
+                  { label: "Engineering Studies", href: "/#bharat-case-study" },
+                  { label: "About & Academics", href: "/about" },
+                  { label: "Resume / CV", href: "/resume" },
+                  { label: "Contact", href: "/contact" },
+                ].map((item, idx) => (
+                  <motion.li
+                    key={item.href}
+                    initial={isReduced ? false : { opacity: 0.7, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: isReduced ? 0.01 : 0.18,
+                      delay: isReduced ? 0 : idx * 0.025,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                   >
-                    <span>{item.label}</span>
-                  </Link>
-                </motion.li>
-              ))}
-            </ul>
+                    <Link
+                      ref={idx === 0 ? firstLinkRef : undefined}
+                      href={item.href}
+                      onClick={() => closeMenu(false)}
+                      className="flex items-center justify-between py-3.5 text-base font-medium text-ink hover:text-brand active:text-brand min-h-[44px]"
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  </motion.li>
+                ))}
+              </ul>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4 font-mono text-xs">
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  className="inline-flex items-center gap-1.5 text-brand font-medium py-1.5 min-h-[40px]"
-                >
-                  <SocialIcon brand="email" size={14} />
-                  <span>Email</span>
-                </a>
-                <a
-                  href={siteConfig.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-ink-muted py-1.5 min-h-[40px]"
-                >
-                  <SocialIcon brand="github" size={14} />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href={siteConfig.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-ink-muted py-1.5 min-h-[40px]"
-                >
-                  <SocialIcon brand="linkedin" size={14} />
-                  <span>LinkedIn</span>
-                </a>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4 font-mono text-xs">
+                  <a
+                    href={`mailto:${siteConfig.email}`}
+                    className="inline-flex items-center gap-1.5 text-brand font-medium py-1.5 min-h-[40px]"
+                  >
+                    <SocialIcon brand="email" size={14} />
+                    <span>Email</span>
+                  </a>
+                  <a
+                    href={siteConfig.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-ink-muted py-1.5 min-h-[40px]"
+                  >
+                    <SocialIcon brand="github" size={14} />
+                    <span>GitHub</span>
+                  </a>
+                  <a
+                    href={siteConfig.links.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-ink-muted py-1.5 min-h-[40px]"
+                  >
+                    <SocialIcon brand="linkedin" size={14} />
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
+                <ThemeToggle className="inline-flex" />
               </div>
-              <ThemeToggle className="inline-flex" />
-            </div>
-          </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

@@ -168,7 +168,10 @@ export function GitHubContributionGraph() {
   };
 
   return (
-    <section className="py-16 sm:py-20 border-b border-rule material-reading-paper">
+    <section
+      id="github-activity"
+      className="py-16 sm:py-20 border-b border-rule material-reading-paper"
+    >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
         {/* Header */}
         <MotionReveal>
@@ -227,7 +230,7 @@ export function GitHubContributionGraph() {
 
             <div
               ref={scrollRef}
-              className="overflow-x-auto pb-2 scroll-smooth touch-pan-x"
+              className="overflow-x-auto overflow-y-hidden pb-2 overscroll-x-contain"
             >
               <div className="min-w-[760px] select-none">
                 <div className="flex pl-8 mb-2 font-mono text-[0.68rem] text-ink-subtle">
@@ -247,7 +250,7 @@ export function GitHubContributionGraph() {
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <div className="flex flex-col justify-between h-[96px] text-[0.65rem] font-mono text-ink-subtle pr-1 py-0.5">
+                  <div className="sticky left-0 z-10 bg-surface flex flex-col justify-between h-[96px] text-[0.65rem] font-mono text-ink-subtle pr-1.5 py-0.5">
                     <span className="opacity-0">Sun</span>
                     <span>Mon</span>
                     <span className="opacity-0">Tue</span>
@@ -321,7 +324,7 @@ export function GitHubContributionGraph() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-rule flex flex-wrap items-center justify-between gap-4 font-mono text-[0.70rem] text-ink-subtle">
+          <div className="pt-3 border-t border-rule flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-ink-subtle">
             <span aria-live="polite">
               {hoveredDay || selectedDay
                 ? (() => {

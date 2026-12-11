@@ -286,7 +286,7 @@ export function PublicationCover({
             >
               {project.title}
             </h3>
-            <p className={`text-xs sm:text-sm leading-relaxed line-clamp-2 ${isVca ? "text-[#AFB4BC]" : "text-ink-muted"}`}>
+            <p className={`text-[13.5px] sm:text-sm leading-relaxed line-clamp-2 ${isVca ? "text-[#C2C7CF]" : "text-ink-muted"}`}>
               {project.headline}
             </p>
           </div>
@@ -304,8 +304,8 @@ export function PublicationCover({
         {/* Bottom Bookplate Metadata & Editorial Cue */}
         <div className="space-y-2">
           <p
-            className={`text-xs leading-relaxed line-clamp-2 ${
-              isVca ? "text-[#AFB4BC]" : "text-ink-muted"
+            className={`text-[13px] sm:text-xs leading-relaxed line-clamp-2 ${
+              isVca ? "text-[#C2C7CF]" : "text-ink-muted"
             }`}
           >
             {project.summary}

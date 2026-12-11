@@ -51,15 +51,15 @@ export function MotionHeroItem({
 }
 
 /**
- * Mid-viewport GPU scroll reveal — triggers once the element reaches ~72–78% down the screen
- * (just below center focus) with non-blocking visibility and fast mobile timing.
+ * GPU scroll reveal — triggers as elements approach the viewport edge with high starting
+ * legibility so headings and copy never blend into the background on mobile scroll.
  */
 export function MotionReveal({
   children,
   delay = 0,
   className = "",
   yOffset = 22,
-  amount = 0.01,
+  amount = 0,
 }: {
   children: React.ReactNode;
   delay?: number;
@@ -77,20 +77,20 @@ export function MotionReveal({
     return <div className={className}>{children}</div>;
   }
 
-  const dy = isMobile ? Math.min(14, yOffset) : yOffset;
+  const dy = isMobile ? Math.min(10, yOffset) : yOffset;
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0.14, y: dy, scale: 0.986 }}
+      initial={{ opacity: 0.55, y: dy }}
       animate={
         entered
-          ? { opacity: 1, y: 0, scale: 1 }
-          : { opacity: 0.14, y: dy, scale: 0.986 }
+          ? { opacity: 1, y: 0 }
+          : { opacity: 0.55, y: dy }
       }
       transition={{
-        duration: isMobile ? 0.34 : 0.48,
-        delay: isMobile ? Math.min(0.05, delay) : delay,
+        duration: isMobile ? 0.24 : 0.42,
+        delay: isMobile ? Math.min(0.03, delay) : delay,
         ease: [0.16, 1, 0.3, 1],
       }}
       className={className}
@@ -101,7 +101,7 @@ export function MotionReveal({
 }
 
 /**
- * Architectural left-to-right rule draw triggered in the middle-lower viewport zone (zero CLS).
+ * Architectural left-to-right rule draw triggered on viewport entry (zero CLS).
  */
 export function MotionHairline({
   className = "",
@@ -111,7 +111,7 @@ export function MotionHairline({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const entered = useInViewOnce(ref, 0.01);
+  const entered = useInViewOnce(ref, 0);
   const isReduced = useReducedMotion();
 
   if (isReduced) {
@@ -143,7 +143,7 @@ export function MotionStaggerGroup({
   delayChildren?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const entered = useInViewOnce(ref, 0.01);
+  const entered = useInViewOnce(ref, 0);
   const isReduced = useReducedMotion();
   const isMobile = useIsMobile();
 
@@ -160,8 +160,8 @@ export function MotionStaggerGroup({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: isMobile ? Math.min(0.04, staggerDelay) : staggerDelay,
-            delayChildren,
+            staggerChildren: isMobile ? Math.min(0.025, staggerDelay) : staggerDelay,
+            delayChildren: isMobile ? 0 : delayChildren,
           },
         },
       }}
@@ -192,16 +192,14 @@ export function MotionStaggerItem({
     <motion.div
       variants={{
         hidden: {
-          opacity: 0.14,
-          y: isMobile ? Math.min(12, yOffset) : yOffset,
-          scale: 0.988,
+          opacity: 0.55,
+          y: isMobile ? Math.min(8, yOffset) : yOffset,
         },
         visible: {
           opacity: 1,
           y: 0,
-          scale: 1,
           transition: {
-            duration: isMobile ? 0.3 : 0.42,
+            duration: isMobile ? 0.22 : 0.36,
             ease: [0.16, 1, 0.3, 1],
           },
         },

@@ -22,12 +22,15 @@ export function BookProjectArchive() {
   const [mobileRailIndex, setMobileRailIndex] = useState(0);
 
   const railRef = useRef<HTMLDivElement>(null);
+  const railScrollRafRef = useRef<number | null>(null);
+  const mobileRailIndexRef = useRef<number>(0);
+  const readerRef = useRef<HTMLDivElement>(null);
   const desktopRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const mobileRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<string | null>(null);
   const savedScrollYRef = useRef<number | null>(null);
-  const touchSwipeRef = useRef<{ x: number; y: number } | null>(null);
+  const touchSwipeRef = useRef<{ x: number; y: number; skip: boolean } | null>(null);
 
   const { isReduced, isMobile, transitions, adaptiveSpring } = useOptimizedAnimation();
 
@@ -79,6 +82,17 @@ export function BookProjectArchive() {
     const targetHash = `#publication-${slug}`;
     if (window.location.hash !== targetHash) {
       window.history.pushState({ publication: slug }, "", targetHash);
+    }
+
+    if (isMobile) {
+      requestAnimationFrame(() => {
+        const reader = readerRef.current;
+        if (!reader) return;
+        const top = reader.getBoundingClientRect().top;
+        if (top < 64 || top > window.innerHeight * 0.45) {
+          reader.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      });
     }
   };
 
@@ -181,26 +195,41 @@ export function BookProjectArchive() {
     e.currentTarget.style.setProperty("--shadow-y", "12px");
   };
 
-  // Track active slide on mobile snap scroll accurately from real child positions
-  const handleRailScroll = () => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const children = Array.from(rail.children) as HTMLElement[];
-    if (children.length === 0) return;
-
-    const railCenter = rail.scrollLeft + rail.clientWidth * 0.5;
-    let closestIdx = 0;
-    let minDistance = Infinity;
-    for (let i = 0; i < children.length; i++) {
-      const child = children[i];
-      const childCenter = child.offsetLeft + child.offsetWidth * 0.5;
-      const dist = Math.abs(childCenter - railCenter);
-      if (dist < minDistance) {
-        minDistance = dist;
-        closestIdx = i;
+  // Track active slide on mobile snap scroll via rAF without mutating state mid-gesture needlessly
+  useEffect(() => {
+    return () => {
+      if (railScrollRafRef.current !== null) {
+        cancelAnimationFrame(railScrollRafRef.current);
       }
-    }
-    setMobileRailIndex(closestIdx);
+    };
+  }, []);
+
+  const handleRailScroll = () => {
+    if (railScrollRafRef.current !== null) return;
+    railScrollRafRef.current = requestAnimationFrame(() => {
+      railScrollRafRef.current = null;
+      const rail = railRef.current;
+      if (!rail) return;
+      const children = Array.from(rail.children) as HTMLElement[];
+      if (children.length === 0) return;
+
+      const railCenter = rail.scrollLeft + rail.clientWidth * 0.5;
+      let closestIdx = 0;
+      let minDistance = Infinity;
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
+        const childCenter = child.offsetLeft + child.offsetWidth * 0.5;
+        const dist = Math.abs(childCenter - railCenter);
+        if (dist < minDistance) {
+          minDistance = dist;
+          closestIdx = i;
+        }
+      }
+      if (closestIdx !== mobileRailIndexRef.current) {
+        mobileRailIndexRef.current = closestIdx;
+        setMobileRailIndex(closestIdx);
+      }
+    });
   };
 
   const scrollRailTo = (idx: number) => {
@@ -216,24 +245,30 @@ export function BookProjectArchive() {
         behavior: isReduced ? "auto" : "smooth",
       });
     }
+    mobileRailIndexRef.current = clamped;
     setMobileRailIndex(clamped);
   };
 
   const handleSpreadTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (e.touches.length !== 1) return;
+    const target = e.target as HTMLElement | null;
+    const insideScrollable = Boolean(target?.closest(".overflow-x-auto"));
     touchSwipeRef.current = {
       x: e.touches[0].clientX,
       y: e.touches[0].clientY,
+      skip: insideScrollable,
     };
   };
 
   const handleSpreadTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!touchSwipeRef.current || e.changedTouches.length !== 1) return;
-    const dx = e.changedTouches[0].clientX - touchSwipeRef.current.x;
-    const dy = e.changedTouches[0].clientY - touchSwipeRef.current.y;
+    const { x, y, skip } = touchSwipeRef.current;
     touchSwipeRef.current = null;
-    // Trigger page turn only on deliberate horizontal swipe
-    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+    if (skip) return;
+    const dx = e.changedTouches[0].clientX - x;
+    const dy = e.changedTouches[0].clientY - y;
+    // Trigger page turn only on deliberate horizontal swipe so vertical scrolling stays uninterrupted
+    if (Math.abs(dx) >= 72 && Math.abs(dx) > Math.abs(dy) * 2.2) {
       turnPage(dx < 0 ? 1 : -1);
     }
   };
@@ -244,7 +279,7 @@ export function BookProjectArchive() {
   return (
     <section
       id="archive"
-      className="scroll-mt-20 py-20 sm:py-28 border-b border-rule material-shelf-cavity"
+      className="scroll-mt-20 pt-24 pb-20 sm:py-28 border-b border-rule material-shelf-cavity"
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 space-y-12 sm:space-y-16">
         {/* Editorial Heading & Introduction */}
@@ -252,15 +287,15 @@ export function BookProjectArchive() {
           <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
               <div className="lg:col-span-7 space-y-3">
-                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.04em] leading-[1.02] text-ink">
-                  Selected work.
+                <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.03em] leading-[1.02] text-ink">
+                  Selected work<span className="text-brand">.</span>
                 </h2>
                 <p className="text-base sm:text-xl text-ink-muted max-w-xl">
                   Products, systems and experiments built around real problems.
                 </p>
               </div>
               <div className="lg:col-span-5 lg:text-right">
-                <p className="text-sm text-ink-subtle max-w-md lg:ml-auto leading-relaxed">
+                <p className="text-[15px] sm:text-sm text-ink-subtle max-w-md lg:ml-auto leading-relaxed">
                   Presented as an archive of five individual publications. Select any volume to open its architectural brief while keeping your place on the shelf.
                 </p>
               </div>
@@ -274,23 +309,25 @@ export function BookProjectArchive() {
           {selectedProject ? (
             /* EXPANDED PUBLICATION READER (Desktop: Two-Page Spread; Mobile: Swipeable Single Column) */
             <motion.div
+              ref={readerRef}
               key={`opened-${selectedProject.slug}`}
-              layoutId={`${isMobile ? "mob-" : ""}publication-${selectedProject.slug}`}
+              layoutId={isMobile ? undefined : `publication-${selectedProject.slug}`}
               initial={
                 isReduced
                   ? false
                   : {
-                      opacity: 0.88,
-                      x: turnDirection !== 0 ? turnDirection * (isMobile ? 18 : 26) : 0,
+                      opacity: 0.72,
+                      x: turnDirection !== 0 ? turnDirection * (isMobile ? 16 : 26) : 0,
+                      y: turnDirection === 0 && isMobile ? 8 : 0,
                     }
               }
-              animate={{ opacity: 1, x: 0 }}
-              transition={isReduced ? { duration: 0.01 } : transitions.emphasis}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={isReduced ? { duration: 0.01 } : isMobile ? transitions.standard : transitions.emphasis}
               onTouchStart={handleSpreadTouchStart}
               onTouchEnd={handleSpreadTouchEnd}
               role="region"
               aria-label={`${selectedProject.title} open publication`}
-              className="rounded-[4px] border border-rule-strong bg-canvas shadow-plate overflow-hidden touch-pan-y"
+              className="scroll-mt-20 rounded-[4px] border border-rule-strong bg-canvas shadow-plate overflow-hidden"
             >
               {/* Publication Reader Header */}
               <div className="px-4 sm:px-7 py-3.5 border-b border-rule bg-surface flex flex-wrap items-center justify-between gap-3">
@@ -578,7 +615,7 @@ export function BookProjectArchive() {
                     <span className="text-ink font-medium">
                       Publication 0{mobileRailIndex + 1} / 0{bookArchiveProjects.length}
                     </span>
-                    <div className="text-[0.68rem] text-ink-subtle">
+                    <div className="text-xs text-ink-subtle">
                       Swipe shelf or tap a cover to inspect
                     </div>
                   </div>
@@ -607,18 +644,15 @@ export function BookProjectArchive() {
                 <div
                   ref={railRef}
                   onScroll={handleRailScroll}
-                  className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-5 px-5 touch-pan-x"
+                  className="flex gap-4 overflow-x-auto overflow-y-hidden snap-x snap-mandatory pb-2 -mx-5 px-5 overscroll-x-contain"
                   style={{ scrollbarWidth: "none" }}
                 >
                   {bookArchiveProjects.map((project, idx) => {
                     const isFocused = idx === mobileRailIndex;
                     return (
-                      <motion.div
+                      <div
                         key={`mob-${project.slug}`}
-                        layoutId={`mob-publication-${project.slug}`}
-                        className={`w-[82vw] max-w-[340px] shrink-0 snap-center transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isFocused ? "scale-100 opacity-100" : "scale-[0.96] opacity-85"
-                        }`}
+                        className="w-[82vw] max-w-[340px] shrink-0 snap-center"
                       >
                         <button
                           ref={(el) => {
@@ -635,7 +669,7 @@ export function BookProjectArchive() {
                             editionLabel={`EDITION 0${idx + 1}`}
                           />
                         </button>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>

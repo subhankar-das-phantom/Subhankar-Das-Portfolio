@@ -41,7 +41,7 @@ export function AcademicSection() {
                 Each system grew out of the limits of the previous one.
               </h2>
 
-              <div className="space-y-4 text-sm sm:text-base text-ink-muted leading-relaxed max-w-3xl">
+              <div className="space-y-4 text-[15px] sm:text-base text-ink-muted leading-relaxed max-w-3xl">
                 <p>
                   I started building applications to replace friction I ran into daily. Spreadsheets broke down for personal expenses, so I built Personal Finance Tracker with my own ledger, budgets, and Excel round-tripping.
                 </p>
@@ -95,7 +95,7 @@ export function AcademicSection() {
                   <div className="font-mono text-2xl font-semibold text-ink tracking-tight">
                     {sem.sgpa}
                   </div>
-                  <div className="font-mono text-[0.68rem] text-ink-subtle">
+                  <div className="font-mono text-xs text-ink-subtle">
                     SGPA
                   </div>
                 </MotionStaggerItem>
@@ -115,16 +115,16 @@ export function AcademicSection() {
               <ul className="divide-y divide-rule border-y border-rule">
                 {educationInfo.achievements.map((item) => (
                   <MotionStaggerItem key={item.title} yOffset={8}>
-                    <li className="py-3.5 space-y-1">
+                    <li className="py-4 space-y-1.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-sm font-semibold text-ink">
+                        <span className="text-[15px] sm:text-sm font-semibold text-ink">
                           {item.title}
                         </span>
-                        <span className="font-mono text-[0.68rem] text-ink-subtle">
+                        <span className="font-mono text-xs text-ink-subtle">
                           {item.context}
                         </span>
                       </div>
-                      <p className="text-xs text-ink-muted leading-relaxed">
+                      <p className="text-[13.5px] sm:text-xs text-ink-muted leading-relaxed">
                         {item.detail}
                       </p>
                     </li>

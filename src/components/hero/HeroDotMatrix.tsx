@@ -47,37 +47,55 @@ function sampleComposition(width: number, height: number, isMobile: boolean): Ma
   const isCompactMobile = isMobile && height < 210;
   const markSize = Math.round(
     isCompactMobile
-      ? Math.min(height * 0.56, width * 0.34)
+      ? Math.min(height * 0.56, width * 0.28)
       : isMobile
-      ? Math.min(height * 0.48, width * 0.36)
-      : Math.min(height * 0.42, width * 0.34)
+      ? Math.min(height * 0.48, width * 0.30)
+      : Math.min(height * 0.42, width * 0.30)
   );
   octx.font = `700 ${markSize}px Georgia, ui-serif, serif`;
   octx.textBaseline = "middle";
-  const centerX = width * 0.3;
-  const centerY = isCompactMobile ? height * 0.45 : height * 0.46;
-  octx.fillText("SD", Math.max(12, centerX - markSize * 0.72), centerY);
+  const textX = Math.max(8, Math.round(width * (isMobile ? 0.04 : 0.06)));
+  const centerY = isCompactMobile ? height * 0.43 : height * 0.45;
+  octx.fillText("SD", textX, centerY);
 
-  // Architectural spine rule lines beneath monogram (thick enough to sample cleanly across dot grid)
-  const barX = Math.max(12, centerX - markSize * 0.72);
-  octx.fillRect(barX, Math.round(height * 0.73), Math.round(width * 0.34), Math.max(8, Math.round(height * 0.025)));
-  octx.fillRect(barX, Math.round(height * 0.8), Math.round(width * 0.22), Math.max(6, Math.round(height * 0.018)));
+  const sdWidth = octx.measureText("SD").width;
+  const textEnd = textX + sdWidth;
 
-  // Layer G (0, 255, 0): Interlocking Geometric Systems Arc & Flow Plane
+  // Architectural spine rule lines beneath monogram (sized proportionally to "SD")
+  octx.fillRect(
+    textX,
+    Math.round(height * 0.74),
+    Math.max(40, Math.round(sdWidth * 0.94)),
+    Math.max(7, Math.round(height * 0.032))
+  );
+  octx.fillRect(
+    textX,
+    Math.round(height * 0.82),
+    Math.max(24, Math.round(sdWidth * 0.58)),
+    Math.max(5, Math.round(height * 0.022))
+  );
+
+  // Layer G (0, 255, 0): Interlocking Geometric Systems Arc & Flow Plane (strictly separated from "SD")
   octx.strokeStyle = "rgb(0, 255, 0)";
   octx.fillStyle = "rgb(0, 255, 0)";
   octx.lineWidth = Math.max(3.5, Math.round(width * 0.009));
 
-  const ringCx = width * 0.71;
+  const ringR = isMobile
+    ? Math.min(width * 0.17, height * 0.31)
+    : Math.min(width, height) * 0.25;
   const ringCy = height * 0.48;
-  const ringR = Math.min(width, height) * 0.26;
+  const lineStartX = Math.max(textEnd + Math.round(width * 0.055), width * 0.50);
+  const ringCx = Math.min(
+    width - ringR - 14,
+    Math.max(lineStartX + ringR * 0.95, width * 0.75)
+  );
 
   octx.beginPath();
   octx.arc(ringCx, ringCy, ringR, -Math.PI * 0.82, Math.PI * 0.82);
   octx.stroke();
 
   octx.beginPath();
-  octx.moveTo(width * 0.48, ringCy);
+  octx.moveTo(lineStartX, ringCy);
   octx.lineTo(ringCx - ringR * 0.28, ringCy);
   octx.lineTo(ringCx + ringR * 0.28, ringCy - ringR * 0.42);
   octx.moveTo(ringCx - ringR * 0.28, ringCy);
@@ -179,9 +197,10 @@ export function HeroDotMatrix() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dotsRef = useRef<MatrixDot[]>([]);
   const rafRef = useRef<number | null>(null);
+  const idleTimerRef = useRef<number | null>(null);
+  const lastSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const progressRef = useRef<number>(0);
   const inViewRef = useRef<boolean>(true);
-  const lastIdlePaintRef = useRef<number>(0);
   const pointerRef = useRef<{ x: number; y: number; active: boolean; pulse: number }>({
     x: -999,
     y: -999,
@@ -291,9 +310,13 @@ export function HeroDotMatrix() {
           d.alpha + Math.min(0.35, displacement * 0.03) + signalBoost * 0.14
         );
         ctx.fillStyle = `rgba(${rgb}, ${dynamicAlpha})`;
-        ctx.beginPath();
-        ctx.arc(dx, dy, radius, 0, Math.PI * 2);
-        ctx.fill();
+        if (radius <= 0.95) {
+          ctx.fillRect(dx - radius, dy - radius, radius * 2, radius * 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(dx, dy, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       ctx.restore();
@@ -304,32 +327,37 @@ export function HeroDotMatrix() {
 
   const scheduleInteractionLoop = useCallback(() => {
     if (isReduced || rafRef.current !== null) return;
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+
     const step = (now: number) => {
       const interacting =
         pointerRef.current.active ||
         pointerRef.current.pulse > 0.01 ||
         dotsRef.current.some((d) => d.ox !== 0 || d.oy !== 0);
 
-      // Run at full refresh rate during touch/pointer spring motion; throttle idle signal glow to ~24fps when in viewport
-      if (interacting || now - lastIdlePaintRef.current >= 42) {
-        lastIdlePaintRef.current = now;
-        const moving = drawFrame(progressRef.current, now);
-        if (moving || pointerRef.current.active || inViewRef.current) {
-          rafRef.current = requestAnimationFrame(step);
-          return;
-        }
-        rafRef.current = null;
+      const moving = drawFrame(progressRef.current, now);
+      if (moving || interacting) {
+        rafRef.current = requestAnimationFrame(step);
         return;
       }
 
-      if (inViewRef.current) {
-        rafRef.current = requestAnimationFrame(step);
-      } else {
-        rafRef.current = null;
+      rafRef.current = null;
+      // On mobile, stop all background animation loops once settled so scrolling stays 100% responsive.
+      // On desktop, gently tick the idle signal glow at ~16fps while visible without spinning 60–120Hz rAF.
+      if (!isMobile && inViewRef.current && progressRef.current >= 1) {
+        idleTimerRef.current = window.setTimeout(() => {
+          idleTimerRef.current = null;
+          if (inViewRef.current && !isReduced && rafRef.current === null) {
+            rafRef.current = requestAnimationFrame(step);
+          }
+        }, 62);
       }
     };
     rafRef.current = requestAnimationFrame(step);
-  }, [drawFrame, isReduced]);
+  }, [drawFrame, isReduced, isMobile]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -338,19 +366,30 @@ export function HeroDotMatrix() {
 
     let disposed = false;
 
-    const measure = () => {
+    const measure = (force = false) => {
       const rect = container.getBoundingClientRect();
       const w = Math.max(240, Math.round(rect.width));
       const h = Math.max(144, Math.round(rect.height));
+      const prev = lastSizeRef.current;
+      if (
+        !force &&
+        prev.w > 0 &&
+        Math.abs(w - prev.w) < 4 &&
+        Math.abs(h - prev.h) < 32
+      ) {
+        return false;
+      }
+      lastSizeRef.current = { w, h };
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       dotsRef.current = sampleComposition(w, h, isMobile);
+      return true;
     };
 
-    measure();
+    measure(true);
 
     const viewObs =
       typeof IntersectionObserver !== "undefined"
@@ -411,8 +450,9 @@ export function HeroDotMatrix() {
     });
 
     const resizeObs = new ResizeObserver(() => {
-      measure();
-      drawFrame(progressRef.current, performance.now());
+      if (measure(false)) {
+        drawFrame(progressRef.current, performance.now());
+      }
     });
     resizeObs.observe(container);
 
@@ -421,6 +461,10 @@ export function HeroDotMatrix() {
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
+      }
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
       }
       viewObs?.disconnect();
       themeObs.disconnect();
@@ -462,7 +506,7 @@ export function HeroDotMatrix() {
       {/* Unboxed Borderless Dot Matrix Region Integrated Into Open Hero Canvas */}
       <div
         ref={containerRef}
-        className="relative w-full min-h-[154px] sm:min-h-[240px] lg:min-h-[360px]"
+        className="relative w-full h-[136px] sm:h-[220px] lg:h-[360px]"
       >
         <canvas
           ref={canvasRef}
@@ -476,15 +520,15 @@ export function HeroDotMatrix() {
       </div>
 
       {/* Subtle Secondary Replay Control & Interactive Prompt */}
-      <div className="flex items-center justify-between pl-1 pr-2 pt-1">
-        <span className="font-mono text-[0.68rem] text-ink-subtle opacity-70">
+      <div className="flex items-center justify-between pl-1 pr-1 pt-1">
+        <span className="font-mono text-xs text-ink-subtle">
           {isMobile ? "Tap field to ripple nodes" : "Move cursor or click field"}
         </span>
         <button
           type="button"
           onClick={() => setRunCount((c) => c + 1)}
           aria-label="Replay dot matrix convergence reveal"
-          className="btn-tactile group inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-ink-subtle hover:text-ink transition-opacity opacity-70 hover:opacity-100 py-1 px-2 cursor-pointer min-h-[36px]"
+          className="btn-tactile group inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle hover:text-ink transition-colors py-1 px-2 cursor-pointer min-h-[36px]"
         >
           <RotateCcw
             className={`w-3 h-3 transition-transform duration-300 ${

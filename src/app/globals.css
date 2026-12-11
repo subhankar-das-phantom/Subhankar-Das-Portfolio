@@ -12,8 +12,8 @@
   --surface-muted: #EAE7DF;
 
   --text-primary: #202326;
-  --text-secondary: #53585E;
-  --text-tertiary: #757B82;
+  --text-secondary: #3F444A;
+  --text-tertiary: #525860;
 
   --border: #D8D4CA;
   --border-strong: #BAB5AA;
@@ -36,7 +36,7 @@
   --inverse-bg: #202326;
   --inverse-text: #F3F1EB;
 
-  --nav-glass: rgba(238, 234, 224, 0.86);
+  --nav-glass: rgba(243, 241, 235, 0.95);
   --shadow-paper:
     inset 1px 1px 0 0 rgba(255, 254, 250, 0.65),
     0 2px 5px rgba(28, 30, 34, 0.12),
@@ -70,8 +70,8 @@ html.dark,
   --surface-muted: #2F3439;
 
   --text-primary: #ECEAE2;
-  --text-secondary: #AFB4BC;
-  --text-tertiary: #848B94;
+  --text-secondary: #C2C7CF;
+  --text-tertiary: #9FA6B0;
 
   --border: #363B41;
   --border-strong: #4A5159;
@@ -94,7 +94,7 @@ html.dark,
   --inverse-bg: #ECEAE2;
   --inverse-text: #202326;
 
-  --nav-glass: rgba(32, 35, 38, 0.84);
+  --nav-glass: rgba(32, 35, 38, 0.94);
   --shadow-paper:
     0 1px 2px rgba(0, 0, 0, 0.28),
     0 12px 30px -12px rgba(0, 0, 0, 0.45);
@@ -159,9 +159,11 @@ body {
 /* Pre-generated light-and-shadow embossed WebP materials */
 .paper-grain {
   background-color: var(--bg);
-  background-image: url("/textures/paper-archival.webp?v=5");
-  background-repeat: repeat;
-  background-size: 320px 320px;
+  background-image:
+    linear-gradient(rgba(243, 241, 235, 0.56), rgba(243, 241, 235, 0.56)),
+    url("/textures/paper-archival.webp?v=5");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 320px 320px;
 }
 
 html.dark .paper-grain {
@@ -175,14 +177,15 @@ html.dark .paper-grain {
 .material-archival-hero {
   background-color: #EAE6DC;
   background-image:
-    radial-gradient(ellipse 68% 70% at 24% 24%, rgba(255, 254, 250, 0.12), transparent 62%),
-    radial-gradient(ellipse 92% 88% at 90% 94%, rgba(28, 30, 34, 0.12), transparent 66%),
+    radial-gradient(ellipse 68% 70% at 24% 24%, rgba(255, 254, 250, 0.14), transparent 62%),
+    radial-gradient(ellipse 92% 88% at 90% 94%, rgba(28, 30, 34, 0.08), transparent 66%),
+    linear-gradient(rgba(238, 234, 224, 0.58), rgba(238, 234, 224, 0.58)),
     url("/textures/paper-archival.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 320px 320px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
   box-shadow:
     inset 0 1px 0 rgba(255, 254, 250, 0.72),
-    inset 0 -22px 40px -18px rgba(28, 30, 34, 0.15);
+    inset 0 -22px 40px -18px rgba(28, 30, 34, 0.12);
 }
 
 html.dark .material-archival-hero {
@@ -201,18 +204,19 @@ html.dark .material-archival-hero {
 
 /* Surface B — Recessed Belgian Buckram Bookcloth Shelf Cavity with Deep Occlusion Lip (Frame 01) */
 .material-shelf-cavity {
-  background-color: #DFD9CC;
+  background-color: #E4DFD3;
   background-image:
-    radial-gradient(ellipse 76% 52% at 50% 28%, rgba(255, 253, 248, 0.12), transparent 70%),
-    linear-gradient(180deg, rgba(28, 30, 34, 0.16) 0%, transparent 18%, rgba(28, 30, 34, 0.11) 100%),
+    radial-gradient(ellipse 76% 52% at 50% 28%, rgba(255, 253, 248, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(28, 30, 34, 0.08) 0%, transparent 18%, rgba(28, 30, 34, 0.06) 100%),
+    linear-gradient(rgba(228, 223, 211, 0.54), rgba(228, 223, 211, 0.54)),
     url("/textures/linen-shelf.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 288px 288px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 288px 288px;
   box-shadow:
-    inset 0 28px 46px -14px rgba(28, 30, 34, 0.26),
-    inset 0 -20px 36px -12px rgba(28, 30, 34, 0.16),
-    inset 18px 0 36px -20px rgba(28, 30, 34, 0.12),
-    inset -18px 0 36px -20px rgba(28, 30, 34, 0.12);
+    inset 0 24px 40px -16px rgba(28, 30, 34, 0.18),
+    inset 0 -18px 32px -14px rgba(28, 30, 34, 0.12),
+    inset 16px 0 32px -20px rgba(28, 30, 34, 0.09),
+    inset -16px 0 32px -20px rgba(28, 30, 34, 0.09);
 }
 
 html.dark .material-shelf-cavity {
@@ -230,16 +234,17 @@ html.dark .material-shelf-cavity {
 
 /* Surface C — Raking-Light Diagonal Twill Cotton Stock (Frame 02 Index & Frame 05 Capabilities) */
 .material-editorial-index {
-  background-color: #E8E3D8;
+  background-color: #EBE7DD;
   background-image:
-    radial-gradient(ellipse 72% 62% at 18% 16%, rgba(255, 254, 250, 0.1), transparent 62%),
-    linear-gradient(135deg, transparent 0%, rgba(28, 30, 34, 0.085) 100%),
+    radial-gradient(ellipse 72% 62% at 18% 16%, rgba(255, 254, 250, 0.12), transparent 62%),
+    linear-gradient(135deg, transparent 0%, rgba(28, 30, 34, 0.05) 100%),
+    linear-gradient(rgba(235, 231, 221, 0.68), rgba(235, 231, 221, 0.68)),
     url("/textures/editorial-twill.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 288px 288px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 288px 288px;
   box-shadow:
     inset 0 1px 0 rgba(255, 254, 250, 0.65),
-    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.12);
+    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.1);
 }
 
 html.dark .material-editorial-index {
@@ -255,16 +260,17 @@ html.dark .material-editorial-index {
 
 /* Surface D — Illuminated Archival Accounting Ledger Paper (Frame 03 Bharat Enterprise) */
 .material-ledger-paper {
-  background-color: #E3DDD0;
+  background-color: #E8E3D8;
   background-image:
-    radial-gradient(ellipse 70% 54% at 20% 14%, rgba(255, 254, 250, 0.1), transparent 64%),
-    radial-gradient(ellipse 88% 72% at 88% 92%, rgba(28, 30, 34, 0.115), transparent 68%),
+    radial-gradient(ellipse 70% 54% at 20% 14%, rgba(255, 254, 250, 0.12), transparent 64%),
+    radial-gradient(ellipse 88% 72% at 88% 92%, rgba(28, 30, 34, 0.075), transparent 68%),
+    linear-gradient(rgba(232, 227, 216, 0.62), rgba(232, 227, 216, 0.62)),
     url("/textures/paper-ledger.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 320px 320px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
   box-shadow:
-    inset 0 16px 30px -16px rgba(28, 30, 34, 0.18),
-    inset 0 -18px 34px -18px rgba(28, 30, 34, 0.12);
+    inset 0 16px 30px -16px rgba(28, 30, 34, 0.14),
+    inset 0 -18px 34px -18px rgba(28, 30, 34, 0.1);
 }
 
 html.dark .material-ledger-paper {
@@ -297,16 +303,17 @@ html.dark .material-ledger-paper {
 
 /* Surface F — Overhead Lamp Calm Uncoated Reading Stock (Frame 06 About, Academics & Contributions) */
 .material-reading-paper {
-  background-color: #E7E2D6;
+  background-color: #EBE6DC;
   background-image:
-    radial-gradient(ellipse 76% 60% at 22% 18%, rgba(255, 254, 250, 0.09), transparent 62%),
-    radial-gradient(ellipse 90% 82% at 88% 92%, rgba(28, 30, 34, 0.1), transparent 68%),
+    radial-gradient(ellipse 76% 60% at 22% 18%, rgba(255, 254, 250, 0.12), transparent 62%),
+    radial-gradient(ellipse 90% 82% at 88% 92%, rgba(28, 30, 34, 0.065), transparent 68%),
+    linear-gradient(rgba(235, 230, 220, 0.62), rgba(235, 230, 220, 0.62)),
     url("/textures/paper-archival.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 320px 320px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
   box-shadow:
-    inset 0 14px 28px -18px rgba(28, 30, 34, 0.14),
-    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.1);
+    inset 0 14px 28px -18px rgba(28, 30, 34, 0.12),
+    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.08);
 }
 
 html.dark .material-reading-paper {
@@ -336,10 +343,11 @@ html.dark .material-reading-paper {
 .material-book-stock-cotton {
   background-color: #EDE9DF;
   background-image:
-    linear-gradient(135deg, rgba(255, 254, 250, 0.1) 0%, transparent 45%, rgba(28, 30, 34, 0.085) 100%),
+    linear-gradient(135deg, rgba(255, 254, 250, 0.14) 0%, transparent 45%, rgba(28, 30, 34, 0.06) 100%),
+    linear-gradient(rgba(237, 233, 223, 0.56), rgba(237, 233, 223, 0.56)),
     url("/textures/paper-archival.webp?v=5");
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 260px 260px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 260px 260px;
 }
 
 html.dark .material-book-stock-cotton {
@@ -352,12 +360,13 @@ html.dark .material-book-stock-cotton {
 }
 
 .material-book-stock-ledger {
-  background-color: #E7E1D5;
+  background-color: #ECE7DC;
   background-image:
-    linear-gradient(135deg, rgba(255, 254, 250, 0.08) 0%, transparent 48%, rgba(28, 30, 34, 0.095) 100%),
+    linear-gradient(135deg, rgba(255, 254, 250, 0.12) 0%, transparent 48%, rgba(28, 30, 34, 0.065) 100%),
+    linear-gradient(rgba(236, 231, 220, 0.58), rgba(236, 231, 220, 0.58)),
     url("/textures/paper-ledger.webp?v=5");
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 260px 260px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 260px 260px;
 }
 
 html.dark .material-book-stock-ledger {
@@ -370,12 +379,13 @@ html.dark .material-book-stock-ledger {
 }
 
 .material-book-stock-twill {
-  background-color: #ECE7DC;
+  background-color: #EFEBE1;
   background-image:
-    linear-gradient(135deg, rgba(255, 254, 250, 0.09) 0%, transparent 48%, rgba(28, 30, 34, 0.085) 100%),
+    linear-gradient(135deg, rgba(255, 254, 250, 0.14) 0%, transparent 48%, rgba(28, 30, 34, 0.06) 100%),
+    linear-gradient(rgba(239, 235, 225, 0.62), rgba(239, 235, 225, 0.62)),
     url("/textures/editorial-twill.webp?v=5");
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 260px 260px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 260px 260px;
 }
 
 html.dark .material-book-stock-twill {

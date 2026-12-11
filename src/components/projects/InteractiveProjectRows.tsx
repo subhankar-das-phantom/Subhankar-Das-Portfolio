@@ -120,7 +120,7 @@ export function InteractiveProjectRows() {
               <div className="lg:col-span-5 lg:text-right">
                 <Link
                   href="/work"
-                  className="link-underline inline-flex items-center text-sm font-medium text-brand min-h-[40px]"
+                  className="link-underline inline-flex items-center text-[15px] sm:text-sm font-medium text-brand min-h-[40px]"
                 >
                   <span>Browse complete index (/work)</span>
                 </Link>
@@ -132,7 +132,7 @@ export function InteractiveProjectRows() {
 
         {/* Vertical Unfolding Interactive Engineering Rows */}
         <MotionStaggerGroup
-          className="divide-y divide-rule border-y border-rule"
+          className="divide-y divide-rule border border-rule rounded-[4px] overflow-hidden shadow-paper"
           staggerDelay={0.045}
         >
           {allProjects.map((project, idx) => {
@@ -161,8 +161,8 @@ export function InteractiveProjectRows() {
                     isOpen
                       ? "bg-surface border-l-brand shadow-paper"
                       : isRowHovered
-                      ? "bg-surface/65 border-l-rule-strong"
-                      : "bg-transparent border-l-transparent"
+                      ? "bg-surface border-l-rule-strong"
+                      : "bg-canvas/92 border-l-transparent"
                   }`}
                 >
                 <button
@@ -174,19 +174,19 @@ export function InteractiveProjectRows() {
                       prev === project.slug ? null : project.slug
                     )
                   }
-                  className="w-full py-6 sm:py-7 px-2 sm:px-4 grid grid-cols-12 gap-4 items-center text-left cursor-pointer min-h-[76px]"
+                  className="w-full py-5 sm:py-7 px-3 sm:px-4 grid grid-cols-12 gap-3 sm:gap-4 items-center text-left cursor-pointer min-h-[76px]"
                 >
-                  {/* Oversized Blue Index Number */}
+                  {/* Oversized Copper Index Number */}
                   <div className="col-span-2 sm:col-span-1 font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-brand">
                     {num}
                   </div>
 
                   {/* Title & Category */}
                   <div className="col-span-8 sm:col-span-4 space-y-1 min-w-0">
-                    <div className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-ink truncate">
+                    <div className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] leading-snug text-ink sm:truncate">
                       {project.title}
                     </div>
-                    <div className="text-xs text-ink-subtle">
+                    <div className="text-[13px] sm:text-xs text-ink-muted">
                       {project.categoryLabel}
                       {project.secondaryDiscipline
                         ? ` / ${project.secondaryDiscipline}`
@@ -195,7 +195,7 @@ export function InteractiveProjectRows() {
                   </div>
 
                   {/* Short Description + Stack Line (Desktop / Tablet) */}
-                  <div className="hidden md:block md:col-span-6 space-y-1 min-w-0">
+                  <div className="hidden md:block md:col-span-6 space-y-1.5 min-w-0">
                     <p
                       className={`text-sm leading-snug transition-colors ${
                         isRowHovered || isOpen ? "text-ink" : "text-ink-muted"
@@ -229,11 +229,11 @@ export function InteractiveProjectRows() {
 
                 {/* Mobile Inline Teaser Summary (Visible When Collapsed on Mobile) */}
                 {!isOpen && (
-                  <div className="md:hidden px-2 pb-5 -mt-2 pl-[17%] space-y-1">
-                    <p className="text-xs text-ink-muted leading-relaxed">
+                  <div className="md:hidden px-3.5 pb-5 -mt-1 space-y-2">
+                    <p className="text-sm text-ink-muted leading-relaxed">
                       {project.summary}
                     </p>
-                    <p className="font-mono text-[0.70rem] text-ink-subtle truncate">
+                    <p className="font-mono text-xs text-ink leading-relaxed">
                       {stackSummary}
                     </p>
                   </div>
@@ -246,14 +246,14 @@ export function InteractiveProjectRows() {
                   className="accordion-content"
                 >
                   <div className="accordion-inner">
-                    <div className="px-2 sm:px-4 pb-8 pt-4 border-t border-rule/70 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <div className="px-3.5 sm:px-4 pb-8 pt-4 border-t border-rule/70 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                       {/* Inline Visual Composition */}
                       <div className="lg:col-span-5 space-y-4">
                         <ProjectCoverMotif
                           motif={project.volumeMeta.motif}
                           expanded
                         />
-                        <div className="font-mono text-xs text-ink-subtle">
+                        <div className="font-mono text-[13px] sm:text-xs text-ink-subtle leading-relaxed">
                           Key Invariant:{" "}
                           <span className="text-ink font-medium">
                             {project.volumeMeta.keyInvariant}
@@ -263,20 +263,20 @@ export function InteractiveProjectRows() {
 
                       {/* Technical Decisions, Outcome & Unmistakable Detail Links */}
                       <div className="lg:col-span-7 space-y-5">
-                        <div className="space-y-2">
-                          <div className="font-mono text-xs text-brand font-semibold">
+                        <div className="space-y-2.5">
+                          <div className="font-mono text-[13px] sm:text-xs text-brand font-semibold">
                             Problem &amp; Engineering Decision
                           </div>
-                          <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                          <p className="text-[15px] sm:text-base text-ink-muted leading-relaxed">
                             {project.sections.theProblem}
                           </p>
-                          <p className="text-sm sm:text-base text-ink leading-relaxed">
+                          <p className="text-[15px] sm:text-base text-ink leading-relaxed">
                             {project.sections.keyDecisions}
                           </p>
                         </div>
 
                         {project.metrics && project.metrics.length > 0 && (
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-rule py-4 font-mono text-xs">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-rule py-4 font-mono text-[13px] sm:text-xs">
                             {project.metrics.map((m) => (
                               <div key={m.label} className="space-y-0.5">
                                 <div className="text-ink-subtle">{m.label}</div>
@@ -296,7 +296,7 @@ export function InteractiveProjectRows() {
                           ]}
                         />
 
-                        <div className="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+                        <div className="flex flex-wrap items-center gap-4 pt-1 font-mono text-[13px] sm:text-xs">
                           <Link
                             href={`/work/${project.slug}`}
                             className="btn-tactile inline-flex items-center justify-center px-4 py-2.5 bg-brand hover:bg-brand-hover text-inverse-fg rounded-[4px] font-medium min-h-[42px]"

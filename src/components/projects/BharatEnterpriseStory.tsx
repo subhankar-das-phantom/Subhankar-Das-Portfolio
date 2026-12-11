@@ -81,7 +81,7 @@ export function BharatEnterpriseStory({
         <MotionReveal yOffset={10}>
           <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end border-b border-rule pb-12">
           <div className="lg:col-span-7 space-y-4">
-            <div className="text-xs font-mono text-ink-subtle font-medium">
+            <div className="text-[13px] sm:text-xs font-mono text-ink-subtle font-medium">
               Case Study 01 / {bharatEnterprise.categoryLabel} / {bharatEnterprise.timeline}
             </div>
             {asPageHeading ? (
@@ -188,12 +188,12 @@ export function BharatEnterpriseStory({
                 { label: "Field Network", note: "Slow 4G & retry double-clicks" },
               ].map((step, i) => (
                 <MotionStaggerItem key={step.label} yOffset={8}>
-                  <div className="p-3.5 rounded-[4px] border border-rule bg-canvas shadow-paper space-y-1 h-full">
-                    <div className="text-[0.68rem] text-brand font-semibold">
+                  <div className="p-4 rounded-[4px] border border-rule bg-canvas shadow-paper space-y-1.5 h-full">
+                    <div className="text-xs text-brand font-semibold">
                       0{i + 1}
                     </div>
-                    <div className="font-semibold text-ink">{step.label}</div>
-                    <div className="font-sans text-xs text-ink-muted">{step.note}</div>
+                    <div className="text-sm font-semibold text-ink">{step.label}</div>
+                    <div className="font-sans text-[13.5px] sm:text-xs text-ink-muted">{step.note}</div>
                   </div>
                 </MotionStaggerItem>
               ))}
@@ -321,7 +321,7 @@ export function BharatEnterpriseStory({
                 animate={{ opacity: 1, y: 0 }}
                 exit={isReduced ? undefined : { opacity: 0.68, y: -4 }}
                 transition={{ duration: isReduced ? 0.01 : 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-4xl"
+                className="text-[15px] sm:text-base text-ink-muted leading-relaxed max-w-4xl"
               >
                 {activeLayer.detail}
               </motion.p>
@@ -354,8 +354,8 @@ export function BharatEnterpriseStory({
                   <div
                     className={`transition-[background-color,box-shadow] duration-[180ms] border-l-2 ${
                       isOpen
-                        ? "bg-canvas/85 border-l-brand shadow-paper"
-                        : "border-l-transparent"
+                        ? "bg-surface border-l-brand shadow-paper"
+                        : "bg-canvas/90 border-l-transparent"
                     }`}
                   >
                   <button
@@ -367,12 +367,12 @@ export function BharatEnterpriseStory({
                         prev === d.number ? "" : d.number
                       )
                     }
-                    className="w-full py-5 px-2 grid grid-cols-12 gap-4 items-center text-left cursor-pointer hover:bg-canvas/50 transition-colors"
+                    className="w-full py-5 px-3 grid grid-cols-12 gap-4 items-center text-left cursor-pointer hover:bg-surface/80 transition-colors"
                   >
                     <span className="col-span-2 sm:col-span-1 font-mono text-sm font-semibold text-brand">
                       {d.number}
                     </span>
-                    <span className="col-span-9 sm:col-span-5 text-sm sm:text-base font-semibold text-ink">
+                    <span className="col-span-9 sm:col-span-5 text-[15px] sm:text-base font-semibold text-ink">
                       {d.problem}
                     </span>
                     <span className="hidden sm:block sm:col-span-5 text-xs sm:text-sm text-brand font-medium">
@@ -394,20 +394,20 @@ export function BharatEnterpriseStory({
                     className="accordion-content"
                   >
                     <div className="accordion-inner">
-                      <div className="px-2 pb-6 pt-2 grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-rule/60">
-                        <div className="space-y-1">
-                          <div className="font-mono text-xs text-danger font-medium">
+                      <div className="px-3 pb-6 pt-3 grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-rule/60">
+                        <div className="space-y-1.5">
+                          <div className="font-mono text-[13px] sm:text-xs text-danger font-medium">
                             Observed Impact
                           </div>
-                          <p className="text-sm text-ink-muted leading-relaxed">
+                          <p className="text-[15px] sm:text-sm text-ink-muted leading-relaxed">
                             {d.impact}
                           </p>
                         </div>
-                        <div className="space-y-1">
-                          <div className="font-mono text-xs text-brand font-medium">
+                        <div className="space-y-1.5">
+                          <div className="font-mono text-[13px] sm:text-xs text-brand font-medium">
                             Decision &amp; Code Mechanism ({d.solution})
                           </div>
-                          <p className="text-sm text-ink leading-relaxed">
+                          <p className="text-[15px] sm:text-sm text-ink leading-relaxed">
                             {d.technicalDetails}
                           </p>
                         </div>

@@ -37,7 +37,7 @@ export function CapabilitiesRows() {
                   Core software and systems practices backed directly by shipped codebases, transactional invariants, and measured behavior.
                 </p>
               </div>
-              <div className="lg:col-span-5 lg:text-right text-xs font-mono text-ink-subtle">
+              <div className="lg:col-span-5 lg:text-right text-[13px] sm:text-xs font-mono text-ink-subtle">
                 Select any discipline to expand linked implementations
               </div>
             </div>
@@ -47,7 +47,7 @@ export function CapabilitiesRows() {
 
         {/* Unfolding Editorial Accordion List (Zero Skill Icon Cards) */}
         <MotionStaggerGroup
-          className="divide-y divide-rule border-y border-rule"
+          className="divide-y divide-rule border border-rule rounded-[4px] overflow-hidden shadow-paper"
           staggerDelay={0.05}
         >
           {capabilityDomains.map((cap) => {
@@ -68,8 +68,8 @@ export function CapabilitiesRows() {
                     isOpen
                       ? "bg-surface border-l-brand shadow-paper"
                       : isHovered
-                      ? "bg-surface/65 border-l-rule-strong"
-                      : "bg-transparent border-l-transparent"
+                      ? "bg-surface border-l-rule-strong"
+                      : "bg-canvas/92 border-l-transparent"
                   }`}
                 >
                 <button
@@ -79,9 +79,9 @@ export function CapabilitiesRows() {
                   onClick={() =>
                     setExpandedId((prev) => (prev === cap.id ? null : cap.id))
                   }
-                  className="w-full py-5 sm:py-6 px-2 sm:px-3 grid grid-cols-12 gap-4 items-center text-left cursor-pointer min-h-[68px]"
+                  className="w-full py-5 sm:py-6 px-3 sm:px-4 grid grid-cols-12 gap-3 sm:gap-4 items-center text-left cursor-pointer min-h-[68px]"
                 >
-                  <span className="col-span-2 sm:col-span-1 font-mono text-sm font-semibold text-brand">
+                  <span className="col-span-2 sm:col-span-1 font-mono text-base sm:text-sm font-semibold text-brand">
                     {cap.number}
                   </span>
 
@@ -112,7 +112,7 @@ export function CapabilitiesRows() {
 
                 {/* Mobile visible summary under title */}
                 {!isOpen && (
-                  <p className="sm:hidden px-2 pb-4 -mt-1 pl-[17%] text-xs text-ink-muted leading-relaxed">
+                  <p className="sm:hidden px-3.5 pb-5 -mt-1 text-sm text-ink-muted leading-relaxed">
                     {cap.summary}
                   </p>
                 )}
@@ -123,12 +123,12 @@ export function CapabilitiesRows() {
                   className="accordion-content"
                 >
                   <div className="accordion-inner">
-                    <div className="pb-6 pt-3 px-2 sm:px-3 grid grid-cols-1 lg:grid-cols-12 gap-6 border-t border-rule/60">
+                    <div className="pb-6 pt-3 px-3.5 sm:px-4 grid grid-cols-1 lg:grid-cols-12 gap-6 border-t border-rule/60">
                       <div className="lg:col-span-8 lg:col-start-2 space-y-2.5">
-                        <div className="font-mono text-xs text-brand font-semibold">
+                        <div className="font-mono text-[13px] sm:text-xs text-brand font-semibold">
                           Practical Patterns Applied
                         </div>
-                        <ul className="space-y-2 text-sm text-ink">
+                        <ul className="space-y-2 text-[15px] sm:text-sm text-ink">
                           {cap.invariants.map((inv) => (
                             <li key={inv} className="flex items-start gap-2.5 leading-relaxed">
                               <span className="font-mono text-brand select-none" aria-hidden="true">
@@ -141,10 +141,10 @@ export function CapabilitiesRows() {
                       </div>
 
                       <div className="lg:col-span-3 space-y-2">
-                        <div className="font-mono text-xs text-ink-subtle font-medium">
+                        <div className="font-mono text-[13px] sm:text-xs text-ink-subtle font-medium">
                           Real Projects Using This
                         </div>
-                        <div className="flex flex-col items-start gap-2 font-mono text-xs">
+                        <div className="flex flex-col items-start gap-2 font-mono text-[13px] sm:text-xs">
                           {cap.projects.map((proj) => (
                             <Link
                               key={proj.href}

@@ -15,20 +15,20 @@ export function Footer() {
             <h2 className="text-lg font-semibold tracking-tight text-ink">
               {siteConfig.displayName}
             </h2>
-            <p className="text-xs font-mono text-ink-muted">
+            <p className="text-[13px] sm:text-xs font-mono text-ink-muted">
               {siteConfig.role} — {siteConfig.subRole}
             </p>
-            <p className="text-xs text-ink-subtle pt-1">
+            <p className="text-[13px] sm:text-xs text-ink-subtle pt-1">
               {siteConfig.location}, {siteConfig.country}
             </p>
           </div>
 
           {/* Navigation Index */}
           <div className="md:col-span-3 space-y-3">
-            <p className="font-mono text-xs font-semibold text-ink">
+            <p className="font-mono text-[13px] sm:text-xs font-semibold text-ink">
               Navigation
             </p>
-            <ul className="space-y-2 text-xs font-mono">
+            <ul className="space-y-2.5 sm:space-y-2 text-[13px] sm:text-xs font-mono">
               <li>
                 <Link href="/work" className="text-ink-muted hover:text-ink transition-colors">
                   Selected Work
@@ -64,10 +64,10 @@ export function Footer() {
 
           {/* Direct Coordinates */}
           <div className="md:col-span-4 space-y-3">
-            <p className="font-mono text-xs font-semibold text-ink">
+            <p className="font-mono text-[13px] sm:text-xs font-semibold text-ink">
               Coordinates
             </p>
-            <ul className="space-y-2.5 text-xs font-mono">
+            <ul className="space-y-2.5 text-[13px] sm:text-xs font-mono">
               <li>
                 <a
                   href={`mailto:${siteConfig.email}`}

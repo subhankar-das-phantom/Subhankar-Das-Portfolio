@@ -371,7 +371,7 @@ export function VcaInteractiveInspector({
                       : "bg-canvas border-rule text-ink-muted hover:border-rule-strong hover:text-ink"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1 text-[0.68rem]">
+                  <div className="flex items-center justify-between gap-1 text-xs">
                     <span
                       className={
                         isSelected ? "text-accent font-semibold" : "text-ink-subtle"
@@ -380,12 +380,12 @@ export function VcaInteractiveInspector({
                       {item.stage}
                     </span>
                     {item.bypassedByFastPath && (
-                      <span className="text-[0.60rem] uppercase text-ink-subtle">
+                      <span className="text-[10px] uppercase text-ink-subtle">
                         Opt
                       </span>
                     )}
                   </div>
-                  <div className="text-[0.72rem] font-semibold leading-tight text-ink line-clamp-2 pt-1">
+                  <div className="text-xs font-semibold leading-tight text-ink line-clamp-2 pt-1">
                     {item.name}
                   </div>
                   <span
@@ -450,12 +450,12 @@ export function VcaInteractiveInspector({
                   </div>
                 </div>
 
-                <div className="md:col-span-8 space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 font-mono text-xs text-ink font-medium">
+                <div className="md:col-span-8 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 font-mono text-[13px] sm:text-xs text-ink font-medium">
                     <Cpu className="w-3.5 h-3.5 text-ink-subtle" aria-hidden="true" />
                     <span>{activeStage.subsystem}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+                  <p className="text-sm text-ink-muted leading-relaxed">
                     {activeStage.detail}
                   </p>
                 </div>

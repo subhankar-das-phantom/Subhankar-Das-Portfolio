@@ -55,7 +55,7 @@ export function MetricComparisonList({ metrics }: { metrics: ProjectMetric[] }) 
               )}
             </div>
 
-            <p className="sm:col-span-7 text-xs sm:text-sm text-ink-muted leading-relaxed">
+            <p className="sm:col-span-7 text-sm text-ink-muted leading-relaxed">
               {metric.detail}
             </p>
           </div>

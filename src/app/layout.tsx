@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { RouteScrollReset } from "@/components/layout/RouteScrollReset";
+import { DesktopScrollChoreography } from "@/components/motion/DesktopScrollChoreography";
 import { defaultMetadata, generatePersonJsonLd, generateWebSiteJsonLd } from "@/lib/metadata";
 
 const geistSans = Geist({
@@ -14,7 +15,7 @@ const geistSans = Geist({
 const newsreaderSerif = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
 });
 
@@ -74,6 +75,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <RouteScrollReset />
+        <DesktopScrollChoreography />
         <Navbar />
         <main id="main-content" className="flex-1">
           {children}
