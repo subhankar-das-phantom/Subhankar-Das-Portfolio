@@ -15,6 +15,7 @@ export interface SiteConfig {
     github: string;
     linkedin: string;
     resume: string;
+    detailedCv: string;
     gmailCompose: string;
   };
   navigation: {
@@ -45,6 +46,7 @@ export const siteConfig: SiteConfig = {
     github: "https://github.com/subhankar-das-phantom",
     linkedin: "https://www.linkedin.com/in/subhankar-das-610883317/",
     resume: "/resume/Subhankar-Das-Resume.pdf",
+    detailedCv: "/resume/Subhankar-Das-Detailed-CV.pdf",
     gmailCompose: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CANONICAL_EMAIL)}&su=Software%20Engineering%20Opportunity%20%E2%80%94%20Subhankar%20Das`,
   },
   navigation: [
