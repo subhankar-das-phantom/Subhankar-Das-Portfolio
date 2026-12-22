@@ -299,6 +299,7 @@ export function HomeScrollChoreography() {
       };
 
       paintPips(0);
+      let lastPaintedIdx = 0;
       syncRunwayHeight(true);
       ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
       window.addEventListener("orientationchange", onOrientationChange);
@@ -313,7 +314,7 @@ export function HomeScrollChoreography() {
             trigger: workSection,
             start: "top top",
             end: "bottom bottom",
-            scrub: window.innerWidth < 1024 ? 0.25 : 0.45,
+            scrub: window.innerWidth < 1024 ? true : 0.4,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               if (progress) {
@@ -323,13 +324,16 @@ export function HomeScrollChoreography() {
                 plates.length - 1,
                 Math.max(0, Math.round(self.progress * (plates.length - 1)))
               );
-              paintPips(idx);
-              const label = `0${idx + 1} / 0${plates.length}`;
-              if (counter) {
-                counter.textContent = label;
-              }
-              if (mobileCounter) {
-                mobileCounter.textContent = label;
+              if (idx !== lastPaintedIdx) {
+                lastPaintedIdx = idx;
+                paintPips(idx);
+                const label = `0${idx + 1} / 0${plates.length}`;
+                if (counter) {
+                  counter.textContent = label;
+                }
+                if (mobileCounter) {
+                  mobileCounter.textContent = label;
+                }
               }
             },
           },

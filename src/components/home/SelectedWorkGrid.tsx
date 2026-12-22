@@ -40,6 +40,9 @@ export function SelectedWorkGrid() {
   const stageRef = useRef<HTMLDivElement>(null);
 
   const handleMove = (e: MouseEvent<HTMLElement>) => {
+    if (typeof window === "undefined" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
     e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
@@ -210,7 +213,7 @@ export function SelectedWorkGrid() {
                   key={project.slug}
                   data-work-plate
                   onMouseMove={handleMove}
-                  className="timeline-card-glow group relative motion-reduce:snap-center shrink-0 w-[84vw] sm:w-[66vw] lg:w-[44vw] xl:w-[39vw] max-w-[600px] flex flex-col justify-between overflow-hidden rounded-xl border border-rule-strong/70 bg-surface/95 hover:border-accent/60 transition-colors shadow-paper"
+                  className="timeline-card-glow group relative motion-reduce:snap-center shrink-0 w-[84vw] sm:w-[66vw] lg:w-[44vw] xl:w-[39vw] max-w-[600px] flex flex-col justify-between overflow-hidden rounded-xl border border-rule-strong/75 bg-surface lg:hover:border-accent/60 lg:transition-colors lg:shadow-paper"
                 >
                   {/* Visual Window */}
                   <Link
@@ -272,7 +275,7 @@ export function SelectedWorkGrid() {
                       </div>
                     )}
 
-                    <span className="absolute top-3.5 left-4 px-2.5 py-1 bg-canvas/85 backdrop-blur-md border border-rule text-[11.5px] font-mono text-brand">
+                    <span className="absolute top-3.5 left-4 px-2.5 py-1 bg-canvas/95 border border-rule text-[11.5px] font-mono text-brand">
                       <span className="text-accent">{volNum}</span> · {PROOF_STAT[project.slug]}
                     </span>
                   </Link>

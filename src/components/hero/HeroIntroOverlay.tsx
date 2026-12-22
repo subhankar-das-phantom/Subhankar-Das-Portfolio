@@ -787,10 +787,6 @@ function HulkSmashIntro() {
             alt=""
             decoding="sync"
             className="w-full h-full object-cover object-center"
-            style={{
-              // Moody MCU-style desaturated olive-emerald cinema grade (zero neon cartoon green!)
-              filter: "contrast(1.26) brightness(0.84) sepia(0.48) hue-rotate(58deg) saturate(1.18)",
-            }}
           />
           {/* Subtle cool emerald top-knuckle bounce */}
           <div
