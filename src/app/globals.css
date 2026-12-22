@@ -2,53 +2,57 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  /* Three-Color Publication Identity:
-     Foundation 1 (Warm Archival Paper): #F3F1EB
-     Foundation 2 (Deep Matte Graphite Ink): #202326
-     Accent (Copper — ~170° wheel separation from technical 210° slate blue): #A84E24 */
-  --bg: #F3F1EB;
-  --surface: #F8F6F1;
-  --surface-muted: #EAE7DF;
+/* =========================================================================
+   Super-Hero Subtle Cinematic Color Themes
+   Default: Loki (Obsidian Emerald + Timeline Gold)
+   Switchable: Wolverine (Matte Graphite + Adamantium Gold + Steel)
+               Hulk (Charcoal Basalt + Gamma Green + Muted Violet)
+   ========================================================================= */
 
-  --text-primary: #202326;
-  --text-secondary: #3F444A;
-  --text-tertiary: #525860;
+:root,
+html[data-hero="loki"] {
+  --bg: #080c0a;
+  --surface: #0e1512;
+  --surface-muted: #141e1a;
 
-  --border: #D8D4CA;
-  --border-strong: #BAB5AA;
+  --text-primary: #f2efe7;
+  --text-secondary: #b4c0b9;
+  --text-tertiary: #7e8f86;
 
-  /* Unified primary interactive accent (Copper, WCAG AA 4.95:1+ on #F3F1EB & #F8F6F1) */
-  --primary: #A84E24;
-  --primary-hover: #8E3F1B;
-  --primary-soft: #F1E1D6;
+  --border: #1d2b24;
+  --border-strong: #2d4237;
 
-  /* Reserved secondary semantic/technical channel */
-  --accent: #1E4E79;
-  --accent-soft: #DFE8F1;
+  /* Primary: subtle emerald */
+  --primary: #22c58b;
+  --primary-hover: #38d99f;
+  --primary-soft: rgba(34, 197, 139, 0.14);
 
-  --success: #2D6A4F;
-  --success-soft: rgba(45, 106, 79, 0.1);
-  --warning: #9A6A24;
-  --danger: #A6473C;
-  --danger-soft: rgba(166, 71, 60, 0.08);
+  /* Accent: antique timeline gold */
+  --accent: #d4af55;
+  --accent-soft: rgba(212, 175, 85, 0.14);
 
-  --inverse-bg: #202326;
-  --inverse-text: #F3F1EB;
+  /* Hero atmospheric glow */
+  --hero-glow-a: rgba(34, 197, 139, 0.22);
+  --hero-glow-b: rgba(212, 175, 85, 0.16);
+  --hero-seam: #d4af55;
 
-  --nav-glass: rgba(243, 241, 235, 0.95);
-  --shadow-paper:
-    inset 1px 1px 0 0 rgba(255, 254, 250, 0.65),
-    0 2px 5px rgba(28, 30, 34, 0.12),
-    5px 14px 30px -10px rgba(28, 30, 34, 0.22),
-    0 0 0 1px rgba(28, 30, 34, 0.08);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.12);
+  --warning: #e5b84b;
+  --danger: #e06c65;
+  --danger-soft: rgba(224, 108, 101, 0.14);
+
+  --inverse-bg: #f2efe7;
+  --inverse-text: #080c0a;
+
+  --nav-glass: rgba(8, 12, 10, 0.78);
+  --shadow-paper: 0 2px 10px rgba(0, 0, 0, 0.35), 0 18px 40px -16px rgba(0, 0, 0, 0.65);
   --shadow-plate:
-    inset 1px 1px 0 0 rgba(255, 255, 255, 0.85),
-    0 5px 10px rgba(28, 30, 34, 0.15),
-    12px 28px 54px -12px rgba(28, 30, 34, 0.34),
-    0 0 0 1px rgba(28, 30, 34, 0.11);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 12px 30px -10px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
 
-  /* Motion Timing & Easing Tokens */
+  /* Motion Tokens */
   --motion-instant: 100ms;
   --motion-fast: 160ms;
   --motion-standard: 220ms;
@@ -62,47 +66,68 @@
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-html.dark,
-.theme-charcoal {
-  /* Foundation 2 Dark Matte Graphite (#202326 base — zero pure black) */
-  --bg: #202326;
-  --surface: #272B2F;
-  --surface-muted: #2F3439;
+html[data-hero="wolverine"] {
+  --bg: #0a0a0b;
+  --surface: #121214;
+  --surface-muted: #19191d;
 
-  --text-primary: #ECEAE2;
-  --text-secondary: #C2C7CF;
-  --text-tertiary: #9FA6B0;
+  --text-primary: #f3f0e8;
+  --text-secondary: #c2c0ba;
+  --text-tertiary: #8b8880;
 
-  --border: #363B41;
-  --border-strong: #4A5159;
+  --border: #262522;
+  --border-strong: #3b3832;
 
-  /* Matte Copper Accent in Dark Mode (~5.6:1 contrast on #202326) */
-  --primary: #DE8A5E;
-  --primary-hover: #EAA27C;
-  --primary-soft: rgba(222, 138, 94, 0.16);
+  /* Primary: subtle adamantium amber-gold */
+  --primary: #e5a922;
+  --primary-hover: #f2be46;
+  --primary-soft: rgba(229, 169, 34, 0.14);
 
-  /* Reserved Technical Diagram Slate-Blue */
-  --accent: #78A8D8;
-  --accent-soft: rgba(120, 168, 216, 0.14);
+  /* Accent: cold steel */
+  --accent: #cbd5e1;
+  --accent-soft: rgba(203, 213, 225, 0.14);
 
-  --success: #52B888;
-  --success-soft: rgba(82, 184, 136, 0.14);
-  --warning: #E0A44B;
-  --danger: #E07468;
-  --danger-soft: rgba(224, 116, 104, 0.14);
+  /* Hero atmospheric glow */
+  --hero-glow-a: rgba(229, 169, 34, 0.2);
+  --hero-glow-b: rgba(220, 38, 38, 0.16);
+  --hero-seam: #e2e8f0;
 
-  --inverse-bg: #ECEAE2;
-  --inverse-text: #202326;
+  --inverse-bg: #f3f0e8;
+  --inverse-text: #0a0a0b;
 
-  --nav-glass: rgba(32, 35, 38, 0.94);
-  --shadow-paper:
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 12px 30px -12px rgba(0, 0, 0, 0.45);
-  --shadow-plate:
-    -1px -1px 0 0 rgba(255, 255, 255, 0.06),
-    0 8px 20px rgba(0, 0, 0, 0.38),
-    12px 32px 68px -16px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
+  --nav-glass: rgba(10, 10, 11, 0.8);
+}
+
+html[data-hero="hulk"] {
+  --bg: #090c0a;
+  --surface: #101612;
+  --surface-muted: #17201a;
+
+  --text-primary: #f0f5f0;
+  --text-secondary: #b5c5b8;
+  --text-tertiary: #7f9484;
+
+  --border: #1e2b22;
+  --border-strong: #2f4335;
+
+  /* Primary: gamma green */
+  --primary: #4ade80;
+  --primary-hover: #72ea9d;
+  --primary-soft: rgba(74, 222, 128, 0.14);
+
+  /* Accent: muted smoky violet */
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.14);
+
+  /* Hero atmospheric glow */
+  --hero-glow-a: rgba(74, 222, 128, 0.22);
+  --hero-glow-b: rgba(124, 58, 237, 0.16);
+  --hero-seam: #4ade80;
+
+  --inverse-bg: #f0f5f0;
+  --inverse-text: #090c0a;
+
+  --nav-glass: rgba(9, 12, 10, 0.8);
 }
 
 @theme inline {
@@ -126,9 +151,10 @@ html.dark,
   --color-inverse: var(--inverse-bg);
   --color-inverse-fg: var(--inverse-text);
 
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-big-shoulders), var(--font-manrope), Impact, sans-serif;
 }
 
 * {
@@ -139,9 +165,8 @@ html.dark,
 html {
   background-color: var(--bg);
   color: var(--text-primary);
-  scroll-behavior: smooth;
   font-family: var(--font-sans);
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 body {
@@ -149,370 +174,46 @@ body {
   color: var(--text-primary);
   min-height: 100vh;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  transition: background-color 320ms var(--ease-standard), color 220ms var(--ease-standard);
 }
 
-/* Pre-generated light-and-shadow embossed WebP materials */
-.paper-grain {
+/* Subtle film grain veil (zero clutter, pure cinema finish) */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Legacy surface aliases mapped cleanly to active hero theme so sub-pages stay cohesive */
+.paper-grain,
+.material-archival-hero,
+.material-shelf-cavity,
+.material-editorial-index,
+.material-ledger-paper,
+.material-graphite-mineral,
+.material-reading-paper,
+.material-colophon-closing {
   background-color: var(--bg);
   background-image:
-    linear-gradient(rgba(243, 241, 235, 0.56), rgba(243, 241, 235, 0.56)),
-    url("/textures/paper-archival.webp?v=5");
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 320px 320px;
+    radial-gradient(ellipse 68% 58% at 22% 14%, var(--hero-glow-a), transparent 62%),
+    radial-gradient(ellipse 56% 52% at 86% 86%, var(--hero-glow-b), transparent 64%);
+  background-size: 100% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-html.dark .paper-grain {
-  background-color: #202326;
-  background-image: url("/textures/graphite-mineral.webp?v=5");
-  background-repeat: repeat;
-  background-size: 320px 320px;
-}
-
-/* Surface A — Warm Verge & Chain Laid Paper under Natural Raking Light + Soft Perimeter Shade (Frame 00 Hero) */
-.material-archival-hero {
-  background-color: #EAE6DC;
-  background-image:
-    radial-gradient(ellipse 68% 70% at 24% 24%, rgba(255, 254, 250, 0.14), transparent 62%),
-    radial-gradient(ellipse 92% 88% at 90% 94%, rgba(28, 30, 34, 0.08), transparent 66%),
-    linear-gradient(rgba(238, 234, 224, 0.58), rgba(238, 234, 224, 0.58)),
-    url("/textures/paper-archival.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 254, 250, 0.72),
-    inset 0 -22px 40px -18px rgba(28, 30, 34, 0.12);
-}
-
-html.dark .material-archival-hero {
-  background-color: #202326;
-  background-image:
-    radial-gradient(ellipse 64% 68% at 28% 26%, rgba(236, 234, 226, 0.072), transparent 62%),
-    radial-gradient(ellipse 54% 58% at 76% 48%, rgba(222, 138, 94, 0.085), transparent 64%),
-    radial-gradient(ellipse 95% 95% at 88% 92%, rgba(8, 10, 12, 0.34), transparent 70%),
-    url("/textures/graphite-mineral.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    inset 0 -24px 44px -20px rgba(0, 0, 0, 0.45);
-}
-
-/* Surface B — Recessed Belgian Buckram Bookcloth Shelf Cavity with Deep Occlusion Lip (Frame 01) */
-.material-shelf-cavity {
-  background-color: #E4DFD3;
-  background-image:
-    radial-gradient(ellipse 76% 52% at 50% 28%, rgba(255, 253, 248, 0.16), transparent 70%),
-    linear-gradient(180deg, rgba(28, 30, 34, 0.08) 0%, transparent 18%, rgba(28, 30, 34, 0.06) 100%),
-    linear-gradient(rgba(228, 223, 211, 0.54), rgba(228, 223, 211, 0.54)),
-    url("/textures/linen-shelf.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 288px 288px;
-  box-shadow:
-    inset 0 24px 40px -16px rgba(28, 30, 34, 0.18),
-    inset 0 -18px 32px -14px rgba(28, 30, 34, 0.12),
-    inset 16px 0 32px -20px rgba(28, 30, 34, 0.09),
-    inset -16px 0 32px -20px rgba(28, 30, 34, 0.09);
-}
-
-html.dark .material-shelf-cavity {
-  background-color: #191B1E;
-  background-image:
-    radial-gradient(ellipse 74% 48% at 50% 22%, rgba(236, 234, 226, 0.068), transparent 70%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(14, 16, 18, 0.18) 50%, rgba(0, 0, 0, 0.34) 100%),
-    url("/textures/graphite-cloth.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 288px 288px;
-  box-shadow:
-    inset 0 28px 50px -14px rgba(0, 0, 0, 0.7),
-    inset 0 -20px 36px -14px rgba(0, 0, 0, 0.52);
-}
-
-/* Surface C — Raking-Light Diagonal Twill Cotton Stock (Frame 02 Index & Frame 05 Capabilities) */
-.material-editorial-index {
-  background-color: #EBE7DD;
-  background-image:
-    radial-gradient(ellipse 72% 62% at 18% 16%, rgba(255, 254, 250, 0.12), transparent 62%),
-    linear-gradient(135deg, transparent 0%, rgba(28, 30, 34, 0.05) 100%),
-    linear-gradient(rgba(235, 231, 221, 0.68), rgba(235, 231, 221, 0.68)),
-    url("/textures/editorial-twill.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 288px 288px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 254, 250, 0.65),
-    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.1);
-}
-
-html.dark .material-editorial-index {
-  background-color: #202326;
-  background-image:
-    radial-gradient(ellipse 74% 66% at 24% 18%, rgba(236, 234, 226, 0.056), transparent 66%),
-    repeating-linear-gradient(135deg, rgba(236, 234, 226, 0.022) 0 1px, transparent 1px 11px),
-    url("/textures/graphite-cloth.webp?v=5");
-  background-repeat: no-repeat, repeat, repeat;
-  background-size: 100% 100%, auto, 288px 288px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-}
-
-/* Surface D — Illuminated Archival Accounting Ledger Paper (Frame 03 Bharat Enterprise) */
-.material-ledger-paper {
-  background-color: #E8E3D8;
-  background-image:
-    radial-gradient(ellipse 70% 54% at 20% 14%, rgba(255, 254, 250, 0.12), transparent 64%),
-    radial-gradient(ellipse 88% 72% at 88% 92%, rgba(28, 30, 34, 0.075), transparent 68%),
-    linear-gradient(rgba(232, 227, 216, 0.62), rgba(232, 227, 216, 0.62)),
-    url("/textures/paper-ledger.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
-  box-shadow:
-    inset 0 16px 30px -16px rgba(28, 30, 34, 0.14),
-    inset 0 -18px 34px -18px rgba(28, 30, 34, 0.1);
-}
-
-html.dark .material-ledger-paper {
-  background-color: #24282C;
-  background-image:
-    linear-gradient(to bottom, transparent 31px, rgba(236, 234, 226, 0.036) 32px),
-    radial-gradient(ellipse 78% 58% at 26% 14%, rgba(236, 234, 226, 0.05), transparent 64%),
-    radial-gradient(ellipse 80% 60% at 88% 85%, rgba(8, 10, 12, 0.28), transparent 68%),
-    linear-gradient(rgba(40, 44, 50, 0.24), rgba(40, 44, 50, 0.24)),
-    url("/textures/graphite-mineral.webp?v=5");
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 32px, 100% 100%, 100% 100%, 100% 100%, 320px 320px;
-  box-shadow: inset 0 14px 30px -18px rgba(0, 0, 0, 0.45);
-}
-
-/* Surface E — Lit Graphite Workstation & Fiducial Crosshair Stone (Frame 04 VCA) */
-.material-graphite-mineral {
-  background-color: #202326;
-  background-image:
-    radial-gradient(ellipse 68% 54% at 48% 22%, rgba(236, 234, 226, 0.072), transparent 62%),
-    radial-gradient(ellipse 58% 48% at 16% 84%, rgba(120, 168, 216, 0.055), transparent 64%),
-    radial-gradient(ellipse 95% 95% at 88% 92%, rgba(8, 10, 12, 0.42), transparent 72%),
-    url("/textures/graphite-mineral.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.065),
-    inset 0 -22px 44px -18px rgba(0, 0, 0, 0.48);
-}
-
-/* Surface F — Overhead Lamp Calm Uncoated Reading Stock (Frame 06 About, Academics & Contributions) */
-.material-reading-paper {
-  background-color: #EBE6DC;
-  background-image:
-    radial-gradient(ellipse 76% 60% at 22% 18%, rgba(255, 254, 250, 0.12), transparent 62%),
-    radial-gradient(ellipse 90% 82% at 88% 92%, rgba(28, 30, 34, 0.065), transparent 68%),
-    linear-gradient(rgba(235, 230, 220, 0.62), rgba(235, 230, 220, 0.62)),
-    url("/textures/paper-archival.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 320px 320px;
-  box-shadow:
-    inset 0 14px 28px -18px rgba(28, 30, 34, 0.12),
-    inset 0 -16px 32px -18px rgba(28, 30, 34, 0.08);
-}
-
-html.dark .material-reading-paper {
-  background-color: #25292D;
-  background-image:
-    radial-gradient(ellipse 78% 62% at 22% 18%, rgba(236, 234, 226, 0.048), transparent 66%),
-    linear-gradient(rgba(38, 42, 47, 0.28), rgba(38, 42, 47, 0.28)),
-    url("/textures/graphite-mineral.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 320px 320px;
-}
-
-/* Surface G — Hardbound Buckram Back Cover with Copper Rim Beam (Frame 07 Contact Finale) */
-.material-colophon-closing {
-  background-color: #1D2023;
-  background-image:
-    radial-gradient(ellipse 68% 68% at 24% 24%, rgba(236, 234, 226, 0.058), transparent 62%),
-    radial-gradient(ellipse 68% 72% at 82% 24%, rgba(222, 138, 94, 0.11), transparent 64%),
-    radial-gradient(ellipse 96% 96% at 50% 96%, rgba(8, 10, 12, 0.44), transparent 72%),
-    url("/textures/graphite-cloth.webp?v=5");
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 288px 288px;
-  box-shadow: inset 0 22px 44px -16px rgba(0, 0, 0, 0.56);
-}
-
-/* Tactile Paper Book Stock Surfaces (Crisp Grain + Natural Edge Shadow Vignette) */
-.material-book-stock-cotton {
-  background-color: #EDE9DF;
-  background-image:
-    linear-gradient(135deg, rgba(255, 254, 250, 0.14) 0%, transparent 45%, rgba(28, 30, 34, 0.06) 100%),
-    linear-gradient(rgba(237, 233, 223, 0.56), rgba(237, 233, 223, 0.56)),
-    url("/textures/paper-archival.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 260px 260px;
-}
-
-html.dark .material-book-stock-cotton {
-  background-color: #262A2F;
-  background-image:
-    linear-gradient(135deg, rgba(236, 234, 226, 0.045) 0%, transparent 50%, rgba(0, 0, 0, 0.18) 100%),
-    url("/textures/graphite-mineral.webp?v=5");
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 260px 260px;
-}
-
-.material-book-stock-ledger {
-  background-color: #ECE7DC;
-  background-image:
-    linear-gradient(135deg, rgba(255, 254, 250, 0.12) 0%, transparent 48%, rgba(28, 30, 34, 0.065) 100%),
-    linear-gradient(rgba(236, 231, 220, 0.58), rgba(236, 231, 220, 0.58)),
-    url("/textures/paper-ledger.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 260px 260px;
-}
-
-html.dark .material-book-stock-ledger {
-  background-color: #292E33;
-  background-image:
-    linear-gradient(135deg, rgba(236, 234, 226, 0.04) 0%, transparent 50%, rgba(0, 0, 0, 0.2) 100%),
-    url("/textures/graphite-mineral.webp?v=5");
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 260px 260px;
-}
-
+.material-book-stock-cotton,
+.material-book-stock-ledger,
 .material-book-stock-twill {
-  background-color: #EFEBE1;
-  background-image:
-    linear-gradient(135deg, rgba(255, 254, 250, 0.14) 0%, transparent 48%, rgba(28, 30, 34, 0.06) 100%),
-    linear-gradient(rgba(239, 235, 225, 0.62), rgba(239, 235, 225, 0.62)),
-    url("/textures/editorial-twill.webp?v=5");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 260px 260px;
-}
-
-html.dark .material-book-stock-twill {
-  background-color: #25292E;
-  background-image:
-    linear-gradient(135deg, rgba(236, 234, 226, 0.045) 0%, transparent 52%, rgba(0, 0, 0, 0.22) 100%),
-    repeating-linear-gradient(135deg, rgba(236, 234, 226, 0.022) 0 1px, transparent 1px 11px),
-    url("/textures/graphite-cloth.webp?v=5");
-  background-repeat: no-repeat, repeat, repeat;
-  background-size: 100% 100%, auto, 260px 260px;
-}
-
-/* Physical Two-Page Spread Curved Page-Crest Lighting & Center Binding Gutter Shadow */
-@media (min-width: 1024px) {
-  .spread-page-left {
-    background-image: linear-gradient(
-      90deg,
-      rgba(28, 30, 34, 0.05) 0%,
-      rgba(255, 254, 250, 0.14) 40%,
-      rgba(28, 30, 34, 0.03) 76%,
-      rgba(28, 30, 34, 0.24) 100%
-    );
-    box-shadow: inset -28px 0 38px -16px rgba(28, 30, 34, 0.3);
-  }
-  .spread-page-right {
-    background-image: linear-gradient(
-      90deg,
-      rgba(28, 30, 34, 0.2) 0%,
-      rgba(255, 254, 250, 0.12) 16%,
-      transparent 56%,
-      rgba(28, 30, 34, 0.06) 100%
-    );
-    box-shadow: inset 28px 0 36px -16px rgba(28, 30, 34, 0.26);
-  }
-  html.dark .spread-page-left {
-    background-image: linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.12) 0%,
-      rgba(236, 234, 226, 0.03) 44%,
-      rgba(0, 0, 0, 0.26) 100%
-    );
-    box-shadow: inset -22px 0 34px -18px rgba(0, 0, 0, 0.52);
-  }
-  html.dark .spread-page-right {
-    background-image: linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.24) 0%,
-      rgba(236, 234, 226, 0.032) 18%,
-      transparent 62%,
-      rgba(0, 0, 0, 0.1) 100%
-    );
-    box-shadow: inset 22px 0 32px -18px rgba(0, 0, 0, 0.44);
-  }
-}
-
-/* Desktop Physical Shelf Ledge Contact + Cast Shadow Beneath Volumes */
-.shelf-ledge {
-  position: relative;
-}
-
-.shelf-ledge::after {
-  content: "";
-  display: block;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--border-strong) 10%,
-    var(--border-strong) 90%,
-    transparent 100%
+  background-color: var(--surface);
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.25) 100%
   );
-  box-shadow:
-    0 3px 6px rgba(28, 30, 34, 0.18),
-    0 14px 28px -4px rgba(28, 30, 34, 0.26);
-}
-
-html.dark .shelf-ledge::after {
-  box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.45),
-    0 12px 26px -4px rgba(0, 0, 0, 0.56);
-}
-
-/* Physical Book Cloth Binding & Multi-Page Fore-Edge Thickness */
-.book-cloth-spine {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.085) 0 1px,
-    transparent 1px 3px
-  );
-  box-shadow: inset -2px 0 5px rgba(0, 0, 0, 0.16);
-}
-
-.book-fore-edge {
-  background-image: repeating-linear-gradient(
-    to right,
-    rgba(32, 35, 38, 0.09) 0 1px,
-    rgba(255, 255, 255, 0.42) 1px 2px
-  );
-}
-
-html.dark .book-fore-edge,
-.book-fore-edge-dark {
-  background-image: repeating-linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.42) 0 1px,
-    rgba(236, 234, 226, 0.11) 1px 2px
-  );
-}
-
-/* Native CSS Scroll-Driven Section Atmosphere Elevation (Desktop 60fps Compositor-Only) */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-    @keyframes scrollDepthLift {
-      from {
-        transform: translateY(10px);
-      }
-      to {
-        transform: translateY(-6px);
-      }
-    }
-
-    .scroll-parallax-soft {
-      animation: scrollDepthLift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-  }
 }
 
 .shadow-paper {
@@ -523,12 +224,250 @@ html.dark .book-fore-edge,
   box-shadow: var(--shadow-plate);
 }
 
+/* Monumental background display wordmark */
+.hero-giant-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 0.82;
+  font-size: clamp(4.2rem, 18.5vw, 19rem);
+  background: linear-gradient(
+    180deg,
+    rgba(245, 243, 236, 0.96) 0%,
+    rgba(245, 243, 236, 0.74) 58%,
+    rgba(245, 243, 236, 0.16) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+  filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.55));
+}
+
+/* Single silky per-glyph anamorphic brass light sweep gliding across locked letterforms */
+@keyframes lokiTitleLightSweep {
+  0% {
+    background-position: 155% 0%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.88;
+  }
+  80% {
+    opacity: 0.78;
+  }
+  100% {
+    background-position: -55% 0%;
+    opacity: 0;
+  }
+}
+
+.loki-glyph-sweep {
+  background: linear-gradient(
+    112deg,
+    transparent 26%,
+    rgba(204, 168, 92, 0.16) 42%,
+    rgba(248, 239, 214, 0.86) 50%,
+    rgba(46, 144, 108, 0.18) 58%,
+    transparent 74%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation-name: lokiTitleLightSweep;
+  animation-duration: 0.78s;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+.hero-giant-word-outline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 0.82;
+  font-size: clamp(4.2rem, 18.5vw, 19rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--hero-seam);
+  user-select: none;
+  filter: drop-shadow(0 0 18px var(--hero-glow-a));
+}
+
+/* Smaller "Das" signature tucked cleanly underneath the "AR" corner of SUBHANKAR */
+.hero-das-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 0.88;
+  font-size: clamp(1.5rem, 4.8vw, 4.8rem);
+  margin-top: -0.22em;
+  padding-right: 0.08em;
+  color: var(--primary);
+}
+
+/* Wolverine timed slash shake (slash hit at 0.44s + secondary rip recoil at 0.96s) */
+@keyframes wolverineSlashShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  8% {
+    transform: translate3d(-12px, 5px, 0) rotate(-0.45deg);
+  }
+  18% {
+    transform: translate3d(11px, -5px, 0) rotate(0.38deg);
+  }
+  30% {
+    transform: translate3d(-8px, 3px, 0) rotate(-0.26deg);
+  }
+  44% {
+    transform: translate3d(5px, -2px, 0) rotate(0.14deg);
+  }
+  58% {
+    transform: translate3d(-1px, 0, 0) rotate(0deg);
+  }
+  66% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  74% {
+    transform: translate3d(-6px, 2px, 0) rotate(-0.18deg);
+  }
+  86% {
+    transform: translate3d(4px, -1px, 0) rotate(0.1deg);
+  }
+}
+
+.animate-wolverine-shake {
+  animation: wolverineSlashShake 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s 1 both;
+}
+
+/* Hulk live-action camera impact: subtle anticipation inhale -> sharp jolt -> damped rumble */
+@keyframes hulkImpactShake {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  28% {
+    transform: translate3d(0, 0, 0) scale(0.985);
+  }
+  37% {
+    transform: translate3d(0, 0, 0) scale(0.982);
+  }
+  /* IMPACT at ~0.44s: brutal directional camera jolt + zoom punch */
+  40% {
+    transform: translate3d(-16px, 11px, 0) scale(1.055) rotate(-0.48deg);
+  }
+  44% {
+    transform: translate3d(14px, -11px, 0) scale(1.044) rotate(0.4deg);
+  }
+  49% {
+    transform: translate3d(-11px, -6px, 0) scale(1.032) rotate(-0.28deg);
+  }
+  55% {
+    transform: translate3d(9px, 7px, 0) scale(1.022) rotate(0.2deg);
+  }
+  62% {
+    transform: translate3d(-6px, 3px, 0) scale(1.014) rotate(-0.12deg);
+  }
+  70% {
+    transform: translate3d(4px, -2px, 0) scale(1.008) rotate(0.06deg);
+  }
+  80% {
+    transform: translate3d(-2px, 1px, 0) scale(1.003) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-hulk-impact {
+  animation: hulkImpactShake 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0s 1 both;
+}
+
+@keyframes heroScreenShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(-7px, 4px, 0);
+  }
+  36% {
+    transform: translate3d(6px, -5px, 0);
+  }
+  54% {
+    transform: translate3d(-4px, -2px, 0);
+  }
+  72% {
+    transform: translate3d(3px, 2px, 0);
+  }
+}
+
+.animate-hero-shake {
+  animation: heroScreenShake 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes heroMicroShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-3px, 1px, 0);
+  }
+  60% {
+    transform: translate3d(3px, -1px, 0);
+  }
+}
+
+.animate-hero-micro-shake {
+  animation: heroMicroShake 0.22s ease-out 1;
+}
+
+/* Subtle Loki-inspired gold/emerald hairline rule & pointer spotlight card */
+.timeline-branch-rule {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--primary) 22%,
+    var(--accent) 52%,
+    var(--primary) 78%,
+    transparent 100%
+  );
+  opacity: 0.45;
+}
+
+.timeline-card-glow {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+}
+
+.timeline-card-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-standard);
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--hero-glow-a),
+    transparent 58%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline-card-glow:hover::before {
+    opacity: 0.5;
+  }
+}
+
+/* Focus & selection */
 ::selection {
   background-color: var(--primary-soft);
   color: var(--primary);
 }
 
-/* Visible accessible focus ring */
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -543,12 +482,11 @@ html.dark .book-fore-edge,
   transition: transform var(--motion-fast) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard);
 }
 
-html.dark .icon-dark-invert,
-.theme-charcoal .icon-dark-invert {
+html.dark .icon-dark-invert {
   filter: brightness(0) invert(1);
 }
 
-/* Tactile Link Underline Reveal (pointer hover + keyboard focus-visible) */
+/* Tactile underline link */
 @layer components {
   .link-underline {
     position: relative;
@@ -574,7 +512,6 @@ html.dark .icon-dark-invert,
   }
 }
 
-/* Tactile Button Press — Squash & Stretch with mobile touch-action optimization */
 .btn-tactile {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -587,125 +524,51 @@ html.dark .icon-dark-invert,
 }
 
 .btn-tactile:active {
-  transform: scale(0.972, 0.962);
-}
-
-button,
-a,
-[role="button"] {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Secondary action icon nudge on parent hover/focus */
-.btn-tactile .btn-arrow,
-.group .btn-arrow {
-  transition: transform var(--motion-fast) var(--ease-standard);
+  transform: scale(0.975);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .link-underline:hover::after {
     transform: scaleX(1);
   }
-
   .btn-tactile:hover {
     transform: translateY(-1px);
   }
-
-  .btn-tactile:hover .btn-arrow,
-  .group:hover .btn-arrow {
-    transform: translateX(3px);
-  }
-
   .hover-lift-desktop {
     transition: transform var(--motion-standard) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
   }
-
   .hover-lift-desktop:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
   }
 }
 
-/* Directional Key-Light Specular Metallic Sheen Sweep */
-@keyframes keyLightSweep {
-  0% {
-    transform: translateX(-130%) skewX(-18deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.45;
-  }
-  80% {
-    opacity: 0.25;
-  }
-  100% {
-    transform: translateX(230%) skewX(-18deg);
-    opacity: 0;
-  }
-}
-
-.plate-sheen {
-  position: relative;
-  overflow: hidden;
-}
-
-.plate-sheen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  pointer-events: none;
-  z-index: 20;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.14) 50%,
-    transparent 100%
-  );
-  animation: keyLightSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.45s 1 both;
-}
-
-/* Gentle Image Framing Motion (desktop pointer only so touch stays crisp) */
-.image-window {
-  overflow: hidden;
-}
-
-.image-window img {
-  transition: transform var(--motion-emphasis) var(--ease-soft);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .image-window:hover img {
-    transform: scale(1.01);
-  }
-}
-
-/* Subtle Accordion Grid-Row Transition + Inner Rise */
+/* Subtle signal helpers retained for sub-pages */
 .accordion-content {
   display: grid;
   grid-template-rows: 0fr;
-  transition:
-    grid-template-rows var(--motion-emphasis) var(--ease-standard),
-    opacity var(--motion-standard) var(--ease-standard);
+  transition: grid-template-rows var(--motion-emphasis) var(--ease-standard), opacity var(--motion-standard) var(--ease-standard);
   opacity: 0;
 }
-
 .accordion-content[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-
 .accordion-inner {
   overflow: hidden;
   transform: translateY(-6px);
   transition: transform var(--motion-emphasis) var(--ease-standard);
 }
-
 .accordion-content[data-open="true"] .accordion-inner {
   transform: translateY(0);
 }
 
-/* Signal Path Trace Animation (SVG stroke flow, paused under reduced motion) */
+.image-window {
+  overflow: hidden;
+}
+.image-window img {
+  transition: transform var(--motion-emphasis) var(--ease-soft);
+}
+
 @keyframes signalDashFlow {
   from {
     stroke-dashoffset: 24;
@@ -714,13 +577,11 @@ a,
     stroke-dashoffset: 0;
   }
 }
-
 .signal-flow-line {
   stroke-dasharray: 4 4;
   animation: signalDashFlow 1.6s linear infinite;
 }
 
-/* Subtle Equalizer / Waveform Pulse */
 @keyframes waveformBarIdle {
   0%, 100% {
     transform: scaleY(1);
@@ -731,187 +592,40 @@ a,
     opacity: 0.58;
   }
 }
-
 .waveform-bar {
   transform-box: fill-box;
   transform-origin: center;
   animation: waveformBarIdle 2.4s ease-in-out infinite;
 }
 
-/* Tactile Confirmation Pulse — Expanding Feedback Ring on Verified Actions */
 @keyframes confirmPulseRing {
   0% {
-    box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.36);
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.36);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(45, 106, 79, 0);
+    box-shadow: 0 0 0 8px rgba(74, 222, 128, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(45, 106, 79, 0);
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
   }
 }
-
 .confirm-pulse {
   animation: confirmPulseRing 480ms var(--ease-standard) 1;
 }
 
-/* Book Archive Perspective Depth + Dynamic Directional Cast Shadow (Zero React Re-renders) */
-.book-cover-stage {
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-  --shadow-x: 8px;
-  --shadow-y: 16px;
-  --spotlight-x: 24%;
-  --spotlight-y: 20%;
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 254, 250, 0.72),
-    0 3px 6px rgba(28, 30, 34, 0.15),
-    var(--shadow-x) var(--shadow-y) 30px -8px rgba(28, 30, 34, 0.3);
-  transition:
-    transform var(--motion-standard) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard),
-    box-shadow var(--motion-standard) var(--ease-standard);
+/* Shiki dual-theme blog compatibility */
+.blog-shiki pre.shiki {
+  background-color: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.blog-shiki .shiki,
+.blog-shiki .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
 }
 
-html.dark .book-cover-stage {
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.05),
-    0 2px 6px rgba(0, 0, 0, 0.44),
-    var(--shadow-x) var(--shadow-y) 28px -10px rgba(0, 0, 0, 0.62);
-}
-
-.book-cover-stage:active {
-  transform: scale(0.985);
-}
-
-.book-cover-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--motion-standard) var(--ease-standard);
-  background: radial-gradient(
-    280px circle at var(--spotlight-x) var(--spotlight-y),
-    rgba(255, 253, 246, 0.24),
-    rgba(168, 78, 36, 0.1) 45%,
-    transparent 72%
-  );
-}
-
-html.dark .book-cover-stage::after {
-  background: radial-gradient(
-    280px circle at var(--spotlight-x) var(--spotlight-y),
-    rgba(236, 234, 226, 0.14),
-    rgba(222, 138, 94, 0.12) 45%,
-    transparent 74%
-  );
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .book-cover-stage {
-    transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-    will-change: transform;
-  }
-
-  .book-cover-stage:hover {
-    box-shadow:
-      inset 1px 1px 0 rgba(255, 254, 250, 0.85),
-      0 6px 12px rgba(28, 30, 34, 0.17),
-      var(--shadow-x) var(--shadow-y) 42px -8px rgba(28, 30, 34, 0.38),
-      0 0 0 1px rgba(168, 78, 36, 0.18);
-  }
-
-  html.dark .book-cover-stage:hover {
-    box-shadow:
-      inset 1px 1px 0 rgba(255, 255, 255, 0.08),
-      0 5px 12px rgba(0, 0, 0, 0.52),
-      var(--shadow-x) var(--shadow-y) 40px -8px rgba(0, 0, 0, 0.7),
-      0 0 0 1px rgba(222, 138, 94, 0.2);
-  }
-
-  .book-cover-stage:hover::after {
-    opacity: 1;
-  }
-}
-
-/* Mobile Carousel Focused Key-Light Elevation */
-.mobile-book-stage {
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 254, 250, 0.65),
-    0 3px 6px rgba(28, 30, 34, 0.13),
-    6px 12px 24px -10px rgba(28, 30, 34, 0.25);
-  transition: box-shadow var(--motion-standard) var(--ease-standard), transform var(--motion-standard) var(--ease-standard);
-}
-
-.mobile-book-stage[data-focused="true"] {
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 254, 250, 0.8),
-    0 5px 10px rgba(28, 30, 34, 0.16),
-    10px 20px 38px -10px rgba(28, 30, 34, 0.34);
-}
-
-html.dark .mobile-book-stage {
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.4),
-    4px 10px 22px -10px rgba(0, 0, 0, 0.54);
-}
-
-html.dark .mobile-book-stage[data-focused="true"] {
-  box-shadow:
-    0 5px 12px rgba(0, 0, 0, 0.54),
-    8px 20px 36px -12px rgba(0, 0, 0, 0.72);
-}
-
-/* Publication Cover Animated Diagram Helpers (GPU / stroke-dashoffset only when active) */
-.cover-motif-flow {
-  stroke-dasharray: 4 4;
-}
-
-.group:hover .cover-motif-flow,
-[data-focused="true"] .cover-motif-flow,
-[data-cover-variant="spread"] .cover-motif-flow {
-  animation: signalDashFlow 1.5s linear infinite;
-}
-
-.group:hover .cover-motif-wave,
-[data-focused="true"] .cover-motif-wave,
-[data-cover-variant="spread"] .cover-motif-wave {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: waveformBarIdle 2.1s ease-in-out infinite;
-}
-
-/* GitHub Activity Matrix Column Cascade (Pure CSS opacity + translateY GPU transition) */
-.gh-week-col {
-  opacity: 0.25;
-  transform: translateY(4px);
-  transition:
-    opacity 240ms var(--ease-standard),
-    transform 260ms var(--ease-standard);
-  transition-delay: calc(var(--col-i, 0) * 4ms);
-}
-
-[data-gh-entered="true"] .gh-week-col {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Subtle Closing Cover Ambient Rim Light Breath (opacity-only compositor layer) */
-@keyframes ambientRimBreath {
-  0%, 100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 0.95;
-  }
-}
-
-.closing-key-rim {
-  animation: ambientRimBreath 7.5s ease-in-out infinite;
-}
-
-/* Strict Reduced Motion Compliance */
+/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -921,40 +635,10 @@ html.dark .mobile-book-stage[data-focused="true"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-
-  .link-underline::after,
-  .btn-tactile,
-  .btn-tactile .btn-arrow,
-  .hover-lift-desktop,
-  .image-window img,
-  .accordion-content,
-  .accordion-inner,
-  .book-cover-stage,
-  .mobile-book-stage,
-  .cover-motif-flow,
-  .cover-motif-wave,
-  .gh-week-col,
-  .closing-key-rim,
-  .signal-flow-line,
-  .waveform-bar,
-  .confirm-pulse {
-    transition: none !important;
-    transform: none !important;
-    animation: none !important;
-    opacity: 1 !important;
-  }
-
-  .plate-sheen::after,
-  .book-cover-stage::after {
-    display: none !important;
-  }
 }
 
-/* Print Styles */
+/* Print */
 @media print {
-  .paper-grain::before {
-    display: none !important;
-  }
   body {
     background: #ffffff !important;
     color: #000000 !important;
@@ -965,26 +649,4 @@ html.dark .mobile-book-stage[data-focused="true"] {
   .print-only {
     display: block !important;
   }
-  a {
-    text-decoration: underline !important;
-  }
-}
-
-/* Editorial Journal (/blog) Shiki Dual-Theme Adaptation */
-.blog-shiki pre.shiki {
-  background-color: transparent !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.blog-shiki .shiki,
-.blog-shiki .shiki span {
-  color: var(--shiki-light) !important;
-  background-color: transparent !important;
-}
-
-html.dark .blog-shiki .shiki,
-html.dark .blog-shiki .shiki span {
-  color: var(--shiki-dark) !important;
-  background-color: transparent !important;
 }

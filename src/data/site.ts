@@ -1,6 +1,7 @@
 export interface SiteConfig {
   name: string;
   displayName: string;
+  firstName: string;
   role: string;
   subRole: string;
   location: string;
@@ -30,17 +31,17 @@ export const CANONICAL_EMAIL = "subhankar.das.dev@gmail.com";
 export const siteConfig: SiteConfig = {
   name: "SUBHANKAR DAS",
   displayName: "Subhankar Das",
-  role: "Full-Stack Developer / Software Engineer",
-  subRole: "BCA Student · Product Builder · Systems Engineering",
+  firstName: "SUBHANKAR",
+  role: "Full-Stack Developer & Systems Engineer",
+  subRole: "Web · Backend · Native Rust",
   location: "Andal, West Bengal",
   country: "India",
-  status: "Open to software development internships and junior full-stack engineering roles.",
-  tagline: "Interactive Product Engineering Journal",
-  statement: "I build software that gets used.",
+  status: "Open to internships & junior engineering roles.",
+  tagline: "Full-Stack & Systems",
+  statement: "Software that ships.",
   supportingText:
-    "I engineer production-oriented web applications, transactional backend systems, and local-first native software across React, TypeScript, Node.js, MongoDB, and Rust.",
-  secondaryLine:
-    "Anchored by Bharat Enterprise (multi-tenant operational SaaS), VCA (native Rust desktop agent), Shop Inventory Ledger, and Accountly.",
+    "Full-stack web apps, transactional backends, and native Rust tools.",
+  secondaryLine: "Bharat Enterprise · VCA · Shop Inventory Ledger · Accountly",
   email: CANONICAL_EMAIL,
   links: {
     github: "https://github.com/subhankar-das-phantom",
@@ -51,34 +52,19 @@ export const siteConfig: SiteConfig = {
   },
   navigation: [
     {
-      label: "Home",
-      href: "/",
-      description: "Interactive product engineering overview, archive, and diagrams",
-    },
-    {
       label: "Work",
       href: "/work",
-      description: "Curated case studies across SaaS ledgers, native Rust systems, and full-stack apps",
+      description: "Case studies and shipped projects",
     },
     {
       label: "Journal",
       href: "/blog",
-      description: "Engineering journal backed by Git history, tags, and verified benchmarks",
-    },
-    {
-      label: "Engineering",
-      href: "/#engineering",
-      description: "Architecture decisions, production bugs, and verified benchmarks",
-    },
-    {
-      label: "About",
-      href: "/about",
-      description: "Systems progression and academic honours standing",
+      description: "Technical notes and benchmarks",
     },
     {
       label: "Contact",
       href: "/contact",
-      description: "Direct email, GitHub, LinkedIn, and role availability",
+      description: "Email, GitHub, LinkedIn, and resume",
     },
   ],
 };

@@ -361,7 +361,7 @@ export const accountly: Project = {
   description:
     "An evolution of the Personal Finance Tracker architecture built for shared group finances: multi-organization workspaces, owner/member roles, contributor records, funding targets, privacy controls, audit logs, and public read-only transparency dashboards.",
   volumeMeta: {
-    volume: "VOL. 04",
+    volume: "VOL. 03",
     catalogCode: "WORKSPACE · AUDIT · CACHE",
     motif: "transparency-flow",
     keyInvariant: "Private Admin Mutations ↔ Cached Public Projections",
@@ -425,7 +425,7 @@ export const personalFinanceTracker: Project = {
   description:
     "A full-stack personal finance management application featuring financial dashboards, category and monthly analytics, budget tracking, multi-wallet transfers and debt/EMI records, PDF reporting, Excel import/export, server-side caching, and virtual scrolling.",
   volumeMeta: {
-    volume: "VOL. 05",
+    volume: "VOL. 04",
     catalogCode: "FINANCE · CACHE · VIRTUALIZED",
     motif: "wallet-engine",
     keyInvariant: "User-Scoped Multi-Wallet Transfers & Excel Round-Trip",
@@ -489,7 +489,7 @@ export const evora: Project = {
   description:
     "Academic event discovery and ticketing platform featuring event discovery, seat reservations, ticket tracking, Admin and Super Admin dashboards, role-based access control, atomic conditional seat allocation, and QR-code ticket generation.",
   volumeMeta: {
-    volume: "VOL. 06",
+    volume: "VOL. 05",
     catalogCode: "MERN · ATOMIC $EXPR · QR PASS",
     motif: "atomic-seating",
     keyInvariant: "findOneAndUpdate($expr: bookedSeats < maxSeats)",
@@ -685,7 +685,7 @@ export const shopInventoryLedger: Project = {
   description:
     "Full-stack TypeScript monorepo (React 19 + Node/Express + MongoDB) enforcing accounting parity sum(IN) - sum(OUT), conditional $gte atomic stock decrements preventing race-condition overselling, HTTP Idempotency-Key replay protection, RBAC (Owner/Staff), OWASP CSV formula protection, and GitHub Actions CI across 25 Vitest integration tests.",
   volumeMeta: {
-    volume: "VOL. 03",
+    volume: "VOL. 06",
     catalogCode: "TS · APPEND-ONLY · CI 25/25",
     motif: "concurrency-guard",
     keyInvariant: "currentStock = sum(IN) - sum(OUT) · Guarded $gte",
@@ -778,8 +778,8 @@ export const bookArchiveProjects: Project[] = [
 export const allProjects: Project[] = [
   bharatEnterprise,
   vca,
-  shopInventoryLedger,
   accountly,
   personalFinanceTracker,
   evora,
+  shopInventoryLedger,
 ];

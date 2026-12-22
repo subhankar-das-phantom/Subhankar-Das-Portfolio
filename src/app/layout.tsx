@@ -1,27 +1,41 @@
 import type { Metadata } from "next";
-import { Geist, Newsreader, JetBrains_Mono } from "next/font/google";
+import {
+  Big_Shoulders,
+  Cormorant_Garamond,
+  IBM_Plex_Mono,
+  Manrope,
+} from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { MainOffset } from "@/components/layout/MainOffset";
 import { RouteScrollReset } from "@/components/layout/RouteScrollReset";
-import { DesktopScrollChoreography } from "@/components/motion/DesktopScrollChoreography";
+import { HeroThemeProvider } from "@/lib/hero-theme";
+import { HeroIntroOverlay } from "@/components/hero/HeroIntroOverlay";
 import { defaultMetadata, generatePersonJsonLd, generateWebSiteJsonLd } from "@/lib/metadata";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const manropeSans = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
-const newsreaderSerif = Newsreader({
-  variable: "--font-newsreader",
+const cormorantSerif = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+const bigShouldersDisplay = Big_Shoulders({
+  variable: "--font-big-shoulders",
+  subsets: ["latin"],
+  adjustFontFallback: false,
+  fallback: ["Impact", "Arial Narrow", "sans-serif"],
 });
 
 export const metadata: Metadata = defaultMetadata;
@@ -37,9 +51,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-scroll-behavior="smooth"
+      data-hero="loki"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${newsreaderSerif.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${manropeSans.variable} ${cormorantSerif.variable} ${ibmPlexMono.variable} ${bigShouldersDisplay.variable} dark`}
     >
       <head>
         <script
@@ -47,13 +61,16 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var saved = localStorage.getItem('theme');
-                  if (saved === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
+                  var hero = localStorage.getItem('hero-theme');
+                  if (hero !== 'loki' && hero !== 'wolverine' && hero !== 'hulk') {
+                    hero = 'loki';
                   }
-                } catch (e) {}
+                  document.documentElement.dataset.hero = hero;
+                  document.documentElement.classList.add('dark');
+                } catch (e) {
+                  document.documentElement.dataset.hero = 'loki';
+                  document.documentElement.classList.add('dark');
+                }
               })();
             `,
           }}
@@ -67,20 +84,20 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
       </head>
-      <body className="paper-grain min-h-screen flex flex-col bg-canvas text-ink font-sans antialiased">
+      <body className="min-h-screen flex flex-col bg-canvas text-ink font-sans antialiased selection:bg-brand-soft selection:text-brand">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[60] px-4 py-2 bg-brand text-inverse-fg font-mono text-xs rounded-[4px]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[80] px-4 py-2 bg-brand text-inverse-fg font-mono text-xs rounded-[4px]"
         >
           Skip to main content
         </a>
-        <RouteScrollReset />
-        <DesktopScrollChoreography />
-        <Navbar />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <HeroThemeProvider>
+          <RouteScrollReset />
+          <HeroIntroOverlay />
+          <Navbar />
+          <MainOffset>{children}</MainOffset>
+          <Footer />
+        </HeroThemeProvider>
       </body>
     </html>
   );

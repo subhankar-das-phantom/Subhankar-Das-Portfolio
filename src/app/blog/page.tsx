@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Rss } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/site";
 import { getPublishedArticles, getPublishedCategories } from "@/lib/blog";
@@ -33,64 +33,45 @@ export default async function BlogIndexPage() {
   ]);
 
   return (
-    <div className="bg-canvas min-h-screen">
-      {/* Editorial Masthead */}
-      <section className="material-archival-hero border-b border-rule pt-10 sm:pt-14 pb-10 sm:pb-14">
-        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-14 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-brand transition-colors min-h-[36px]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Return to Overview</span>
-            </Link>
+    <div className="relative bg-canvas min-h-screen overflow-hidden">
+      {/* Ambient theme glow */}
+      <div
+        className="absolute inset-x-0 top-0 h-[420px] pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 58% at 50% 0%, var(--hero-glow-a), transparent 72%)",
+          opacity: 0.6,
+        }}
+        aria-hidden="true"
+      />
 
-            <a
-              href="/blog/rss.xml"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-brand transition-colors min-h-[36px]"
-            >
-              <Rss className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
-              <span>RSS Feed</span>
-            </a>
+      {/* Masthead */}
+      <section className="relative z-10 border-b border-rule pt-14 sm:pt-20 pb-10 sm:pb-12">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-6">
+          <div>
+            <p className="font-serif italic text-[18px] text-accent">
+              Journal · {articles.length} technical notes
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-            <div className="lg:col-span-8 space-y-3">
-              <p className="font-mono text-xs text-brand font-medium">
-                Product &amp; Systems Publication · {articles.length} Notes
-              </p>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.04em] leading-[0.98] text-ink">
-                Engineering Journal
-              </h1>
-              <p className="text-base sm:text-lg text-ink-muted max-w-2xl leading-relaxed">
-                Notes from building products, systems, and software — reconstructed from real commit histories, schema migrations, bug postmortems, and benchmark logs.
-              </p>
-            </div>
-
-            <div className="lg:col-span-4 lg:text-right font-mono text-xs text-ink-subtle space-y-1">
-              <div>Anchored strictly to primary repositories</div>
-              <div>
-                Direct feedback:{" "}
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  className="text-brand hover:underline"
-                >
-                  {siteConfig.email}
-                </a>
-              </div>
-            </div>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <h1 className="font-display font-extrabold text-[clamp(3.6rem,9vw,7.5rem)] tracking-[0.02em] leading-[0.84] text-ink">
+              ENGINEERING JOURNAL
+            </h1>
+            <p className="text-[14.5px] sm:text-[15.5px] text-ink-muted max-w-md leading-relaxed">
+              Architecture notes, schema migrations, bug postmortems, and benchmark logs written straight from repository history.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Main Reading Index & Interactive Filter */}
-      <section className="py-12 sm:py-16">
-        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-14">
+      {/* Explorer */}
+      <section className="relative z-10 py-12 sm:py-16">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
           <Suspense
             fallback={
               <div className="py-12 font-mono text-xs text-ink-subtle">
-                Loading journal index...
+                Loading journal...
               </div>
             }
           >
@@ -99,39 +80,45 @@ export default async function BlogIndexPage() {
         </div>
       </section>
 
-      {/* Chronological Master Build Timeline */}
       <ProjectTimeline />
 
-      {/* Quiet Editorial Closing Strip */}
-      <section className="border-t border-rule bg-surface py-12 sm:py-16">
-        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <p className="font-serif italic text-xl sm:text-2xl text-ink">
-              More experiments. More systems. More to learn.
+      {/* Closing Strip */}
+      <section className="relative border-t border-rule bg-surface/40 py-12 sm:py-14">
+        <div className="timeline-branch-rule absolute top-0 inset-x-0 h-px pointer-events-none" aria-hidden="true" />
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <p className="font-serif italic text-2xl sm:text-3xl text-ink">
+              Grounded in commits &amp; measured numbers.
             </p>
-            <p className="text-xs sm:text-sm font-mono text-ink-muted">
-              Additional engineering notes are drafted privately before full code &amp; measurement review.
+            <p className="text-[13.5px] text-ink-subtle">
+              Feedback or questions:{" "}
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="text-accent hover:text-brand transition-colors"
+              >
+                {siteConfig.email}
+              </a>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
-            <Link href="/work" className="text-ink-muted hover:text-brand transition-colors">
-              Selected Work
+          <div className="flex flex-wrap items-center gap-6 text-[13.5px]">
+            <Link href="/work" className="text-ink-muted hover:text-ink transition-colors">
+              Work
             </Link>
             <a
               href={siteConfig.links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-ink-muted hover:text-brand transition-colors"
+              className="inline-flex items-center gap-1 text-ink-muted hover:text-ink transition-colors"
             >
               <span>GitHub</span>
-              <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
             <Link
               href="/contact"
-              className="btn-tactile inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-hover text-inverse-fg rounded-[4px] font-medium min-h-[38px]"
+              className="btn-tactile inline-flex items-center px-5 py-2.5 bg-brand hover:bg-brand-hover text-[#080B09] font-medium transition-colors"
             >
-              <span>Contact</span>
+              Contact
             </Link>
           </div>
         </div>
