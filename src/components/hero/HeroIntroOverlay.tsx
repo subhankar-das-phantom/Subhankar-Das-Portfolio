@@ -118,20 +118,20 @@ function LokiTimelineIntro() {
           }}
         />
 
-        {/* Subtle emerald magic vein breath coursing through the spread hourglass branches */}
+        {/* Subtle emerald magic vein breath coursing through the spread hourglass branches (no blur/color filter!) */}
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.36, 0] }}
+          animate={{ opacity: [0, 0.28, 0] }}
           transition={{
             duration: 1.25,
             delay: 1.5,
             times: [0, 0.36, 1],
             ease: "easeInOut",
           }}
-          className="absolute inset-0 bg-cover bg-center pointer-events-none mix-blend-screen"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage: "url('/images/heroes/loki-bg.jpg')",
-            filter: "brightness(1.22) contrast(1.2)",
+            background:
+              "radial-gradient(ellipse 68% 36% at 50% 50%, rgba(52, 211, 153, 0.24) 0%, rgba(16, 118, 68, 0.12) 48%, transparent 76%)",
           }}
         />
 
@@ -157,7 +157,7 @@ function LokiTimelineIntro() {
 
       {/* Center locked wordmark: blooms center-out right across the braided horizontal knot */}
       <div className="absolute inset-0 z-30 flex items-center justify-center px-3 sm:px-4 pointer-events-none select-none">
-        <div className="relative inline-flex flex-col items-end" aria-hidden="true">
+        <div className="hero-wordmark-shadow relative inline-flex flex-col items-end" aria-hidden="true">
           <div className="relative flex whitespace-nowrap leading-[0.82]">
             {LETTERS.map((char, idx) => {
               const offsetFromCenter = idx - 4; // -4..0..+4 around middle "A"
@@ -172,16 +172,14 @@ function LokiTimelineIntro() {
                     opacity: 0,
                     x: startX,
                     scale: 0.9,
-                    filter: "blur(5px)",
                   }}
                   animate={{
                     opacity: 1,
                     x: 0,
                     scale: 1,
-                    filter: "blur(0px)",
                   }}
                   transition={{
-                    duration: 0.62,
+                    duration: 0.56,
                     delay: delayS,
                     ease: [0.22, 1, 0.36, 1],
                   }}
@@ -206,14 +204,13 @@ function LokiTimelineIntro() {
           </div>
 
           <motion.span
-            initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
             }}
             transition={{
-              duration: 0.58,
+              duration: 0.52,
               delay: 1.56,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -343,27 +340,22 @@ function WolverineSlashIntro() {
         }}
       />
 
-      {/* Forged wordmark revealed behind torn titanium strips */}
+      {/* Forged wordmark revealed behind torn titanium strips (GPU transform+opacity only) */}
       <div className="absolute inset-0 z-10 flex items-center justify-center px-3 sm:px-4 pointer-events-none select-none">
-        <div className="relative inline-flex flex-col items-end" aria-hidden="true">
+        <div className="hero-wordmark-shadow relative inline-flex flex-col items-end" aria-hidden="true">
           <div className="flex whitespace-nowrap leading-[0.82]">
             {LETTERS.map((char, idx) => (
               <motion.span
                 key={`${char}-${idx}`}
                 initial={{
                   opacity: 0,
-                  x: -24,
-                  filter: "brightness(1.9) blur(3px)",
+                  x: -22,
+                  scale: 1.06,
                 }}
                 animate={{
                   opacity: [0, 1, 1, 0],
-                  x: [-24, 0, 0, 0],
-                  filter: [
-                    "brightness(1.9) blur(3px)",
-                    "brightness(1.25) blur(0px)",
-                    "brightness(1) blur(0px)",
-                    "brightness(1) blur(0px)",
-                  ],
+                  x: [-22, 0, 0, 0],
+                  scale: [1.06, 1, 1, 1],
                 }}
                 transition={{
                   duration: 2.0,
@@ -388,7 +380,7 @@ function WolverineSlashIntro() {
         </div>
       </div>
 
-      {/* 4 Jagged REAL Photographic Brushed-Titanium Armor Ribbons peeling violently apart */}
+      {/* 4 Jagged REAL Photographic Brushed-Titanium Armor Ribbons peeling violently apart (zero per-frame drop-shadow/brightness filters!) */}
       {strips.map((s, idx) => (
         <motion.div
           key={idx}
@@ -396,23 +388,19 @@ function WolverineSlashIntro() {
             x: "0%",
             y: "0%",
             rotate: 0,
-            filter: "drop-shadow(0 18px 26px rgba(0,0,0,0.82)) brightness(1)",
+            opacity: 1,
           }}
           animate={{
             x: s.tx,
             y: s.ty,
             rotate: s.rot,
-            filter: [
-              "drop-shadow(0 18px 26px rgba(0,0,0,0.82)) brightness(1)",
-              "drop-shadow(0 22px 30px rgba(0,0,0,0.9)) brightness(0.7)",
-              "drop-shadow(0 22px 30px rgba(0,0,0,0.9)) brightness(0.45)",
-            ],
+            opacity: [1, 0.92, 0.3],
           }}
           transition={{
             duration: 0.74,
             delay: s.delay,
             ease: [0.74, 0, 0.22, 1],
-            filter: { duration: 0.74, delay: s.delay, times: [0, 0.5, 1], ease: "easeOut" },
+            opacity: { duration: 0.74, delay: s.delay, times: [0, 0.55, 1], ease: "easeOut" },
           }}
           className="absolute inset-0 z-20 will-change-transform"
         >
@@ -421,7 +409,6 @@ function WolverineSlashIntro() {
             style={{
               clipPath: s.clip,
               backgroundImage: "url('/images/heroes/wolverine-metal-intact.jpg')",
-              boxShadow: "inset 0 0 70px rgba(0,0,0,0.65)",
             }}
           />
           {s.edgePath && (
@@ -435,11 +422,19 @@ function WolverineSlashIntro() {
                 d={s.edgePath}
                 fill="none"
                 stroke="#F59E0B"
-                strokeWidth={3}
+                strokeWidth={5}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: [0, 0.85, 0.45, 0] }}
+                animate={{ opacity: [0, 0.45, 0.2, 0] }}
                 transition={{ duration: 1.0, delay: 0.58, times: [0, 0.16, 0.65, 1] }}
-                style={{ filter: "drop-shadow(0 0 5px rgba(229,169,34,0.8))" }}
+              />
+              <motion.path
+                d={s.edgePath}
+                fill="none"
+                stroke="#FBBF24"
+                strokeWidth={2}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0.9, 0.45, 0] }}
+                transition={{ duration: 1.0, delay: 0.58, times: [0, 0.16, 0.65, 1] }}
               />
             </svg>
           )}
@@ -487,26 +482,27 @@ function WolverineSlashIntro() {
               <stop offset="86%" stopColor="#FFFFFF" stopOpacity="1" />
               <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.85" />
             </linearGradient>
-            <filter id="claw-glow" x="-10%" y="-40%" width="120%" height="180%">
-              <feGaussianBlur stdDeviation="5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
           </defs>
 
           {tearPaths.map((d, i) => (
             <g key={`tear-${i}`}>
-              <path d={d} fill="none" stroke="#030304" strokeWidth={9} strokeLinecap="round" />
+              <path d={d} fill="none" stroke="#030304" strokeWidth={12} strokeLinecap="round" />
+              {/* Layered soft glow strokes — replaces expensive full-screen SVG feGaussianBlur */}
               <path
                 d={d}
                 fill="none"
                 stroke="url(#slash-heat)"
-                strokeWidth={10}
+                strokeWidth={18}
                 strokeLinecap="round"
-                filter="url(#claw-glow)"
-                opacity={0.78}
+                opacity={0.22}
+              />
+              <path
+                d={d}
+                fill="none"
+                stroke="url(#slash-heat)"
+                strokeWidth={9}
+                strokeLinecap="round"
+                opacity={0.62}
               />
               <path d={d} fill="none" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" />
             </g>
@@ -514,14 +510,13 @@ function WolverineSlashIntro() {
         </svg>
       </motion.div>
 
-      {/* REAL PHOTOREALISTIC TRIPLE ADAMANTIUM CLAWS (`wolverine-claws.jpg`) slicing through */}
+      {/* REAL PHOTOREALISTIC TRIPLE ADAMANTIUM CLAWS (`wolverine-claws.jpg`) — pure GPU transform+opacity */}
       <motion.div
-        initial={{ x: "-68vw", y: "6.5vh", opacity: 0, filter: "blur(6px)" }}
+        initial={{ x: "-68vw", y: "6.5vh", opacity: 0 }}
         animate={{
           x: ["-68vw", "52vw"],
           y: ["6.5vh", "-5.2vh"],
           opacity: [0, 1, 1, 0],
-          filter: ["blur(6px)", "blur(1.2px)", "blur(0.5px)", "blur(4px)"],
         }}
         transition={{
           duration: SLASH_DUR_S + 0.04,
@@ -531,12 +526,6 @@ function WolverineSlashIntro() {
             duration: SLASH_DUR_S + 0.04,
             delay: SLASH_START_S - 0.02,
             times: [0, 0.1, 0.85, 1],
-            ease: "linear",
-          },
-          filter: {
-            duration: SLASH_DUR_S + 0.04,
-            delay: SLASH_START_S - 0.02,
-            times: [0, 0.25, 0.78, 1],
             ease: "linear",
           },
         }}
@@ -665,9 +654,9 @@ function HulkSmashIntro() {
         }}
       />
 
-      {/* Grounded restrained theatrical reveal of SUBHANKAR + Das bursting outward from the center crater */}
+      {/* Grounded restrained theatrical reveal of SUBHANKAR + Das bursting outward from the center crater (GPU transform+opacity only) */}
       <div className="absolute inset-0 z-10 flex items-center justify-center px-3 sm:px-4 pointer-events-none select-none">
-        <div className="relative inline-flex flex-col items-end" aria-hidden="true">
+        <div className="hero-wordmark-shadow relative inline-flex flex-col items-end" aria-hidden="true">
           <div className="flex whitespace-nowrap leading-[0.82]">
             {LETTERS.map((char, idx) => {
               const offsetFromCenter = idx - 4; // -4..0..+4 around middle "A"
@@ -682,13 +671,11 @@ function HulkSmashIntro() {
                     opacity: 0,
                     x: startX,
                     scale: 0.45,
-                    filter: "blur(6px)",
                   }}
                   animate={{
                     opacity: [0, 1, 1, 0],
                     x: [startX, "0%", "0%", "0%"],
                     scale: [0.45, 1, 1, 1],
-                    filter: ["blur(6px)", "blur(0px)", "blur(0px)", "blur(0px)"],
                   }}
                   transition={{
                     duration: durationS,
@@ -704,13 +691,12 @@ function HulkSmashIntro() {
             })}
           </div>
           <motion.span
-            initial={{ opacity: 0, x: "-30%", y: -8, scale: 0.82, filter: "blur(4px)" }}
+            initial={{ opacity: 0, x: "-30%", y: -8, scale: 0.82 }}
             animate={{
               opacity: [0, 1, 1, 0],
               x: ["-30%", "0%", "0%", "0%"],
               y: [-8, 0, 0, 0],
               scale: [0.82, 1, 1, 1],
-              filter: ["blur(4px)", "blur(0px)", "blur(0px)", "blur(0px)"],
             }}
             transition={{
               duration: 1.45,
@@ -774,18 +760,17 @@ function HulkSmashIntro() {
               times: [0, 0.22, 1],
               ease: "easeOut",
             }}
-            style={{ filter: "drop-shadow(0 0 4px rgba(52, 211, 153, 0.5))" }}
+            style={undefined}
           />
         ))}
       </svg>
 
-      {/* Live-Action Photorealistic Clenched Fist punching directly into camera lens */}
+      {/* Live-Action Photorealistic Clenched Fist punching directly into camera lens (zero animated blur!) */}
       <motion.div
-        initial={{ scale: 0.14, opacity: 0, filter: "blur(16px)" }}
+        initial={{ scale: 0.14, opacity: 0 }}
         animate={{
           scale: [0.14, 0.72, 1.24, 1.24, 1.48],
           opacity: [0, 0.96, 1, 1, 0],
-          filter: ["blur(16px)", "blur(4px)", "blur(0.5px)", "blur(0.5px)", "blur(10px)"],
         }}
         transition={{
           duration: 0.62,
@@ -901,7 +886,7 @@ export function HeroIntroOverlay() {
           <button
             type="button"
             onClick={finishIntro}
-            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-[110] min-h-[44px] min-w-[60px] px-4 inline-flex items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/15 sm:rounded-none sm:bg-transparent sm:backdrop-blur-none sm:border-transparent sm:min-h-0 sm:min-w-0 sm:px-3 sm:py-1.5 text-[12px] text-white/75 sm:text-white/60 hover:text-white transition-colors cursor-pointer"
+            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-[110] min-h-[44px] min-w-[60px] px-4 inline-flex items-center justify-center rounded-full bg-black/45 border border-white/15 sm:rounded-none sm:bg-transparent sm:border-transparent sm:min-h-0 sm:min-w-0 sm:px-3 sm:py-1.5 text-[12px] text-white/80 sm:text-white/60 hover:text-white transition-colors cursor-pointer"
           >
             Skip
           </button>

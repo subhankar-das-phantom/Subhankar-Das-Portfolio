@@ -268,13 +268,11 @@ html[data-hero="hulk"][data-intro-curtain="true"] body::before {
   background-clip: text;
   color: transparent;
   user-select: none;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+  /* Avoid 9x per-glyph GPU drop-shadow rasterization; apply .hero-wordmark-shadow once on parent */
 }
 
-@media (min-width: 640px) {
-  .hero-giant-word {
-    filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.55));
-  }
+.hero-wordmark-shadow {
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.52));
 }
 
 /* Responsive elliptical mask for Hulk macro fist so knuckles stay unclipped on portrait phones */

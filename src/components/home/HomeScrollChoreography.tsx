@@ -242,13 +242,17 @@ export function HomeScrollChoreography() {
       }
     });
 
-    // Desktop-only STICKY HORIZONTAL SCROLL GALLERY for #work
-    // Uses CSS `sticky top-0` runway (zero vertical slip/jitter) + GSAP ScrollTrigger scrub along X only
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+    // ALL-VIEWPORT STICKY HORIZONTAL SCROLL GALLERY for #work
+    // Uses CSS `sticky top-0 h-[100svh]` runway (zero vertical slip/jitter on mobile & desktop)
+    // + GSAP ScrollTrigger scrub along X only
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       const workSection = document.getElementById("work");
       const track = document.querySelector<HTMLElement>("[data-work-track]");
       const progress = document.querySelector<HTMLElement>("[data-work-progress]");
       const counter = document.querySelector<HTMLElement>("[data-work-counter]");
+      const mobileCounter = document.querySelector<HTMLElement>(
+        "[data-work-counter-mobile]"
+      );
       const plates = gsap.utils.toArray<HTMLElement>("[data-work-plate]");
       const pips = gsap.utils.toArray<HTMLElement>("[data-work-pip]");
 
@@ -257,9 +261,25 @@ export function HomeScrollChoreography() {
       const getScrollAmount = () =>
         Math.max(0, track.scrollWidth - window.innerWidth);
 
-      const syncRunwayHeight = () => {
+      let lastWidth = window.innerWidth;
+      const syncRunwayHeight = (force = false) => {
+        // Guard against mobile address-bar vertical jitter; only recompute if width changed or forced
+        if (!force && window.innerWidth < 1024 && window.innerWidth === lastWidth) {
+          return;
+        }
+        lastWidth = window.innerWidth;
         const dist = getScrollAmount();
         workSection.style.height = `${window.innerHeight + dist}px`;
+      };
+
+      let orientTimer = 0;
+      const onRefreshInit = () => syncRunwayHeight(false);
+      const onOrientationChange = () => {
+        window.clearTimeout(orientTimer);
+        orientTimer = window.setTimeout(() => {
+          syncRunwayHeight(true);
+          ScrollTrigger.refresh();
+        }, 150);
       };
 
       const paintPips = (activeIdx: number) => {
@@ -279,8 +299,9 @@ export function HomeScrollChoreography() {
       };
 
       paintPips(0);
-      syncRunwayHeight();
-      ScrollTrigger.addEventListener("refreshInit", syncRunwayHeight);
+      syncRunwayHeight(true);
+      ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
+      window.addEventListener("orientationchange", onOrientationChange);
 
       gsap.fromTo(
         track,
@@ -292,7 +313,7 @@ export function HomeScrollChoreography() {
             trigger: workSection,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.45,
+            scrub: window.innerWidth < 1024 ? 0.25 : 0.45,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               if (progress) {
@@ -303,8 +324,12 @@ export function HomeScrollChoreography() {
                 Math.max(0, Math.round(self.progress * (plates.length - 1)))
               );
               paintPips(idx);
+              const label = `0${idx + 1} / 0${plates.length}`;
               if (counter) {
-                counter.textContent = `0${idx + 1} / 0${plates.length}`;
+                counter.textContent = label;
+              }
+              if (mobileCounter) {
+                mobileCounter.textContent = label;
               }
             },
           },
@@ -312,7 +337,9 @@ export function HomeScrollChoreography() {
       );
 
       return () => {
-        ScrollTrigger.removeEventListener("refreshInit", syncRunwayHeight);
+        window.clearTimeout(orientTimer);
+        ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
+        window.removeEventListener("orientationchange", onOrientationChange);
         workSection.style.height = "";
       };
     });

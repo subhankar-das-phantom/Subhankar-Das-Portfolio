@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 interface DustParticle {
   kind: "dust" | "grit";
+  isLit: boolean;
   x: number;
   y: number;
   vx: number;
@@ -29,14 +30,31 @@ function createRng(seed: number) {
   };
 }
 
+function buildDustSprite(rgb: string): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const gctx = c.getContext("2d");
+  if (gctx) {
+    const grad = gctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, `rgba(${rgb}, 1)`);
+    grad.addColorStop(0.45, `rgba(${rgb}, 0.46)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, 64, 64);
+  }
+  return c;
+}
+
 interface HulkSmashCanvasProps {
   impactDelayMs?: number;
   seed?: number;
 }
 
 /**
- * Atmospheric dust, high-velocity grit spall, and thin optical shockwave canvas.
- * (All solid rock chunks are now rendered as true 3D PBR polyhedra in HulkDebris3D!)
+ * High-FPS dust, grit spall, and air-shockwave canvas:
+ * - Zero per-frame radial gradient allocations (2 cached offscreen dust sprites stamped via drawImage!)
+ * - Adaptive mobile/desktop counts to eliminate fill-rate stalls on low-end GPUs.
  */
 export function HulkSmashCanvas({
   impactDelayMs = 435,
@@ -50,13 +68,17 @@ export function HulkSmashCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const litSprite = buildDustSprite("74, 110, 86");
+    const darkSprite = buildDustSprite("48, 54, 51");
+    const isMobile = window.innerWidth < 768;
+
     let rafId = 0;
     let delayTimer = 0;
     let width = 0;
     let height = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -72,7 +94,7 @@ export function HulkSmashCanvas({
     const rng = createRng(seed);
     const particles: DustParticle[] = [];
     let shockAge = -1;
-    const shockDuration = 0.62;
+    const shockDuration = 0.56;
     let started = false;
     let lastTs = 0;
 
@@ -81,41 +103,43 @@ export function HulkSmashCanvas({
       const cy = height * 0.5;
       const diag = Math.hypot(width, height);
       const speedScale = diag / 1600;
+      const dustCount = isMobile ? 22 : 40;
+      const gritCount = isMobile ? 32 : 52;
 
-      // Billowing dry concrete dust plumes
-      for (let i = 0; i < 68; i++) {
+      for (let i = 0; i < dustCount; i++) {
         const angle = rng() * Math.PI * 2;
         const speed = (120 + rng() * 540) * speedScale;
-        const isLitCore = i < 16;
+        const isLit = i < Math.round(dustCount * 0.25);
         particles.push({
           kind: "dust",
+          isLit,
           x: cx + (rng() - 0.5) * 44,
           y: cy + (rng() - 0.5) * 38,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed * 0.85,
-          size: (36 + rng() * 78) * speedScale,
-          grow: (130 + rng() * 200) * speedScale,
-          maxAlpha: isLitCore ? 0.22 + rng() * 0.12 : 0.16 + rng() * 0.12,
+          size: (72 + rng() * 140) * speedScale,
+          grow: (220 + rng() * 340) * speedScale,
+          maxAlpha: isLit ? 0.24 + rng() * 0.12 : 0.18 + rng() * 0.12,
           life: 0,
-          maxLife: 1.1 + rng() * 1.1,
+          maxLife: 1.05 + rng() * 1.0,
           gravity: 22 + rng() * 24,
           drag: 0.915,
-          rgb: isLitCore ? "74, 110, 86" : "48, 54, 51",
+          rgb: "",
         });
       }
 
-      // Fast concrete spall grit shooting past lens
-      for (let i = 0; i < 70; i++) {
+      for (let i = 0; i < gritCount; i++) {
         const angle = rng() * Math.PI * 2;
         const speed = (700 + rng() * 1550) * speedScale;
         const light = Math.round(120 + rng() * 72);
         particles.push({
           kind: "grit",
+          isLit: false,
           x: cx + (rng() - 0.5) * 20,
           y: cy + (rng() - 0.5) * 20,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 1.0 + rng() * 1.9,
+          size: 1.0 + rng() * 1.8,
           grow: 0,
           maxAlpha: 0.85,
           life: 0,
@@ -140,37 +164,33 @@ export function HulkSmashCanvas({
       const cx = width * 0.5;
       const cy = height * 0.5;
 
-      // Subtle optical air-compression shockwave sheen
+      // Fast stroked optical air-compression ring (zero full-screen radial gradient overdraw!)
       if (shockAge >= 0 && shockAge < shockDuration) {
         const p = shockAge / shockDuration;
         const eased = 1 - Math.pow(1 - p, 3);
         const radius = Math.max(12, eased * Math.hypot(width, height) * 0.65);
-        const lineW = (1 - p) * 22 + 2;
         const alpha = (1 - p) * 0.32;
 
-        const ringGrad = ctx.createRadialGradient(
-          cx,
-          cy,
-          Math.max(1, radius - lineW * 1.4),
-          cx,
-          cy,
-          radius + lineW * 0.8
-        );
-        ringGrad.addColorStop(0, "rgba(255,255,255,0)");
-        ringGrad.addColorStop(0.55, `rgba(195, 224, 206, ${alpha})`);
-        ringGrad.addColorStop(0.75, `rgba(96, 168, 120, ${alpha * 0.45})`);
-        ringGrad.addColorStop(1, "rgba(255,255,255,0)");
-
-        ctx.fillStyle = ringGrad;
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "rgba(195, 224, 206, 1)";
+        ctx.lineWidth = (1 - p) * 18 + 2;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius + lineW * 0.8, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = alpha * 0.5;
+        ctx.strokeStyle = "rgba(96, 168, 120, 1)";
+        ctx.lineWidth = (1 - p) * 6 + 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
+        ctx.stroke();
 
         shockAge += dt;
       }
 
       let alive = shockAge >= 0 && shockAge < shockDuration;
 
+      ctx.lineCap = "round";
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.life += dt;
@@ -189,30 +209,26 @@ export function HulkSmashCanvas({
           p.size += p.grow * dt * (1 - t * 0.65);
           const fadeIn = Math.min(1, t / 0.14);
           const fadeOut = Math.pow(1 - t, 1.55);
-          const a = p.maxAlpha * fadeIn * fadeOut;
-
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-          grad.addColorStop(0, `rgba(${p.rgb}, ${a})`);
-          grad.addColorStop(0.45, `rgba(${p.rgb}, ${a * 0.46})`);
-          grad.addColorStop(1, `rgba(${p.rgb}, 0)`);
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = p.maxAlpha * fadeIn * fadeOut;
+          const half = p.size * 0.5;
+          ctx.drawImage(
+            p.isLit ? litSprite : darkSprite,
+            p.x - half,
+            p.y - half,
+            p.size,
+            p.size
+          );
         } else {
-          const a = p.maxAlpha * (1 - t);
-          ctx.save();
-          ctx.globalAlpha = a;
+          ctx.globalAlpha = p.maxAlpha * (1 - t);
           ctx.strokeStyle = p.rgb;
           ctx.lineWidth = p.size;
-          ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p.x - p.vx * 0.016, p.y - p.vy * 0.016);
           ctx.stroke();
-          ctx.restore();
         }
       }
+      ctx.globalAlpha = 1;
 
       if (alive || !started) {
         rafId = window.requestAnimationFrame(tick);

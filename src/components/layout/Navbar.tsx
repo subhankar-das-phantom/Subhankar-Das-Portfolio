@@ -48,9 +48,9 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-200 ${
+        className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200 ${
           isScrolled || !isHome || isOpen
-            ? "bg-[var(--nav-glass)] backdrop-blur-md border-b border-rule"
+            ? "bg-canvas/95 md:bg-[var(--nav-glass)] md:backdrop-blur-md border-b border-rule"
             : "bg-transparent border-b border-transparent"
         }`}
       >

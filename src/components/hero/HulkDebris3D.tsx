@@ -31,7 +31,7 @@ function createRng(seed: number) {
  */
 function buildFracturedRockGeometry(seed: number): THREE.BufferGeometry {
   const rng = createRng(seed);
-  const base = new THREE.DodecahedronGeometry(1, 1);
+  const base = new THREE.DodecahedronGeometry(1, 0);
   // DodecahedronGeometry is already non-indexed in modern Three.js; guard to avoid warning
   const nonIndexed = base.index ? base.toNonIndexed() : base;
   if (base.index) base.dispose();
@@ -119,7 +119,7 @@ export function HulkDebris3D({
 
     const width = window.innerWidth;
     const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -154,15 +154,17 @@ export function HulkDebris3D({
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
 
-    const bump = tex.clone();
-    bump.colorSpace = THREE.NoColorSpace;
-    bump.needsUpdate = true;
+    const bump = isMobile ? null : tex.clone();
+    if (bump) {
+      bump.colorSpace = THREE.NoColorSpace;
+      bump.needsUpdate = true;
+    }
 
     const rockMat = new THREE.MeshStandardMaterial({
       color: 0x626b66,
       map: tex,
-      bumpMap: bump,
-      bumpScale: 0.16,
+      bumpMap: bump ?? undefined,
+      bumpScale: bump ? 0.16 : 0,
       roughness: 0.92,
       metalness: 0.04,
       flatShading: true,
@@ -174,7 +176,7 @@ export function HulkDebris3D({
       buildFracturedRockGeometry(seed + 73),
     ];
 
-    const counts = isMobile ? [12, 24, 24] : [22, 46, 46]; // Lighter mobile GPU load, full desktop boulder shatter
+    const counts = isMobile ? [10, 18, 18] : [18, 34, 34]; // Chiseled concrete chunks, low-end friendly
     const meshes = geometries.map(
       (geo, idx) => new THREE.InstancedMesh(geo, rockMat, counts[idx])
     );
@@ -183,6 +185,9 @@ export function HulkDebris3D({
       m.frustumCulled = false;
       scene.add(m);
     });
+
+    // Pre-compile WebGL shaders before the punch frame to avoid mid-impact jank spike
+    renderer.compile(scene, camera);
 
     const rng = createRng(seed);
     const bodies: DebrisBody[] = [];
@@ -337,7 +342,7 @@ export function HulkDebris3D({
       window.removeEventListener("resize", onResize);
       geometries.forEach((g) => g.dispose());
       tex.dispose();
-      bump.dispose();
+      bump?.dispose();
       rockMat.dispose();
       if (renderer) {
         renderer.dispose();

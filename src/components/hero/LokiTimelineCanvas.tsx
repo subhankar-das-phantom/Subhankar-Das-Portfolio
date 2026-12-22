@@ -7,7 +7,7 @@ interface AmbientSpore {
   y: number;
   vx: number;
   vy: number;
-  r: number;
+  size: number;
   alpha: number;
   phase: number;
   sway: number;
@@ -25,10 +25,24 @@ function createRng(seed: number) {
   };
 }
 
+function buildSporeSprite(rgb: string): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = 32;
+  c.height = 32;
+  const gctx = c.getContext("2d");
+  if (gctx) {
+    const g = gctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, "rgba(220, 255, 240, 1)");
+    g.addColorStop(0.38, `rgba(${rgb}, 0.55)`);
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 32, 32);
+  }
+  return c;
+}
+
 /**
- * Pure atmospheric emerald spore layer for the photorealistic Loki branch plate.
- * Zero drawn branch lines, zero geometric rings — only subtle out-of-focus green
- * dust motes drifting upward around the real textured branches in `loki-bg.jpg`.
+ * Pure GPU-light emerald spore layer using 2 cached offscreen sprites (zero per-frame gradient allocations).
  */
 export function LokiTimelineCanvas({ seed = 419 }: { seed?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -39,6 +53,9 @@ export function LokiTimelineCanvas({ seed = 419 }: { seed?: number }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const spriteMint = buildSporeSprite("140, 239, 208");
+    const spriteEmerald = buildSporeSprite("52, 211, 153");
+
     let rafId = 0;
     let width = 0;
     let height = 0;
@@ -46,7 +63,7 @@ export function LokiTimelineCanvas({ seed = 419 }: { seed?: number }) {
 
     const setup = () => {
       const isMobile = window.innerWidth < 768;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -57,21 +74,18 @@ export function LokiTimelineCanvas({ seed = 419 }: { seed?: number }) {
 
       spores.length = 0;
       const rng = createRng(seed);
-      const count = isMobile ? 20 : 34;
+      const count = isMobile ? 16 : 30;
 
       for (let i = 0; i < count; i++) {
-        // Begin gathered near the center bunch and drift outward as the real branches spread wide
         const onLeft = i % 2 === 0;
-        const xNorm = onLeft
-          ? 0.24 + rng() * 0.24
-          : 0.52 + rng() * 0.24;
+        const xNorm = onLeft ? 0.24 + rng() * 0.24 : 0.52 + rng() * 0.24;
         spores.push({
           x: width * xNorm,
           y: height * (0.14 + rng() * 0.72),
           vx: (onLeft ? -1 : 1) * (14 + rng() * 34),
           vy: -8 - rng() * 18,
-          r: 1.0 + rng() * 2.2,
-          alpha: 0.14 + rng() * 0.28,
+          size: 7 + rng() * 12,
+          alpha: 0.18 + rng() * 0.3,
           phase: rng() * Math.PI * 2,
           sway: 8 + rng() * 14,
           mint: rng() < 0.55,
@@ -84,7 +98,7 @@ export function LokiTimelineCanvas({ seed = 419 }: { seed?: number }) {
 
     const startTs = performance.now();
     let lastTs = startTs;
-    const totalDuration = 2.95;
+    const totalDuration = 3.05;
 
     const tick = (ts: number) => {
       const elapsed = (ts - startTs) / 1000;
@@ -95,9 +109,7 @@ export function LokiTimelineCanvas({ seed = 419 }: { seed?: number }) {
 
       const fadeIn = Math.min(1, elapsed / 0.35);
       const fadeOut =
-        elapsed < 1.9
-          ? 1
-          : Math.max(0, 1 - Math.pow((elapsed - 1.9) / 0.95, 1.4));
+        elapsed < 2.0 ? 1 : Math.max(0, 1 - Math.pow((elapsed - 2.0) / 0.95, 1.4));
       const master = fadeIn * fadeOut;
 
       for (let i = 0; i < spores.length; i++) {
@@ -105,19 +117,17 @@ export function LokiTimelineCanvas({ seed = 419 }: { seed?: number }) {
         s.x += (s.vx + Math.sin(elapsed * 0.9 + s.phase) * s.sway) * dt;
         s.y += s.vy * dt;
 
-        const r = s.r * 2.8;
-        const a = s.alpha * master;
-        const rgb = s.mint ? "140, 239, 208" : "52, 211, 153";
-        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
-        g.addColorStop(0, `rgba(220, 255, 240, ${a})`);
-        g.addColorStop(0.4, `rgba(${rgb}, ${a * 0.5})`);
-        g.addColorStop(1, "rgba(0, 0, 0, 0)");
-
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = s.alpha * master;
+        const half = s.size * 0.5;
+        ctx.drawImage(
+          s.mint ? spriteMint : spriteEmerald,
+          s.x - half,
+          s.y - half,
+          s.size,
+          s.size
+        );
       }
+      ctx.globalAlpha = 1;
 
       if (elapsed < totalDuration) {
         rafId = window.requestAnimationFrame(tick);

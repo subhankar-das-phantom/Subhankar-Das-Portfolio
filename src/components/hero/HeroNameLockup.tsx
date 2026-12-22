@@ -22,7 +22,7 @@ export function HeroNameLockup({
 
   return (
     <Tag
-      className={`relative inline-flex flex-col items-end select-none ${className}`}
+      className={`hero-wordmark-shadow relative inline-flex flex-col items-end select-none ${className}`}
       style={style}
       aria-label={asHeading ? "Subhankar Das" : undefined}
       aria-hidden={asHeading ? undefined : true}

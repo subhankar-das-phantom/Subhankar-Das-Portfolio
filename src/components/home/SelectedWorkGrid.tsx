@@ -37,8 +37,7 @@ const PLATE_TAGS: Record<string, string[]> = {
 };
 
 export function SelectedWorkGrid() {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const mobileCounterRef = useRef<HTMLSpanElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const handleMove = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -46,74 +45,75 @@ export function SelectedWorkGrid() {
     e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
   };
 
-  // Sync progress rail, diamond pips, and live counter during native touch swipe (<1024px)
+  // Allow direct HORIZONTAL finger swipe on #work in addition to vertical scroll!
+  // Strict axis lock ensures vertical scroll stays 100% browser-native while horizontal drags
+  // smoothly advance the exact same GSAP ScrollTrigger runway.
   useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
+    const stage = stageRef.current;
+    if (!stage) return;
 
-    const section = document.getElementById("work");
-    const progress = section?.querySelector<HTMLElement>("[data-work-progress]");
-    const counter = section?.querySelector<HTMLElement>("[data-work-counter]");
-    const pips = section?.querySelectorAll<HTMLElement>("[data-work-pip]") ?? [];
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lock: "none" | "x" | "y" = "none";
 
-    const paintPips = (activeIdx: number) => {
-      pips.forEach((pip, i) => {
-        const dot = pip.querySelector<HTMLElement>("span");
-        if (!dot) return;
-        if (i <= activeIdx) {
-          dot.style.backgroundColor = i === activeIdx ? "var(--accent)" : "var(--primary)";
-          dot.style.borderColor = i === activeIdx ? "var(--accent)" : "var(--primary)";
-          dot.style.transform = i === activeIdx ? "scale(1.3)" : "scale(1)";
-        } else {
-          dot.style.backgroundColor = "var(--bg)";
-          dot.style.borderColor = "var(--border-strong)";
-          dot.style.transform = "scale(1)";
-        }
-      });
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      lastX = startX;
+      lock = "none";
     };
 
-    let rafId = 0;
-    const syncSwipe = () => {
-      if (window.innerWidth >= 1024) return;
-      const maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
-      const ratio = Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll));
-      if (progress) {
-        progress.style.transform = `scaleX(${ratio})`;
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      const totalDx = Math.abs(x - startX);
+      const totalDy = Math.abs(y - startY);
+
+      if (lock === "none") {
+        if (totalDx < 8 && totalDy < 8) return;
+        lock = totalDx > totalDy * 1.15 ? "x" : "y";
       }
-      const idx = Math.min(
-        allProjects.length - 1,
-        Math.max(0, Math.round(ratio * (allProjects.length - 1)))
-      );
-      paintPips(idx);
-      if (counter) {
-        counter.textContent = `0${idx + 1} / 0${allProjects.length}`;
+
+      if (lock !== "x") return;
+
+      const workSection = document.getElementById("work");
+      if (!workSection) return;
+      const minTop = workSection.offsetTop;
+      const maxTop = minTop + Math.max(0, workSection.offsetHeight - window.innerHeight);
+      const currentTop = window.scrollY;
+
+      const dx = lastX - x;
+      lastX = x;
+
+      // Only hijack horizontal gesture while inside the #work runway (let edges breathe naturally)
+      if ((dx < 0 && currentTop <= minTop) || (dx > 0 && currentTop >= maxTop)) {
+        return;
       }
-      if (mobileCounterRef.current) {
-        mobileCounterRef.current.textContent = `0${idx + 1} / 0${allProjects.length}`;
-      }
+
+      e.preventDefault();
+      const nextTop = Math.min(maxTop, Math.max(minTop, currentTop + dx * 1.25));
+      window.scrollTo({ top: nextTop, behavior: "instant" as ScrollBehavior });
     };
 
-    const onScroll = () => {
-      if (window.innerWidth >= 1024) return;
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        syncSwipe();
-      });
+    const onTouchEnd = () => {
+      lock = "none";
     };
 
-    if (window.innerWidth < 1024) {
-      paintPips(0);
-      syncSwipe();
-    }
-
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", syncSwipe, { passive: true });
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
+    stage.addEventListener("touchend", onTouchEnd, { passive: true });
+    stage.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      scroller.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", syncSwipe);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", onTouchEnd);
+      stage.removeEventListener("touchcancel", onTouchEnd);
     };
   }, []);
 
@@ -122,7 +122,11 @@ export function SelectedWorkGrid() {
     const track = document.querySelector<HTMLElement>("[data-work-track]");
     if (!workSection || !track) return;
 
-    if (window.innerWidth >= 1024) {
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!prefersReduced) {
       const scrollable = Math.max(0, workSection.offsetHeight - window.innerHeight);
       const ratio = allProjects.length > 1 ? idx / (allProjects.length - 1) : 0;
       window.scrollTo({
@@ -139,12 +143,13 @@ export function SelectedWorkGrid() {
     <section
       id="work"
       data-work-runway
-      className="relative bg-canvas border-b border-rule lg:h-[340vh]"
+      className="relative bg-canvas border-b border-rule h-[340vh] motion-reduce:h-auto"
     >
-      {/* Sticky full-viewport stage: locks 100% solid vertically while cards glide horizontally */}
+      {/* Sticky full-viewport stage: locks vertically on mobile & desktop while cards glide horizontally */}
       <div
+        ref={stageRef}
         data-work-pin-stage
-        className="relative w-full lg:sticky lg:top-0 lg:h-[100svh] overflow-hidden flex flex-col justify-between py-16 sm:py-20 lg:py-0 lg:pt-20 lg:pb-8"
+        className="sticky top-0 h-[100svh] motion-reduce:static motion-reduce:h-auto w-full overflow-hidden flex flex-col justify-between pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pb-8 motion-reduce:py-16 touch-pan-y"
       >
         {/* Subtle Loki emerald/gold ambient glow + hairline branch accent */}
         <div
@@ -162,12 +167,12 @@ export function SelectedWorkGrid() {
         />
 
         {/* Header Row */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 flex items-end justify-between gap-4 pb-5 sm:pb-6 lg:pb-4 shrink-0">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 flex items-end justify-between gap-4 pb-3 sm:pb-5 lg:pb-4 shrink-0">
           <div>
-            <p className="font-serif italic text-[17px] text-accent mb-1">
+            <p className="font-serif italic text-[16px] sm:text-[17px] text-accent mb-0.5 sm:mb-1">
               Selected work
             </p>
-            <h2 className="font-display font-extrabold text-[2.65rem] min-[390px]:text-5xl sm:text-6xl lg:text-[4.5rem] tracking-[0.02em] leading-[0.86] text-ink">
+            <h2 className="font-display font-extrabold text-[2.35rem] min-[390px]:text-5xl sm:text-6xl lg:text-[4.5rem] tracking-[0.02em] leading-[0.86] text-ink">
               SHIPPED PROJECTS
             </h2>
           </div>
@@ -189,14 +194,11 @@ export function SelectedWorkGrid() {
           </div>
         </div>
 
-        {/* Horizontal Track */}
-        <div
-          ref={scrollerRef}
-          className="relative z-10 flex-1 flex items-center overflow-x-auto lg:overflow-hidden no-scrollbar overscroll-x-contain snap-x snap-mandatory lg:snap-none px-5 sm:px-8 lg:px-0 pb-2 lg:pb-0"
-        >
+        {/* Horizontal Track driven by vertical scroll on ALL screen sizes (reduced-motion keeps swipe fallback) */}
+        <div className="relative z-10 flex-1 flex items-center overflow-hidden motion-reduce:overflow-x-auto motion-reduce:snap-x motion-reduce:snap-mandatory no-scrollbar">
           <div
             data-work-track
-            className="flex items-stretch gap-4 sm:gap-7 lg:gap-8 lg:pl-12 lg:pr-24 lg:will-change-transform after:content-[''] after:shrink-0 after:w-5 sm:after:w-8 lg:after:hidden"
+            className="flex items-stretch gap-4 sm:gap-7 lg:gap-8 pl-5 pr-8 sm:pl-8 sm:pr-12 lg:pl-12 lg:pr-24 will-change-transform"
           >
             {allProjects.map((project, idx) => {
               const volNum = `0${idx + 1}`;
@@ -208,12 +210,12 @@ export function SelectedWorkGrid() {
                   key={project.slug}
                   data-work-plate
                   onMouseMove={handleMove}
-                  className="timeline-card-glow group relative snap-center shrink-0 w-[88vw] sm:w-[68vw] lg:w-[44vw] xl:w-[39vw] max-w-[600px] flex flex-col justify-between overflow-hidden rounded-xl border border-rule-strong/70 bg-surface/95 backdrop-blur-sm hover:border-accent/60 transition-colors shadow-paper"
+                  className="timeline-card-glow group relative motion-reduce:snap-center shrink-0 w-[84vw] sm:w-[66vw] lg:w-[44vw] xl:w-[39vw] max-w-[600px] flex flex-col justify-between overflow-hidden rounded-xl border border-rule-strong/70 bg-surface/95 hover:border-accent/60 transition-colors shadow-paper"
                 >
                   {/* Visual Window */}
                   <Link
                     href={`/work/${project.slug}`}
-                    className="relative block h-48 sm:h-56 lg:h-[34vh] lg:min-h-[210px] lg:max-h-[300px] w-full overflow-hidden border-b border-rule bg-canvas"
+                    className="relative block h-[26svh] min-h-[144px] max-h-[260px] lg:h-[34vh] lg:min-h-[210px] lg:max-h-[300px] w-full overflow-hidden border-b border-rule bg-canvas"
                   >
                     {isBharat ? (
                       <>
@@ -276,7 +278,7 @@ export function SelectedWorkGrid() {
                   </Link>
 
                   {/* Meta */}
-                  <div className="relative z-10 p-5 sm:p-6 flex flex-col justify-between gap-4 flex-1">
+                  <div className="relative z-10 p-4 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4 flex-1">
                     <div className="flex items-start justify-between gap-3 sm:gap-4">
                       <div className="min-w-0">
                         <p className="text-[12px] text-ink-subtle mb-1">
@@ -338,10 +340,13 @@ export function SelectedWorkGrid() {
         </div>
 
         {/* Bottom rail with clickable 01-06 pips */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 pt-5 lg:pt-4 flex items-center justify-between gap-4 sm:gap-6 shrink-0">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 pt-3 sm:pt-4 flex items-center justify-between gap-4 sm:gap-6 shrink-0">
           <span className="text-[12.5px] text-ink-subtle whitespace-nowrap">
             <span className="hidden lg:inline">{allProjects.length} projects</span>
-            <span ref={mobileCounterRef} className="lg:hidden font-mono text-accent tabular-nums">
+            <span
+              data-work-counter-mobile
+              className="lg:hidden font-mono text-accent tabular-nums"
+            >
               01 / 0{allProjects.length}
             </span>
           </span>
