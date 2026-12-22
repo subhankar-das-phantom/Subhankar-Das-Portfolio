@@ -57,13 +57,16 @@ export function ArchitectureDiagram({
         </span>
       </div>
 
-      <div className="p-3 sm:p-5 bg-canvas/60 overflow-x-auto">
+      <div className="p-3 sm:p-5 bg-canvas/60 overflow-x-auto overscroll-x-contain">
         {id === "bharat-evolution" && <BharatEvolutionSvg />}
         {id === "pft-to-accountly" && <PftToAccountlySvg />}
         {id === "vca-pipeline" && <VcaPipelineSvg />}
         {id === "bharat-batch-fifo" && <BharatBatchFifoSvg />}
         {id === "bharat-cookie-sse" && <BharatCookieSseSvg />}
         {id === "shop-ledger" && <ShopLedgerSvg />}
+      </div>
+      <div className="sm:hidden px-3 py-1.5 border-t border-rule/60 bg-surface-muted/40 font-mono text-[10px] text-ink-subtle text-right">
+        Swipe diagram →
       </div>
     </figure>
   );

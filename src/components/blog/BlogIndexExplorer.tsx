@@ -83,18 +83,18 @@ export function BlogIndexExplorer({
   return (
     <div className="space-y-12">
       {/* Hairline Category Tabs + Search */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 border-b border-rule pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 border-b border-rule pb-5">
         <div
           role="tablist"
           aria-label="Filter journal notes by category"
-          className="flex flex-wrap items-center gap-x-6 gap-y-2"
+          className="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0 items-center gap-x-5 sm:gap-x-6 gap-y-2 pb-0.5 sm:pb-0"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === "All"}
             onClick={() => setSelectedCategory("All")}
-            className={`relative py-1.5 text-[14px] transition-colors cursor-pointer ${
+            className={`relative shrink-0 whitespace-nowrap min-h-[42px] sm:min-h-0 inline-flex items-center py-1.5 text-[14px] transition-colors cursor-pointer ${
               selectedCategory === "All"
                 ? "text-ink font-medium"
                 : "text-ink-subtle hover:text-ink-muted"
@@ -115,7 +115,7 @@ export function BlogIndexExplorer({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(cat.category)}
-                className={`relative py-1.5 text-[14px] transition-colors cursor-pointer ${
+                className={`relative shrink-0 whitespace-nowrap min-h-[42px] sm:min-h-0 inline-flex items-center py-1.5 text-[14px] transition-colors cursor-pointer ${
                   active ? "text-ink font-medium" : "text-ink-subtle hover:text-ink-muted"
                 }`}
               >
@@ -140,16 +140,16 @@ export function BlogIndexExplorer({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search notes..."
             aria-label="Search engineering journal notes"
-            className="w-full pl-9 pr-8 py-2 text-[13px] bg-surface/80 border border-rule-strong text-ink placeholder:text-ink-subtle focus:outline-none focus:border-accent min-h-[38px]"
+            className="w-full pl-9 pr-11 sm:pr-8 py-2 text-[16px] sm:text-[13px] bg-surface/80 border border-rule-strong text-ink placeholder:text-ink-subtle focus:outline-none focus:border-accent min-h-[44px] sm:min-h-[38px]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search query"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-ink cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-auto sm:h-auto sm:right-2 sm:p-1 inline-flex items-center justify-center text-ink-subtle hover:text-ink cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -157,7 +157,7 @@ export function BlogIndexExplorer({
 
       {/* Featured Spread */}
       {featuredArticle && (
-        <article className="timeline-card-glow rounded-xl border border-rule-strong/80 bg-surface p-6 sm:p-9 lg:p-10 shadow-paper">
+        <article className="timeline-card-glow rounded-xl border border-rule-strong/80 bg-surface p-5 sm:p-9 lg:p-10 shadow-paper">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-6 space-y-5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
@@ -204,7 +204,7 @@ export function BlogIndexExplorer({
               <div className="pt-2 flex flex-wrap items-center gap-6 text-[13.5px]">
                 <Link
                   href={`/blog/${featuredArticle.slug}`}
-                  className="btn-tactile inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-[#080B09] font-medium min-h-[42px]"
+                  className="btn-tactile inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-[#080B09] font-medium min-h-[44px]"
                 >
                   <span>Read note</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -212,7 +212,7 @@ export function BlogIndexExplorer({
                 {featuredArticle.projectSlug && (
                   <Link
                     href={`/work/${featuredArticle.projectSlug}`}
-                    className="link-underline text-ink-muted hover:text-ink transition-colors"
+                    className="link-underline min-h-[40px] sm:min-h-0 inline-flex items-center text-ink-muted hover:text-ink transition-colors"
                   >
                     {featuredArticle.project} case study
                   </Link>
@@ -295,7 +295,7 @@ export function BlogIndexExplorer({
 
                 <Link
                   href={`/blog/${article.slug}`}
-                  className="link-underline inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink group-hover:text-brand transition-colors"
+                  className="link-underline inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 text-[13.5px] font-medium text-ink group-hover:text-brand transition-colors"
                 >
                   <span>Read</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-brand" aria-hidden="true" />

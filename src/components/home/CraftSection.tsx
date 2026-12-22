@@ -79,7 +79,7 @@ export function CraftSection() {
   return (
     <section
       id="strengths"
-      className="relative py-24 sm:py-32 bg-canvas border-b border-rule overflow-hidden"
+      className="relative py-20 sm:py-28 lg:py-32 bg-canvas border-b border-rule overflow-hidden"
     >
       {/* Subtle Loki branching SVG motif framing top seam */}
       <svg
@@ -148,30 +148,31 @@ export function CraftSection() {
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? -1 : idx)}
                   aria-expanded={isOpen}
-                  className="relative z-10 w-full py-6 sm:py-7 px-3 sm:px-5 grid grid-cols-12 items-center gap-3 text-left cursor-pointer"
+                  className="relative z-10 w-full py-5 sm:py-7 px-3 sm:px-5 flex items-center justify-between gap-3 sm:grid sm:grid-cols-12 text-left cursor-pointer"
                 >
-                  <span className="col-span-2 sm:col-span-1 font-mono text-[12px] text-accent">
-                    {row.num}
-                  </span>
+                  <div className="flex items-start gap-3 min-w-0 sm:contents">
+                    <span className="pt-1 sm:pt-0 sm:col-span-1 font-mono text-[12px] text-accent shrink-0">
+                      {row.num}
+                    </span>
 
-                  <h3 className="col-span-7 sm:col-span-4 text-xl sm:text-2xl lg:text-[1.75rem] font-medium tracking-[-0.025em] text-ink">
-                    {row.title}
-                  </h3>
+                    <div className="min-w-0 sm:contents">
+                      <h3 className="sm:col-span-4 text-[1.18rem] min-[390px]:text-xl sm:text-2xl lg:text-[1.75rem] font-medium tracking-[-0.025em] text-ink leading-snug">
+                        {row.title}
+                      </h3>
 
-                  <span className="hidden sm:block sm:col-span-3 text-[13.5px] font-medium text-brand">
-                    {row.proof}
-                  </span>
+                      <span className="block mt-0.5 sm:mt-0 sm:col-span-3 text-[12.5px] sm:text-[13.5px] font-medium text-brand">
+                        {row.proof}
+                      </span>
+                    </div>
+                  </div>
 
                   <span className="hidden lg:block lg:col-span-3 text-[13px] text-ink-subtle truncate">
                     {row.tags}
                   </span>
 
-                  <div className="col-span-3 sm:col-span-1 flex items-center justify-end gap-2">
-                    <span className="sm:hidden text-[11px] font-medium text-brand whitespace-nowrap">
-                      {row.proof}
-                    </span>
+                  <div className="shrink-0 sm:col-span-1 flex items-center justify-end">
                     <span
-                      className={`inline-flex items-center justify-center w-7 h-7 border transition-colors ${
+                      className={`inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 border transition-colors ${
                         isOpen
                           ? "border-accent text-accent"
                           : "border-rule-strong text-ink-subtle"
@@ -192,15 +193,15 @@ export function CraftSection() {
                   data-open={isOpen ? "true" : "false"}
                 >
                   <div className="accordion-inner">
-                    <div className="pb-6 px-3 sm:px-5 grid grid-cols-12 gap-3">
+                    <div className="pb-5 sm:pb-6 px-3 sm:px-5 grid grid-cols-12 gap-3">
                       <div className="hidden sm:block sm:col-span-1" />
-                      <div className="col-span-12 sm:col-span-11 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-rule/70 pt-4">
-                        <p className="text-[14px] text-ink-muted max-w-2xl">
+                      <div className="col-span-12 sm:col-span-11 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-t border-rule/70 pt-4">
+                        <p className="text-[14px] text-ink-muted max-w-2xl leading-relaxed">
                           {row.detail}
                         </p>
                         <Link
                           href={row.href}
-                          className="link-underline shrink-0 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent hover:text-brand transition-colors"
+                          className="link-underline shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-[13.5px] font-medium text-accent hover:text-brand transition-colors"
                         >
                           <span>{row.project}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

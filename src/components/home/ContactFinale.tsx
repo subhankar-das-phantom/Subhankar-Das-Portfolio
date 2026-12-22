@@ -22,7 +22,7 @@ export function ContactFinale() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-28 sm:py-36 bg-canvas"
+      className="relative overflow-hidden py-20 sm:py-32 lg:py-36 bg-canvas"
     >
       <div
         className="timeline-branch-rule absolute top-0 left-0 right-0 h-px pointer-events-none"
@@ -55,44 +55,44 @@ export function ContactFinale() {
 
         <h2
           data-contact-title
-          className="font-display font-extrabold text-[clamp(4rem,13vw,11rem)] tracking-[0.02em] leading-[0.84] text-ink"
+          className="font-display font-extrabold text-[clamp(3.1rem,13vw,11rem)] tracking-[0.02em] leading-[0.84] text-ink"
         >
           GET IN TOUCH
         </h2>
 
-        <div className="pt-5 flex flex-wrap items-center justify-center gap-6">
+        <div className="pt-4 sm:pt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <button
             type="button"
             onClick={handleCopy}
-            className="btn-tactile inline-flex items-center gap-2.5 px-7 py-3.5 bg-brand hover:bg-brand-hover text-[#080B09] text-[14.5px] font-medium cursor-pointer min-h-[48px]"
+            className="btn-tactile inline-flex items-center justify-center gap-2.5 px-5 sm:px-7 py-3.5 max-w-full bg-brand hover:bg-brand-hover text-[#080B09] text-[13px] sm:text-[14.5px] font-medium cursor-pointer min-h-[48px]"
           >
             {copied ? (
               <>
-                <Check className="w-4 h-4" aria-hidden="true" />
+                <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Email copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-4 h-4" aria-hidden="true" />
-                <span>{siteConfig.email}</span>
+                <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="break-all sm:break-normal">{siteConfig.email}</span>
               </>
             )}
           </button>
 
           <Link
             href="/resume"
-            className="link-underline text-[14.5px] text-ink-muted hover:text-ink transition-colors"
+            className="link-underline min-h-[44px] inline-flex items-center text-[14.5px] text-ink-muted hover:text-ink transition-colors"
           >
             View resume
           </Link>
         </div>
 
-        <div className="pt-4 flex items-center justify-center gap-7 text-[13.5px] text-ink-muted">
+        <div className="pt-2 sm:pt-4 flex items-center justify-center gap-6 sm:gap-7 text-[13.5px] text-ink-muted">
           <a
             href={siteConfig.links.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-1.5 hover:text-ink transition-colors"
           >
             <SocialIcon brand="github" size={14} />
             <span>GitHub</span>
@@ -102,7 +102,7 @@ export function ContactFinale() {
             href={siteConfig.links.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-1.5 hover:text-ink transition-colors"
           >
             <SocialIcon brand="linkedin" size={14} />
             <span>LinkedIn</span>

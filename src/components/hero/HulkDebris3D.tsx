@@ -105,11 +105,12 @@ export function HulkDebris3D({
     const mount = mountRef.current;
     if (!mount) return;
 
+    const isMobile = window.innerWidth < 768;
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: !isMobile,
         powerPreference: "high-performance",
       });
     } catch {
@@ -118,7 +119,7 @@ export function HulkDebris3D({
 
     const width = window.innerWidth;
     const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -173,7 +174,7 @@ export function HulkDebris3D({
       buildFracturedRockGeometry(seed + 73),
     ];
 
-    const counts = [22, 46, 46]; // Hero boulders, mid rubble, heavy gravel chips
+    const counts = isMobile ? [12, 24, 24] : [22, 46, 46]; // Lighter mobile GPU load, full desktop boulder shatter
     const meshes = geometries.map(
       (geo, idx) => new THREE.InstancedMesh(geo, rockMat, counts[idx])
     );

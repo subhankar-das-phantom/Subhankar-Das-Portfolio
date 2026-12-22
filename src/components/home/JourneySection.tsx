@@ -53,13 +53,13 @@ export function JourneySection() {
   return (
     <section
       id="journey"
-      className="relative py-24 sm:py-32 bg-surface/25 border-b border-rule overflow-hidden"
+      className="relative py-20 sm:py-28 lg:py-32 bg-surface/25 border-b border-rule overflow-hidden"
     >
       <div
         className="timeline-branch-rule absolute top-0 left-0 right-0 h-px pointer-events-none"
         aria-hidden="true"
       />
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 space-y-20">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 space-y-16 sm:space-y-20">
         {/* Top split: sticky chapter header + growing timeline */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10">
           <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-28 lg:self-start">
@@ -93,9 +93,9 @@ export function JourneySection() {
           </div>
 
           <div className="lg:col-span-7 relative pl-8 sm:pl-12">
-            {/* Growing vertical sacred timeline stem (emerald -> gold) */}
+            {/* Growing vertical sacred timeline stem (emerald -> gold), mathematically centered with diamond ticks */}
             <div
-              className="absolute left-2 sm:left-3 top-2 bottom-2 w-px bg-rule"
+              className="absolute left-[10px] sm:left-[12px] top-2 bottom-2 w-px bg-rule"
               aria-hidden="true"
             >
               <div
@@ -108,7 +108,7 @@ export function JourneySection() {
               />
             </div>
 
-            <ol className="space-y-6 sm:space-y-7">
+            <ol className="space-y-5 sm:space-y-7">
               {MILESTONES.map((m) => (
                 <li
                   key={m.year}
@@ -117,11 +117,11 @@ export function JourneySection() {
                 >
                   <span
                     data-journey-dot
-                    className="absolute -left-[29px] sm:-left-[41px] top-7 w-[9px] h-[9px] rotate-45 bg-canvas border border-rule-strong transition-colors"
+                    className="absolute left-[-21.5px] sm:left-[-35.5px] -translate-x-1/2 top-7 w-[9px] h-[9px] rotate-45 bg-canvas border border-rule-strong transition-colors"
                     aria-hidden="true"
                   />
 
-                  <div className="p-6 sm:p-7 rounded-xl border border-rule bg-surface/80 hover:border-brand/55 transition-colors">
+                  <div className="p-5 sm:p-7 rounded-xl border border-rule bg-surface/80 hover:border-brand/55 transition-colors">
                     <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                       <span className="font-display text-3xl sm:text-4xl tracking-[0.03em] text-brand leading-none">
                         {m.year}
@@ -146,31 +146,31 @@ export function JourneySection() {
         {/* Integrated Proof Grid + Stack Rail */}
         <div
           id="impact"
-          className="rounded-2xl border border-rule bg-surface/60 p-6 sm:p-10 space-y-8"
+          className="rounded-2xl border border-rule bg-surface/60 p-5 sm:p-10 space-y-7 sm:space-y-8"
         >
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-6">
             {PROOF_METRICS.map((stat) => (
               <div
                 key={stat.label}
-                className="flex flex-col gap-1 border-l-2 border-brand/70 pl-4 sm:pl-5"
+                className="flex flex-col gap-1 border-l-2 border-brand/70 pl-3.5 sm:pl-5"
               >
                 <span
                   data-count-target={stat.target}
                   data-count-decimals={stat.decimals}
                   data-count-suffix={stat.suffix}
-                  className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] tracking-[0.02em] leading-none text-ink tabular-nums"
+                  className="font-display text-[2.6rem] min-[390px]:text-5xl sm:text-6xl lg:text-[4.25rem] tracking-[0.02em] leading-none text-ink tabular-nums"
                 >
                   {stat.target}
                   {stat.suffix}
                 </span>
-                <span className="text-[13px] text-ink-subtle">
+                <span className="text-[12.5px] sm:text-[13px] text-ink-subtle">
                   {stat.label}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="pt-6 border-t border-rule flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="pt-6 border-t border-rule flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-3">
             <span className="font-serif italic text-[16px] text-accent mr-1">
               Stack
             </span>

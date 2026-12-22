@@ -46,16 +46,16 @@ export default async function BlogIndexPage() {
       />
 
       {/* Masthead */}
-      <section className="relative z-10 border-b border-rule pt-14 sm:pt-20 pb-10 sm:pb-12">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-6">
+      <section className="relative z-10 border-b border-rule pt-10 sm:pt-20 pb-9 sm:pb-12">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-5 sm:space-y-6">
           <div>
             <p className="font-serif italic text-[18px] text-accent">
               Journal · {articles.length} technical notes
             </p>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <h1 className="font-display font-extrabold text-[clamp(3.6rem,9vw,7.5rem)] tracking-[0.02em] leading-[0.84] text-ink">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
+            <h1 className="font-display font-extrabold text-[clamp(3rem,9vw,7.5rem)] tracking-[0.02em] leading-[0.84] text-ink">
               ENGINEERING JOURNAL
             </h1>
             <p className="text-[14.5px] sm:text-[15.5px] text-ink-muted max-w-md leading-relaxed">
@@ -94,29 +94,29 @@ export default async function BlogIndexPage() {
               Feedback or questions:{" "}
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="text-accent hover:text-brand transition-colors"
+                className="text-accent hover:text-brand transition-colors break-all sm:break-normal"
               >
                 {siteConfig.email}
               </a>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-[13.5px]">
-            <Link href="/work" className="text-ink-muted hover:text-ink transition-colors">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[13.5px]">
+            <Link href="/work" className="min-h-[40px] sm:min-h-0 inline-flex items-center text-ink-muted hover:text-ink transition-colors">
               Work
             </Link>
             <a
               href={siteConfig.links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-ink-muted hover:text-ink transition-colors"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 text-ink-muted hover:text-ink transition-colors"
             >
               <span>GitHub</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
             <Link
               href="/contact"
-              className="btn-tactile inline-flex items-center px-5 py-2.5 bg-brand hover:bg-brand-hover text-[#080B09] font-medium transition-colors"
+              className="btn-tactile inline-flex items-center px-5 py-2.5 min-h-[44px] bg-brand hover:bg-brand-hover text-[#080B09] font-medium transition-colors"
             >
               Contact
             </Link>

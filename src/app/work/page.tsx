@@ -40,14 +40,14 @@ export default function WorkPage() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-24 space-y-16 sm:space-y-20">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-20 pb-20 sm:pb-24 space-y-12 sm:space-y-20">
         {/* Masthead */}
-        <header className="space-y-4 border-b border-rule pb-8">
+        <header className="space-y-4 border-b border-rule pb-7 sm:pb-8">
           <p className="font-serif italic text-[18px] text-accent">
             Archive · {allProjects.length} systems
           </p>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <h1 className="font-display font-extrabold text-[clamp(3.6rem,9vw,7.5rem)] tracking-[0.02em] leading-[0.84] text-ink">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
+            <h1 className="font-display font-extrabold text-[clamp(3.1rem,9vw,7.5rem)] tracking-[0.02em] leading-[0.84] text-ink">
               SELECTED WORK
             </h1>
             <p className="text-[14.5px] sm:text-[15.5px] text-ink-muted max-w-md leading-relaxed">
@@ -84,7 +84,7 @@ export default function WorkPage() {
               </span>
             </Link>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-6 flex-1 justify-between">
+            <div className="p-5 sm:p-8 flex flex-col gap-5 sm:gap-6 flex-1 justify-between">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -100,7 +100,7 @@ export default function WorkPage() {
                   <Link
                     href={`/work/${bharatEnterprise.slug}`}
                     aria-label="Open Bharat Enterprise case study"
-                    className="shrink-0 inline-flex items-center justify-center w-10 h-10 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
+                    className="shrink-0 inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
                   >
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
@@ -110,18 +110,18 @@ export default function WorkPage() {
                   {bharatEnterprise.summary} GST invoicing, chronological customer ledgers, FIFO batch inventory, RBAC, and tenant isolation.
                 </p>
 
-                <div className="grid grid-cols-3 gap-4 border-y border-rule py-4 font-mono">
+                <div className="grid grid-cols-1 min-[390px]:grid-cols-3 gap-3 sm:gap-4 border-y border-rule py-4 font-mono">
                   <div>
                     <div className="text-[11px] text-ink-subtle">Payload</div>
-                    <div className="text-[14px] font-medium text-ink">2.3 MB → 5 KB</div>
+                    <div className="text-[13px] sm:text-[14px] font-medium text-ink">2.3 MB → 5 KB</div>
                   </div>
                   <div>
                     <div className="text-[11px] text-ink-subtle">Cold Ledger</div>
-                    <div className="text-[14px] font-medium text-ink">128 → 35 ms</div>
+                    <div className="text-[13px] sm:text-[14px] font-medium text-ink">128 → 35 ms</div>
                   </div>
                   <div>
                     <div className="text-[11px] text-ink-subtle">Paginated</div>
-                    <div className="text-[14px] font-medium text-ink">56 → 23 ms</div>
+                    <div className="text-[13px] sm:text-[14px] font-medium text-ink">56 → 23 ms</div>
                   </div>
                 </div>
 
@@ -196,7 +196,7 @@ export default function WorkPage() {
               </span>
             </Link>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-6 flex-1 justify-between">
+            <div className="p-5 sm:p-8 flex flex-col gap-5 sm:gap-6 flex-1 justify-between">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -212,7 +212,7 @@ export default function WorkPage() {
                   <Link
                     href={`/work/${vca.slug}`}
                     aria-label="Open VCA case study"
-                    className="shrink-0 inline-flex items-center justify-center w-10 h-10 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
+                    className="shrink-0 inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
                   >
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
@@ -222,18 +222,18 @@ export default function WorkPage() {
                   Local-first native Rust Windows automation agent pairing Moonshine/Parakeet ONNX STT, sub-ms intent parsing, COM STA UIA, and a Chrome MV3 Named Pipe bridge.
                 </p>
 
-                <div className="grid grid-cols-3 gap-4 border-y border-rule py-4 font-mono">
+                <div className="grid grid-cols-1 min-[390px]:grid-cols-3 gap-3 sm:gap-4 border-y border-rule py-4 font-mono">
                   <div>
                     <div className="text-[11px] text-ink-subtle">Parser p50</div>
-                    <div className="text-[14px] font-medium text-ink">0.0075 ms</div>
+                    <div className="text-[13px] sm:text-[14px] font-medium text-ink">0.0075 ms</div>
                   </div>
                   <div>
                     <div className="text-[11px] text-ink-subtle">3s ONNX STT</div>
-                    <div className="text-[14px] font-medium text-ink">144.17 ms</div>
+                    <div className="text-[13px] sm:text-[14px] font-medium text-ink">144.17 ms</div>
                   </div>
                   <div>
                     <div className="text-[11px] text-ink-subtle">Cargo Tests</div>
-                    <div className="text-[14px] font-medium text-brand">414 passed</div>
+                    <div className="text-[13px] sm:text-[14px] font-medium text-brand">414 passed</div>
                   </div>
                 </div>
 
@@ -313,7 +313,7 @@ export default function WorkPage() {
                     <Link
                       href={`/work/${project.slug}`}
                       aria-label={`Open ${project.title}`}
-                      className="shrink-0 inline-flex items-center justify-center w-9 h-9 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
+                      className="shrink-0 inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
                     >
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </Link>

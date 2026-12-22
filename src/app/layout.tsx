@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Big_Shoulders,
   Cormorant_Garamond,
@@ -40,6 +40,14 @@ const bigShouldersDisplay = Big_Shoulders({
 
 export const metadata: Metadata = defaultMetadata;
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#080c0a",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -67,6 +75,14 @@ export default function RootLayout({
                   }
                   document.documentElement.dataset.hero = hero;
                   document.documentElement.classList.add('dark');
+                  var p = window.location.pathname;
+                  var h = window.location.hash;
+                  var isHome = p === '/' || p === '';
+                  var hasSectionHash = Boolean(h && h !== '#' && h !== '#hero');
+                  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  if (isHome && !hasSectionHash && !reduced) {
+                    document.documentElement.dataset.introCurtain = 'true';
+                  }
                 } catch (e) {
                   document.documentElement.dataset.hero = 'loki';
                   document.documentElement.classList.add('dark');
@@ -84,7 +100,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-canvas text-ink font-sans antialiased selection:bg-brand-soft selection:text-brand">
+      <body className="min-h-[100svh] flex flex-col bg-canvas text-ink font-sans antialiased selection:bg-brand-soft selection:text-brand">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[80] px-4 py-2 bg-brand text-inverse-fg font-mono text-xs rounded-[4px]"

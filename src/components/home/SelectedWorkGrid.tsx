@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { allProjects } from "@/data/projects";
 import { ProjectCoverMotif } from "@/components/projects/ProjectCoverMotif";
@@ -37,11 +37,85 @@ const PLATE_TAGS: Record<string, string[]> = {
 };
 
 export function SelectedWorkGrid() {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const mobileCounterRef = useRef<HTMLSpanElement>(null);
+
   const handleMove = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
     e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
   };
+
+  // Sync progress rail, diamond pips, and live counter during native touch swipe (<1024px)
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+
+    const section = document.getElementById("work");
+    const progress = section?.querySelector<HTMLElement>("[data-work-progress]");
+    const counter = section?.querySelector<HTMLElement>("[data-work-counter]");
+    const pips = section?.querySelectorAll<HTMLElement>("[data-work-pip]") ?? [];
+
+    const paintPips = (activeIdx: number) => {
+      pips.forEach((pip, i) => {
+        const dot = pip.querySelector<HTMLElement>("span");
+        if (!dot) return;
+        if (i <= activeIdx) {
+          dot.style.backgroundColor = i === activeIdx ? "var(--accent)" : "var(--primary)";
+          dot.style.borderColor = i === activeIdx ? "var(--accent)" : "var(--primary)";
+          dot.style.transform = i === activeIdx ? "scale(1.3)" : "scale(1)";
+        } else {
+          dot.style.backgroundColor = "var(--bg)";
+          dot.style.borderColor = "var(--border-strong)";
+          dot.style.transform = "scale(1)";
+        }
+      });
+    };
+
+    let rafId = 0;
+    const syncSwipe = () => {
+      if (window.innerWidth >= 1024) return;
+      const maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
+      const ratio = Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll));
+      if (progress) {
+        progress.style.transform = `scaleX(${ratio})`;
+      }
+      const idx = Math.min(
+        allProjects.length - 1,
+        Math.max(0, Math.round(ratio * (allProjects.length - 1)))
+      );
+      paintPips(idx);
+      if (counter) {
+        counter.textContent = `0${idx + 1} / 0${allProjects.length}`;
+      }
+      if (mobileCounterRef.current) {
+        mobileCounterRef.current.textContent = `0${idx + 1} / 0${allProjects.length}`;
+      }
+    };
+
+    const onScroll = () => {
+      if (window.innerWidth >= 1024) return;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncSwipe();
+      });
+    };
+
+    if (window.innerWidth < 1024) {
+      paintPips(0);
+      syncSwipe();
+    }
+
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", syncSwipe, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      scroller.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", syncSwipe);
+    };
+  }, []);
 
   const jumpToPlate = (idx: number) => {
     const workSection = document.getElementById("work");
@@ -88,17 +162,17 @@ export function SelectedWorkGrid() {
         />
 
         {/* Header Row */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 flex items-end justify-between gap-4 pb-6 lg:pb-4 shrink-0">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 flex items-end justify-between gap-4 pb-5 sm:pb-6 lg:pb-4 shrink-0">
           <div>
             <p className="font-serif italic text-[17px] text-accent mb-1">
               Selected work
             </p>
-            <h2 className="font-display font-extrabold text-5xl sm:text-6xl lg:text-[4.5rem] tracking-[0.02em] leading-[0.86] text-ink">
+            <h2 className="font-display font-extrabold text-[2.65rem] min-[390px]:text-5xl sm:text-6xl lg:text-[4.5rem] tracking-[0.02em] leading-[0.86] text-ink">
               SHIPPED PROJECTS
             </h2>
           </div>
 
-          <div className="flex items-center gap-6 shrink-0 pb-1">
+          <div className="flex items-center gap-4 sm:gap-6 shrink-0 pb-0.5 sm:pb-1">
             <span
               data-work-counter
               className="hidden lg:inline font-mono text-[13px] text-accent tabular-nums"
@@ -107,7 +181,7 @@ export function SelectedWorkGrid() {
             </span>
             <Link
               href="/work"
-              className="link-underline inline-flex items-center gap-1.5 text-[14px] text-ink-muted hover:text-ink transition-colors"
+              className="link-underline inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-[14px] text-ink-muted hover:text-ink transition-colors whitespace-nowrap"
             >
               <span>All work</span>
               <ArrowUpRight className="w-4 h-4 text-brand" aria-hidden="true" />
@@ -116,10 +190,13 @@ export function SelectedWorkGrid() {
         </div>
 
         {/* Horizontal Track */}
-        <div className="relative z-10 flex-1 flex items-center overflow-x-auto lg:overflow-hidden snap-x snap-mandatory lg:snap-none px-5 sm:px-8 lg:px-0 pb-2 lg:pb-0">
+        <div
+          ref={scrollerRef}
+          className="relative z-10 flex-1 flex items-center overflow-x-auto lg:overflow-hidden no-scrollbar overscroll-x-contain snap-x snap-mandatory lg:snap-none px-5 sm:px-8 lg:px-0 pb-2 lg:pb-0"
+        >
           <div
             data-work-track
-            className="flex items-stretch gap-5 sm:gap-7 lg:gap-8 lg:pl-12 lg:pr-24 will-change-transform"
+            className="flex items-stretch gap-4 sm:gap-7 lg:gap-8 lg:pl-12 lg:pr-24 lg:will-change-transform after:content-[''] after:shrink-0 after:w-5 sm:after:w-8 lg:after:hidden"
           >
             {allProjects.map((project, idx) => {
               const volNum = `0${idx + 1}`;
@@ -131,7 +208,7 @@ export function SelectedWorkGrid() {
                   key={project.slug}
                   data-work-plate
                   onMouseMove={handleMove}
-                  className="timeline-card-glow group relative snap-center shrink-0 w-[85vw] sm:w-[68vw] lg:w-[44vw] xl:w-[39vw] max-w-[600px] flex flex-col justify-between overflow-hidden rounded-xl border border-rule-strong/70 bg-surface/95 backdrop-blur-sm hover:border-accent/60 transition-colors shadow-paper"
+                  className="timeline-card-glow group relative snap-center shrink-0 w-[88vw] sm:w-[68vw] lg:w-[44vw] xl:w-[39vw] max-w-[600px] flex flex-col justify-between overflow-hidden rounded-xl border border-rule-strong/70 bg-surface/95 backdrop-blur-sm hover:border-accent/60 transition-colors shadow-paper"
                 >
                   {/* Visual Window */}
                   <Link
@@ -200,13 +277,13 @@ export function SelectedWorkGrid() {
 
                   {/* Meta */}
                   <div className="relative z-10 p-5 sm:p-6 flex flex-col justify-between gap-4 flex-1">
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
                       <div className="min-w-0">
                         <p className="text-[12px] text-ink-subtle mb-1">
                           {project.categoryLabel}
                         </p>
                         <Link href={`/work/${project.slug}`}>
-                          <h3 className="font-display text-4xl sm:text-[2.6rem] tracking-[0.03em] leading-[0.9] text-ink group-hover:text-brand transition-colors truncate">
+                          <h3 className="font-display text-[2rem] min-[390px]:text-4xl sm:text-[2.6rem] tracking-[0.03em] leading-[0.94] sm:leading-[0.9] text-ink group-hover:text-brand transition-colors">
                             {project.title}
                           </h3>
                         </Link>
@@ -218,25 +295,25 @@ export function SelectedWorkGrid() {
                       <Link
                         href={`/work/${project.slug}`}
                         aria-label={`Open ${project.title}`}
-                        className="shrink-0 inline-flex items-center justify-center w-9 h-9 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
+                        className="shrink-0 inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 border border-rule-strong text-ink-muted group-hover:text-accent group-hover:border-accent transition-colors"
                       >
                         <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                       </Link>
                     </div>
 
-                    <div className="pt-3.5 border-t border-rule flex items-center justify-between gap-3 text-[12.5px] text-ink-muted">
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <div className="pt-3 border-t border-rule flex items-center justify-between gap-3 text-[12.5px] text-ink-muted">
+                      <div className="flex flex-wrap items-center gap-x-3.5 sm:gap-x-4 gap-y-1.5">
                         {PLATE_TAGS[project.slug]?.map((tag) => (
                           <TechBadge key={tag} name={tag} size={13} />
                         ))}
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex items-center gap-1 sm:gap-3 shrink-0">
                         {project.links.live && (
                           <a
                             href={project.links.live}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 hover:text-ink transition-colors"
+                            className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-1.5 sm:px-0 hover:text-ink transition-colors"
                           >
                             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Live</span>
@@ -247,7 +324,7 @@ export function SelectedWorkGrid() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${project.title} GitHub`}
-                          className="hover:text-ink transition-colors"
+                          className="inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto hover:text-ink transition-colors"
                         >
                           <SocialIcon brand="github" size={14} />
                         </a>
@@ -261,9 +338,12 @@ export function SelectedWorkGrid() {
         </div>
 
         {/* Bottom rail with clickable 01-06 pips */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 pt-5 lg:pt-4 flex items-center justify-between gap-6 shrink-0">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 lg:pr-24 pt-5 lg:pt-4 flex items-center justify-between gap-4 sm:gap-6 shrink-0">
           <span className="text-[12.5px] text-ink-subtle whitespace-nowrap">
-            {allProjects.length} projects
+            <span className="hidden lg:inline">{allProjects.length} projects</span>
+            <span ref={mobileCounterRef} className="lg:hidden font-mono text-accent tabular-nums">
+              01 / 0{allProjects.length}
+            </span>
           </span>
 
           <div className="relative flex-1 max-w-md flex items-center justify-between">
@@ -285,7 +365,7 @@ export function SelectedWorkGrid() {
                 onClick={() => jumpToPlate(idx)}
                 aria-label={`Jump to ${project.title}`}
                 title={`0${idx + 1} · ${project.title}`}
-                className="relative z-10 w-6 h-6 flex items-center justify-center cursor-pointer group"
+                className="relative z-10 w-9 h-9 sm:w-6 sm:h-6 flex items-center justify-center cursor-pointer group"
               >
                 <span className="w-[7px] h-[7px] rotate-45 bg-canvas border border-rule-strong group-hover:border-accent transition-colors" />
               </button>

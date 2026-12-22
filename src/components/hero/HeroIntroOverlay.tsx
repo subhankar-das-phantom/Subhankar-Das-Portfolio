@@ -13,7 +13,7 @@ const LETTERS = ["S", "U", "B", "H", "A", "N", "K", "A", "R"];
 
 // Crisp cinema pacing — completes briskly so hero controls show promptly
 const INTRO_DURATION_MS: Record<"loki" | "wolverine" | "hulk", number> = {
-  loki: 2800,
+  loki: 3250,
   wolverine: 3000,
   hulk: 3150,
 };
@@ -27,43 +27,115 @@ const SLASH_DUR_S = 0.34;
 const SLASH_EASE = [0.22, 0.92, 0.34, 1] as const;
 
 /**
- * LOKI — Prestige Film Title Sequence (Restrained Edition)
- * Zero flashing fonts, zero neon webs, zero fairy sparks — pure atmosphere:
- * 1) `loki-bg.jpg` opens immediately inside deep obsidian with a slow 65mm pull-back
- *    (`scale: 1.08 → 1.0`) as feathered shadow curtains drift apart outward.
- * 2) Only 13 graceful tapered antique-gold & deep-emerald silk ribbons (`LokiTimelineCanvas`)
- *    glide inward from both edges, kissing the center and exhaling directly into the art.
- * 3) Every letter of `SUBHANKAR` enters sequentially (outer-in matching the ribbons) with a
- *    quiet optical focus pull (`blur(5px) → 0`) and whisper `8px` drift — locked 1:1 to Hero.
- * 4) One single anamorphic brass light sweep (`.loki-light-sweep`) glides left-to-right
- *    across the matte wordmark as `Das` quietly resolves beneath `AR`.
+ * LOKI — Photorealistic Hourglass Yggdrasil Bundle (Center Knot -> Outward Flare)
+ * Matches the exact hourglass silhouette of `loki-bg.jpg`:
+ * - 0.00s → 0.30s: Only the tight horizontal braided emerald knot in dead center is
+ *   visible (`inset(0% 35% 0% 35%)`), pulsing subtly inside dark obsidian void.
+ * - 0.30s → 1.75s: Symmetric horizontal `clipPath` opens wide from center out to
+ *   `inset(0% 0% 0% 0%)` with soft traveling emerald light rims, so every real
+ *   textured branch literally shoots, forks, and fans wide outward to BOTH edges!
+ * - 0.82s → 3.15s: `SUBHANKAR` blooms center-out right over the horizontal braid,
+ *   catches an outward emerald sheen, settles `Das`, and dissolves with 0px shift
+ *   onto the live Hero.
  */
 function LokiTimelineIntro() {
   return (
     <div className="relative w-full h-full overflow-hidden">
-      {/* Matte obsidian frame holding `loki-bg.jpg` during the pull-back, dissolving onto live Hero */}
+      {/* Matte obsidian base dissolving seamlessly onto live Hero */}
       <motion.div
         initial={{ opacity: 1 }}
         animate={{ opacity: [1, 1, 0] }}
         transition={{
-          duration: 2.75,
-          times: [0, 0.72, 1],
+          duration: 3.2,
+          times: [0, 0.74, 1],
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="absolute inset-0 bg-[#050807]"
+        className="absolute inset-0 bg-[#040806]"
       >
-        {/* Slow confident 65mm camera pull-back matching live Hero `loki-bg.jpg` (opacity 0.75) */}
+        {/* Force immediate decode for frame-0 photorealistic branch texture */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/heroes/loki-bg.jpg"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          className="absolute w-px h-px opacity-0 pointer-events-none"
+          aria-hidden="true"
+        />
+
+        {/* Quiet emerald glow igniting behind the tight center braid */}
         <motion.div
-          initial={{ scale: 1.08, opacity: 0.14 }}
-          animate={{ scale: 1, opacity: 0.75 }}
-          transition={{ duration: 2.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0.32, scale: 0.72 }}
+          animate={{ opacity: [0.32, 0.56, 0.22, 0], scale: [0.72, 1.0, 1.45, 1.7] }}
+          transition={{ duration: 2.0, times: [0, 0.2, 0.65, 1], ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 34% 28% at 50% 50%, rgba(78, 247, 138, 0.3) 0%, rgba(22, 148, 82, 0.16) 46%, transparent 74%)",
+          }}
+        />
+
+        {/* Hourglass plate: slow 65mm pull-back matching live Hero `loki-bg.jpg` */}
+        <motion.div
+          initial={{
+            scale: 1.07,
+            opacity: 0.96,
+          }}
+          animate={{
+            scale: [1.07, 1.05, 1],
+            opacity: [0.96, 0.96, 0.75],
+          }}
+          transition={{
+            duration: 1.85,
+            times: [0, 0.16, 1],
+            ease: [0.5, 0, 0.2, 1],
+          }}
           className="absolute inset-0 bg-cover bg-center will-change-transform"
           style={{
             backgroundImage: "url('/images/heroes/loki-bg.jpg')",
           }}
         />
 
-        {/* Identical radial vignette as HeroSection so final dissolve is 100% invisible */}
+        {/* Pure GPU feathered dark curtains starting tight outside the middle braid, sweeping cleanly outward offscreen */}
+        <motion.div
+          initial={{ x: "-8%" }}
+          animate={{ x: ["-8%", "-8%", "-106%"] }}
+          transition={{ duration: 1.82, times: [0, 0.16, 1], ease: [0.5, 0, 0.2, 1] }}
+          className="absolute inset-y-0 left-0 w-[50%] pointer-events-none will-change-transform"
+          style={{
+            background:
+              "linear-gradient(90deg, #040806 68%, rgba(4,8,6,0.92) 82%, rgba(4,8,6,0) 100%)",
+          }}
+        />
+        <motion.div
+          initial={{ x: "8%" }}
+          animate={{ x: ["8%", "8%", "106%"] }}
+          transition={{ duration: 1.82, times: [0, 0.16, 1], ease: [0.5, 0, 0.2, 1] }}
+          className="absolute inset-y-0 right-0 w-[50%] pointer-events-none will-change-transform"
+          style={{
+            background:
+              "linear-gradient(270deg, #040806 68%, rgba(4,8,6,0.92) 82%, rgba(4,8,6,0) 100%)",
+          }}
+        />
+
+        {/* Subtle emerald magic vein breath coursing through the spread hourglass branches */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.36, 0] }}
+          transition={{
+            duration: 1.25,
+            delay: 1.5,
+            times: [0, 0.36, 1],
+            ease: "easeInOut",
+          }}
+          className="absolute inset-0 bg-cover bg-center pointer-events-none mix-blend-screen"
+          style={{
+            backgroundImage: "url('/images/heroes/loki-bg.jpg')",
+            filter: "brightness(1.22) contrast(1.2)",
+          }}
+        />
+
+        {/* Identical radial vignette & bottom fade as HeroSection so final dissolve is invisible */}
         <div
           className="absolute inset-0"
           style={{
@@ -80,81 +152,49 @@ function LokiTimelineIntro() {
         />
       </motion.div>
 
-      {/* Soft feathered left/right shadow veil breathing open so outer branches appear first */}
-      <motion.div
-        initial={{ x: "0%", opacity: 0.92 }}
-        animate={{ x: "-56%", opacity: 0 }}
-        transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-y-0 left-0 w-[62%] z-10 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(90deg, #050807 45%, rgba(5,8,7,0.85) 75%, transparent 100%)",
-        }}
-      />
-      <motion.div
-        initial={{ x: "0%", opacity: 0.92 }}
-        animate={{ x: "56%", opacity: 0 }}
-        transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-y-0 right-0 w-[62%] z-10 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(270deg, #050807 45%, rgba(5,8,7,0.85) 75%, transparent 100%)",
-        }}
-      />
-
-      {/* Quiet volumetric top-down emerald mist glow echoing `loki-bg.jpg` */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.42, 0] }}
-        transition={{ duration: 2.5, times: [0, 0.45, 1], ease: "easeInOut" }}
-        className="absolute inset-0 z-10 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 46% 36% at 50% 18%, rgba(28, 120, 88, 0.28) 0%, transparent 72%)",
-        }}
-      />
-
-      {/* 13 Sculptural tapered antique-gold & deep-emerald silk ribbons */}
+      {/* Subtle outward-drifting emerald spores following the flaring left & right branches */}
       <LokiTimelineCanvas seed={419} />
 
-      {/* Center locked wordmark: sequential optical focus reveal + per-glyph brass specular sweep */}
-      <div className="absolute inset-0 z-30 flex items-center justify-center px-4 pointer-events-none select-none">
+      {/* Center locked wordmark: blooms center-out right across the braided horizontal knot */}
+      <div className="absolute inset-0 z-30 flex items-center justify-center px-3 sm:px-4 pointer-events-none select-none">
         <div className="relative inline-flex flex-col items-end" aria-hidden="true">
           <div className="relative flex whitespace-nowrap leading-[0.82]">
             {LETTERS.map((char, idx) => {
-              // Symmetric reveal from outer edges inward matching converging silk ribbons
-              const distFromEdge = Math.min(idx, LETTERS.length - 1 - idx);
-              const delayS = 0.44 + distFromEdge * 0.085 + (idx > 4 ? 0.02 : 0);
-              const sweepDelayS = 1.08 + idx * 0.055;
+              const offsetFromCenter = idx - 4; // -4..0..+4 around middle "A"
+              const distFromCenter = Math.abs(offsetFromCenter);
+              const delayS = 0.8 + distFromCenter * 0.085;
+              const startX = -offsetFromCenter * 12;
+              const sweepDelayS = 1.38 + distFromCenter * 0.055;
               return (
                 <motion.span
                   key={`${char}-${idx}`}
                   initial={{
                     opacity: 0,
-                    y: 8,
+                    x: startX,
+                    scale: 0.9,
                     filter: "blur(5px)",
                   }}
                   animate={{
                     opacity: 1,
-                    y: 0,
+                    x: 0,
+                    scale: 1,
                     filter: "blur(0px)",
                   }}
                   transition={{
-                    duration: 0.68,
+                    duration: 0.62,
                     delay: delayS,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className="relative inline-block"
                 >
                   <span className="hero-giant-word inline-block">{char}</span>
-                  {/* Zero-offset per-glyph specular light sweep (eliminates kerning ghosting) */}
                   <span
                     className="loki-glyph-sweep absolute inset-0 font-extrabold inline-block pointer-events-none"
                     style={{
                       fontFamily: "var(--font-display)",
                       letterSpacing: "0.03em",
                       lineHeight: 0.82,
-                      fontSize: "clamp(4.2rem, 18.5vw, 19rem)",
+                      fontSize: "var(--wordmark-size)",
                       animationDelay: `${sweepDelayS}s`,
                     }}
                   >
@@ -165,7 +205,6 @@ function LokiTimelineIntro() {
             })}
           </div>
 
-          {/* Quiet italic "Das" tucked directly under "AR" — stays 1:1 opaque for seamless handoff */}
           <motion.span
             initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
             animate={{
@@ -174,8 +213,8 @@ function LokiTimelineIntro() {
               filter: "blur(0px)",
             }}
             transition={{
-              duration: 0.62,
-              delay: 1.28,
+              duration: 0.58,
+              delay: 1.56,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="hero-das-sub block"
@@ -305,7 +344,7 @@ function WolverineSlashIntro() {
       />
 
       {/* Forged wordmark revealed behind torn titanium strips */}
-      <div className="absolute inset-0 z-10 flex items-center justify-center px-4 pointer-events-none select-none">
+      <div className="absolute inset-0 z-10 flex items-center justify-center px-3 sm:px-4 pointer-events-none select-none">
         <div className="relative inline-flex flex-col items-end" aria-hidden="true">
           <div className="flex whitespace-nowrap leading-[0.82]">
             {LETTERS.map((char, idx) => (
@@ -501,7 +540,7 @@ function WolverineSlashIntro() {
             ease: "linear",
           },
         }}
-        className="absolute left-0 top-[58.2%] -translate-y-1/2 w-[83vw] min-w-[560px] aspect-[16/9] z-30 pointer-events-none will-change-transform mix-blend-lighten"
+        className="absolute left-0 top-[56%] sm:top-[58.2%] -translate-y-1/2 w-[108vw] sm:w-[83vw] min-w-[360px] sm:min-w-[560px] aspect-[16/9] z-30 pointer-events-none will-change-transform mix-blend-lighten"
         style={{
           WebkitMaskImage:
             "linear-gradient(90deg, transparent 0%, rgba(0,0,0,1) 24%, rgba(0,0,0,1) 94%, transparent 100%)",
@@ -626,45 +665,59 @@ function HulkSmashIntro() {
         }}
       />
 
-      {/* Grounded restrained theatrical reveal of SUBHANKAR + Das emerging through dust */}
-      <div className="absolute inset-0 z-10 flex items-center justify-center px-4 pointer-events-none select-none">
+      {/* Grounded restrained theatrical reveal of SUBHANKAR + Das bursting outward from the center crater */}
+      <div className="absolute inset-0 z-10 flex items-center justify-center px-3 sm:px-4 pointer-events-none select-none">
         <div className="relative inline-flex flex-col items-end" aria-hidden="true">
           <div className="flex whitespace-nowrap leading-[0.82]">
-            {LETTERS.map((char, idx) => (
-              <motion.span
-                key={`${char}-${idx}`}
-                initial={{
-                  opacity: 0,
-                  scale: 1.24,
-                  y: idx % 2 === 0 ? -12 : 14,
-                  filter: "blur(6px)",
-                }}
-                animate={{
-                  opacity: [0, 1, 1, 0],
-                  scale: [1.24, 1, 1, 1],
-                  y: [idx % 2 === 0 ? -12 : 14, 0, 0, 0],
-                  filter: ["blur(6px)", "blur(0px)", "blur(0px)", "blur(0px)"],
-                }}
-                transition={{
-                  duration: 1.95,
-                  delay: 0.96 + idx * 0.068,
-                  times: [0, 0.24, 0.74, 1],
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="hero-giant-word inline-block"
-              >
-                {char}
-              </motion.span>
-            ))}
+            {LETTERS.map((char, idx) => {
+              const offsetFromCenter = idx - 4; // -4..0..+4 around middle "A"
+              const dist = Math.abs(offsetFromCenter);
+              const startX = `${-offsetFromCenter * 55}%`;
+              const delayS = 0.78 + dist * 0.065;
+              const durationS = 2.15 - dist * 0.065;
+              return (
+                <motion.span
+                  key={`${char}-${idx}`}
+                  initial={{
+                    opacity: 0,
+                    x: startX,
+                    scale: 0.45,
+                    filter: "blur(6px)",
+                  }}
+                  animate={{
+                    opacity: [0, 1, 1, 0],
+                    x: [startX, "0%", "0%", "0%"],
+                    scale: [0.45, 1, 1, 1],
+                    filter: ["blur(6px)", "blur(0px)", "blur(0px)", "blur(0px)"],
+                  }}
+                  transition={{
+                    duration: durationS,
+                    delay: delayS,
+                    times: [0, 0.24, 0.78, 1],
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="hero-giant-word inline-block"
+                >
+                  {char}
+                </motion.span>
+              );
+            })}
           </div>
           <motion.span
-            initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+            initial={{ opacity: 0, x: "-30%", y: -8, scale: 0.82, filter: "blur(4px)" }}
             animate={{
               opacity: [0, 1, 1, 0],
-              y: [10, 0, 0, 0],
+              x: ["-30%", "0%", "0%", "0%"],
+              y: [-8, 0, 0, 0],
+              scale: [0.82, 1, 1, 1],
               filter: ["blur(4px)", "blur(0px)", "blur(0px)", "blur(0px)"],
             }}
-            transition={{ duration: 1.32, delay: 1.88, times: [0, 0.28, 0.72, 1] }}
+            transition={{
+              duration: 1.45,
+              delay: 1.48,
+              times: [0, 0.26, 0.72, 1],
+              ease: [0.16, 1, 0.3, 1],
+            }}
             className="hero-das-sub block"
           >
             Das
@@ -740,13 +793,7 @@ function HulkSmashIntro() {
           times: [0, 0.32, 0.46, 0.58, 1], // 74ms hitstop freeze at full knuckle contact
           ease: [0.46, 0, 0.22, 1],
         }}
-        className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none will-change-transform mix-blend-lighten"
-        style={{
-          WebkitMaskImage:
-            "radial-gradient(ellipse 36% 42% at 50% 54%, rgba(0,0,0,1) 58%, rgba(0,0,0,0.45) 78%, rgba(0,0,0,0) 98%)",
-          maskImage:
-            "radial-gradient(ellipse 36% 42% at 50% 54%, rgba(0,0,0,1) 58%, rgba(0,0,0,0.45) 78%, rgba(0,0,0,0) 98%)",
-        }}
+        className="hulk-fist-mask absolute inset-0 z-30 flex items-center justify-center pointer-events-none will-change-transform mix-blend-lighten"
       >
         <div className="relative w-full h-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -796,7 +843,13 @@ function HulkSmashIntro() {
 export function HeroIntroOverlay() {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const { heroTheme, introRunId, isIntroPlaying, finishIntro } = useHeroTheme();
+  const {
+    heroTheme,
+    introRunId,
+    isIntroPlaying,
+    lockIntroAndLiftCurtain,
+    finishIntro,
+  } = useHeroTheme();
 
   useEffect(() => {
     if (!isIntroPlaying) return;
@@ -804,6 +857,13 @@ export function HeroIntroOverlay() {
       finishIntro();
       return;
     }
+
+    // Wait one painted frame so the z-[100] opaque intro backdrop is composited
+    // before removing the frame-0 obsidian curtain (zero hero flash on reload).
+    const liftRaf = window.requestAnimationFrame(() => {
+      lockIntroAndLiftCurtain();
+    });
+
     const duration = INTRO_DURATION_MS[heroTheme];
     const timer = window.setTimeout(() => {
       finishIntro();
@@ -815,10 +875,11 @@ export function HeroIntroOverlay() {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
+      window.cancelAnimationFrame(liftRaf);
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isIntroPlaying, isHome, heroTheme, introRunId, finishIntro]);
+  }, [isIntroPlaying, isHome, heroTheme, introRunId, lockIntroAndLiftCurtain, finishIntro]);
 
   if (!isHome) return null;
 
@@ -840,7 +901,7 @@ export function HeroIntroOverlay() {
           <button
             type="button"
             onClick={finishIntro}
-            className="fixed bottom-6 right-6 z-[110] px-3 py-1.5 text-[12px] text-white/60 hover:text-white transition-colors cursor-pointer"
+            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-[110] min-h-[44px] min-w-[60px] px-4 inline-flex items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/15 sm:rounded-none sm:bg-transparent sm:backdrop-blur-none sm:border-transparent sm:min-h-0 sm:min-w-0 sm:px-3 sm:py-1.5 text-[12px] text-white/75 sm:text-white/60 hover:text-white transition-colors cursor-pointer"
           >
             Skip
           </button>

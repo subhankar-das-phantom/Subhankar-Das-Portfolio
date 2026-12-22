@@ -17,12 +17,12 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative h-[100svh] min-h-[620px] w-full flex flex-col justify-between overflow-hidden bg-canvas border-b border-rule"
+      className="relative min-h-[100svh] w-full flex flex-col justify-between overflow-hidden bg-canvas border-b border-rule"
     >
       {/* Background plate (GSAP scales gently on scroll) */}
       <div
         data-hero-bg
-        className="absolute inset-0 z-0 pointer-events-none will-change-transform"
+        className="absolute inset-0 z-0 pointer-events-none lg:will-change-transform"
       >
         <motion.div
           key={activeHero.id}
@@ -60,13 +60,13 @@ export function HeroSection() {
       {/* Exact dead-center wordmark layer — pixel-locked to HeroIntroOverlay for 0px jump */}
       <div
         data-hero-word
-        className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none px-4 will-change-transform"
+        className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none px-3 sm:px-4 lg:will-change-transform"
       >
         <HeroNameLockup asHeading />
       </div>
 
       {/* Top breathing space */}
-      <div className="h-16 shrink-0" aria-hidden="true" />
+      <div className="h-[calc(4rem+env(safe-area-inset-top))] shrink-0" aria-hidden="true" />
 
       {/* Minimal lower-hero editorial caption & CTAs — visible promptly with crisp snap */}
       <motion.div
@@ -77,12 +77,12 @@ export function HeroSection() {
         }}
         transition={{ duration: 0.2, delay: 0, ease: [0.22, 1, 0.36, 1] }}
         data-hero-copy
-        className="relative z-20 mt-auto max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pb-7 sm:pb-9"
+        className="relative z-20 mt-auto max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-9"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-t border-rule/80 pt-5">
-          {/* Natural human typography — zero AI uppercase monospace soup */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 border-t border-rule/80 pt-4 sm:pt-5">
+          {/* Natural human typography */}
           <div className="space-y-1">
-            <p className="text-[19px] sm:text-[22px] tracking-[-0.02em] text-ink font-normal leading-snug">
+            <p className="text-[18px] sm:text-[22px] tracking-[-0.02em] text-ink font-normal leading-snug">
               Full-Stack Developer{" "}
               <span className="font-serif italic text-brand font-normal">
                 &amp; systems builder
@@ -93,11 +93,11 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* Clean understated actions + subtle hero switcher */}
-          <div className="flex flex-wrap items-center gap-5 sm:gap-7">
+          {/* Clean understated actions */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-7">
             <Link
               href="#work"
-              className="link-underline inline-flex items-center gap-1.5 text-[14px] font-medium text-ink hover:text-brand transition-colors"
+              className="link-underline inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-[14px] font-medium text-ink hover:text-brand transition-colors"
             >
               <span>Explore work</span>
               <ArrowUpRight className="w-4 h-4 text-brand" aria-hidden="true" />
@@ -105,7 +105,7 @@ export function HeroSection() {
 
             <Link
               href="/resume"
-              className="link-underline text-[14px] text-ink-muted hover:text-ink transition-colors"
+              className="link-underline inline-flex items-center min-h-[44px] sm:min-h-0 text-[14px] text-ink-muted hover:text-ink transition-colors"
             >
               Resume
             </Link>
@@ -136,8 +136,28 @@ export function HeroSection() {
         </div>
 
         {/* Bottom quiet control strip */}
-        <div className="mt-5 flex items-center justify-between gap-4">
+        <div className="mt-3 sm:mt-5 flex items-center justify-between gap-3">
           <HeroThemeSwitcher showReplay />
+          <div className="flex sm:hidden items-center gap-1 text-ink-muted">
+            <a
+              href={siteConfig.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="inline-flex items-center justify-center w-10 h-10 hover:text-ink transition-colors"
+            >
+              <SocialIcon brand="github" size={16} />
+            </a>
+            <a
+              href={siteConfig.links.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="inline-flex items-center justify-center w-10 h-10 hover:text-ink transition-colors"
+            >
+              <SocialIcon brand="linkedin" size={16} />
+            </a>
+          </div>
           <a
             href="#work"
             className="hidden sm:inline-flex items-center gap-1.5 text-[12px] text-ink-subtle hover:text-ink transition-colors"

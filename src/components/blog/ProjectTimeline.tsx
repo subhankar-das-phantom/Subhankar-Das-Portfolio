@@ -94,7 +94,7 @@ export function ProjectTimeline() {
                       href={item.evidenceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-ink-muted hover:text-brand transition-colors"
+                      className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 text-ink-muted hover:text-brand transition-colors break-all sm:break-normal"
                     >
                       <span>{item.evidenceLabel}</span>
                       <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -107,7 +107,7 @@ export function ProjectTimeline() {
                     {item.articleSlug && (
                       <Link
                         href={`/blog/${item.articleSlug}`}
-                        className="text-brand font-medium hover:underline"
+                        className="min-h-[40px] sm:min-h-0 inline-flex items-center text-brand font-medium hover:underline"
                       >
                         Read note
                       </Link>
@@ -115,7 +115,7 @@ export function ProjectTimeline() {
                     {item.caseStudyHref && (
                       <Link
                         href={item.caseStudyHref}
-                        className="text-ink-subtle hover:text-ink transition-colors"
+                        className="min-h-[40px] sm:min-h-0 inline-flex items-center text-ink-subtle hover:text-ink transition-colors"
                       >
                         Case study
                       </Link>

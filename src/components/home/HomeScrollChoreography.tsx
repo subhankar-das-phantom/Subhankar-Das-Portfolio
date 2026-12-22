@@ -7,12 +7,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 export function HomeScrollChoreography() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    // Avoid jittery ScrollTrigger recalculations when iOS/Android URL bar hides/shows
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     const mm = gsap.matchMedia();
 
-    // Global reduced-motion-safe scroll choreography
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // 1. Hero subtle scroll parallax
+    // Desktop / tablet motion (full 3D rotateX + clipPath reveals & deeper parallax)
+    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const hero = document.getElementById("hero");
       const heroWord = document.querySelector<HTMLElement>("[data-hero-word]");
       const heroBg = document.querySelector<HTMLElement>("[data-hero-bg]");
@@ -44,7 +45,6 @@ export function HomeScrollChoreography() {
         });
       }
 
-      // 2. Unfolding horizontal bands in CraftSection (individual rows unfold to reveal each other)
       const craftBands = gsap.utils.toArray<HTMLElement>("[data-craft-band]");
       craftBands.forEach((band, i) => {
         gsap.fromTo(
@@ -72,21 +72,6 @@ export function HomeScrollChoreography() {
           }
         );
       });
-
-      // 3. Journey timeline — growing stem + unfolding milestone cards + dot ignition
-      const journeyStem = document.querySelector<HTMLElement>("[data-journey-stem]");
-      if (journeyStem) {
-        gsap.to(journeyStem, {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#journey",
-            start: "top 68%",
-            end: "center 40%",
-            scrub: 0.45,
-          },
-        });
-      }
 
       const journeyItems = gsap.utils.toArray<HTMLElement>("[data-journey-item]");
       journeyItems.forEach((item) => {
@@ -122,8 +107,98 @@ export function HomeScrollChoreography() {
           });
         }
       });
+    });
 
-      // 4. Proof metric count-up
+    // Mobile GPU-light choreography (transform + opacity only; zero rotateX / clipPath repaints)
+    mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
+      const hero = document.getElementById("hero");
+      const heroWord = document.querySelector<HTMLElement>("[data-hero-word]");
+      if (hero && heroWord) {
+        gsap.to(heroWord, {
+          y: -36,
+          opacity: 0.5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.35,
+          },
+        });
+      }
+
+      const craftBands = gsap.utils.toArray<HTMLElement>("[data-craft-band]");
+      craftBands.forEach((band, i) => {
+        gsap.fromTo(
+          band,
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            delay: Math.min(i * 0.03, 0.12),
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: band,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+      });
+
+      const journeyItems = gsap.utils.toArray<HTMLElement>("[data-journey-item]");
+      journeyItems.forEach((item) => {
+        const dot = item.querySelector<HTMLElement>("[data-journey-dot]");
+        gsap.fromTo(
+          item,
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: item,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+
+        if (dot) {
+          gsap.to(dot, {
+            backgroundColor: "var(--accent)",
+            borderColor: "var(--accent)",
+            duration: 0.2,
+            scrollTrigger: {
+              trigger: item,
+              start: "top 76%",
+              toggleActions: "play none none reverse",
+            },
+          });
+        }
+      });
+    });
+
+    // Shared reduced-motion-safe timeline stem, metric counters & contact scale-in
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const journeyStem = document.querySelector<HTMLElement>("[data-journey-stem]");
+      if (journeyStem) {
+        gsap.to(journeyStem, {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#journey",
+            start: "top 68%",
+            end: "center 40%",
+            scrub: 0.45,
+          },
+        });
+      }
+
       const counters = gsap.utils.toArray<HTMLElement>("[data-count-target]");
       counters.forEach((el) => {
         const target = parseFloat(el.dataset.countTarget ?? "0");
@@ -133,11 +208,11 @@ export function HomeScrollChoreography() {
 
         gsap.to(obj, {
           val: target,
-          duration: 1.15,
+          duration: 1.05,
           ease: "power2.out",
           scrollTrigger: {
             trigger: "#impact",
-            start: "top 84%",
+            start: "top 86%",
             once: true,
           },
           onUpdate: () => {
@@ -146,12 +221,11 @@ export function HomeScrollChoreography() {
         });
       });
 
-      // 5. Contact monumental title scale-in
       const contactTitle = document.querySelector<HTMLElement>("[data-contact-title]");
       if (contactTitle) {
         gsap.fromTo(
           contactTitle,
-          { scale: 0.9, y: 32, opacity: 0.55 },
+          { scale: 0.92, y: 24, opacity: 0.6 },
           {
             scale: 1,
             y: 0,
@@ -159,9 +233,9 @@ export function HomeScrollChoreography() {
             ease: "none",
             scrollTrigger: {
               trigger: "#contact",
-              start: "top 90%",
-              end: "center 55%",
-              scrub: 0.5,
+              start: "top 92%",
+              end: "center 58%",
+              scrub: 0.45,
             },
           }
         );

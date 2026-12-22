@@ -21,39 +21,39 @@ export const metadata: Metadata = {
 export default function ResumePage() {
   return (
     <div className="py-12 sm:py-16 lg:py-20 bg-canvas min-h-screen">
-      <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
         {/* Top Action Bar */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-rule pb-5">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-brand transition-colors min-h-[36px]"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-brand transition-colors min-h-[44px] sm:min-h-[36px]"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Return to Overview</span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
             <a
               href={siteConfig.links.resume}
               download="Subhankar-Das-Resume.pdf"
-              className="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono font-medium bg-brand hover:bg-brand-hover text-inverse-fg rounded-[4px] min-h-[42px]"
+              className="btn-tactile inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono font-medium bg-brand hover:bg-brand-hover text-inverse-fg rounded-[4px] min-h-[44px] flex-1 sm:flex-initial"
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Download ATS Resume (1-Page)</span>
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>ATS Resume (1-Page)</span>
             </a>
             <a
               href={siteConfig.links.detailedCv}
               download="Subhankar-Das-Detailed-CV.pdf"
-              className="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono font-medium bg-surface hover:bg-surface-muted text-ink border border-rule-strong rounded-[4px] min-h-[42px]"
+              className="btn-tactile inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono font-medium bg-surface hover:bg-surface-muted text-ink border border-rule-strong rounded-[4px] min-h-[44px] flex-1 sm:flex-initial"
             >
-              <FileText className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
-              <span>Download Detailed CV (2-Page)</span>
+              <FileText className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
+              <span>Detailed CV (2-Page)</span>
             </a>
           </div>
         </div>
 
         {/* Printable Web CV Sheet */}
-        <div className="border border-rule-strong rounded-[6px] bg-surface p-7 sm:p-12 space-y-9 shadow-paper print:border-none print:p-0 print:shadow-none">
+        <div className="border border-rule-strong rounded-[6px] bg-surface p-5 sm:p-10 lg:p-12 space-y-8 sm:space-y-9 shadow-paper print:border-none print:p-0 print:shadow-none">
           {/* Header */}
           <header className="border-b border-rule pb-6 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-6">

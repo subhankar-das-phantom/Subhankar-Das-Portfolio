@@ -5,7 +5,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -31,7 +30,7 @@ export const HERO_THEMES: Record<HeroTheme, HeroThemeMeta> = {
     swatch: "#22C58B",
     accentSwatch: "#D4AF55",
     bgAlt:
-      "Atmospheric dark obsidian background with subtle glowing emerald and gold branching timeline strands",
+      "Atmospheric dark obsidian background with living braided emerald-green and mint-jade Yggdrasil timeline branches",
   },
   wolverine: {
     id: "wolverine",
@@ -85,11 +84,54 @@ function getServerHeroSnapshot(): HeroTheme {
   return "loki";
 }
 
+type IntroPhase = "auto" | "playing" | "idle";
+
+let introPhase: IntroPhase = "auto";
+let introRunId = 1;
+const introListeners = new Set<() => void>();
+
+function emitIntroChange() {
+  introListeners.forEach((listener) => listener());
+}
+
+function subscribeIntro(callback: () => void) {
+  introListeners.add(callback);
+  return () => {
+    introListeners.delete(callback);
+  };
+}
+
+function getIntroPlayingSnapshot(): boolean {
+  if (introPhase === "playing") return true;
+  if (introPhase === "idle") return false;
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return false;
+  }
+  return (
+    document.documentElement.dataset.introCurtain === "true" &&
+    window.location.pathname === "/" &&
+    window.scrollY <= 40
+  );
+}
+
+function getIntroPlayingServerSnapshot(): boolean {
+  return false;
+}
+
+function getIntroRunIdSnapshot(): number {
+  return introRunId;
+}
+
+function getIntroRunIdServerSnapshot(): number {
+  return 1;
+}
+
 interface HeroThemeContextValue {
   heroTheme: HeroTheme;
   setHeroTheme: (next: HeroTheme, options?: { replay?: boolean }) => void;
   introRunId: number;
   isIntroPlaying: boolean;
+  lockIntroAndLiftCurtain: () => void;
   finishIntro: () => void;
   replayIntro: () => void;
 }
@@ -102,21 +144,38 @@ export function HeroThemeProvider({ children }: { children: ReactNode }) {
     getHeroSnapshot,
     getServerHeroSnapshot
   );
-  const [introRunId, setIntroRunId] = useState<number>(1);
-  const [isIntroPlaying, setIsIntroPlaying] = useState<boolean>(false);
+  const isIntroPlaying = useSyncExternalStore(
+    subscribeIntro,
+    getIntroPlayingSnapshot,
+    getIntroPlayingServerSnapshot
+  );
+  const activeRunId = useSyncExternalStore(
+    subscribeIntro,
+    getIntroRunIdSnapshot,
+    getIntroRunIdServerSnapshot
+  );
 
-  // Trigger opening sequence once after mount ONLY on home page at the very top
+  // Clear the frame-0 curtain immediately if the page loaded scrolled, non-home, or reduced-motion
   useEffect(() => {
-    if (window.location.pathname !== "/" || window.scrollY > 40) return;
+    if (document.documentElement.dataset.introCurtain !== "true") return;
+    const isHome = window.location.pathname === "/";
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) return;
+    if (!isHome || window.scrollY > 40 || prefersReduced) {
+      introPhase = "idle";
+      delete document.documentElement.dataset.introCurtain;
+      emitIntroChange();
+    }
+  }, []);
 
-    const raf = window.requestAnimationFrame(() => {
-      setIsIntroPlaying(true);
-    });
-    return () => window.cancelAnimationFrame(raf);
+  const lockIntroAndLiftCurtain = useCallback(() => {
+    if (introPhase === "auto" && getIntroPlayingSnapshot()) {
+      introPhase = "playing";
+    }
+    if (typeof document !== "undefined") {
+      delete document.documentElement.dataset.introCurtain;
+    }
   }, []);
 
   const setHeroTheme = useCallback(
@@ -140,8 +199,9 @@ export function HeroThemeProvider({ children }: { children: ReactNode }) {
           "(prefers-reduced-motion: reduce)"
         ).matches;
         if (!prefersReduced) {
-          setIntroRunId((n) => n + 1);
-          setIsIntroPlaying(true);
+          introPhase = "playing";
+          introRunId += 1;
+          emitIntroChange();
         }
       }
     },
@@ -149,7 +209,11 @@ export function HeroThemeProvider({ children }: { children: ReactNode }) {
   );
 
   const finishIntro = useCallback(() => {
-    setIsIntroPlaying(false);
+    introPhase = "idle";
+    if (typeof document !== "undefined") {
+      delete document.documentElement.dataset.introCurtain;
+    }
+    emitIntroChange();
   }, []);
 
   const replayIntro = useCallback(() => {
@@ -161,8 +225,9 @@ export function HeroThemeProvider({ children }: { children: ReactNode }) {
     if (window.scrollY > 40) {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
-    setIntroRunId((n) => n + 1);
-    setIsIntroPlaying(true);
+    introPhase = "playing";
+    introRunId += 1;
+    emitIntroChange();
   }, []);
 
   return (
@@ -170,8 +235,9 @@ export function HeroThemeProvider({ children }: { children: ReactNode }) {
       value={{
         heroTheme,
         setHeroTheme,
-        introRunId,
+        introRunId: activeRunId,
         isIntroPlaying,
+        lockIntroAndLiftCurtain,
         finishIntro,
         replayIntro,
       }}
